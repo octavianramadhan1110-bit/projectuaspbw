@@ -6,6 +6,7 @@
     <title>Document</title>
 </head>
 <body>
-    <p>Fadli Fadillah</p>
+    <h1>Fadli Fadillah</h1>
+    <p>Ini adalah halaman coba.blade.php</p>
 </body>
 </html>
