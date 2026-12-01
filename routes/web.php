@@ -17,10 +17,7 @@ Route::get('/', function () {
     return view('welcome');
 });
 
-Route::get('/tes', function () {
-    return view('tes');
+Route::get('/admin', function () {
+    return view('admin.dashboard');
 });
 
-Route::get('/coba', function () {
-    return view('coba');
-});
