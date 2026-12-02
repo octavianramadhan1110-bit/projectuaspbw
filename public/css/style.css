@@ -1,0 +1,159 @@
+:root {
+    --warna-navbar: #5da675;
+    --warna-footer: #15291B;
+    --warna-tombol: #8AB833;
+    --warna-tombol-hover: #76A126;
+    --warna-heading: #1C241E;
+    --warna-teks: #333333;
+    --bg-kategori: #fbfbfb;
+    --garis-aksen: #A85A32;
+}
+
+body {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    color: var(--warna-teks);
+}
+
+h1, h2, h3, h4, h5, h6, .font-display {
+    font-family: 'Oswald', sans-serif;
+    color: var(--warna-heading);
+    letter-spacing: 0.5px;
+}
+
+.navbar-wb {
+    background-color: #FFFFFF;
+    border-bottom: 1px solid #EAEAEA;
+}
+
+.navbar-wb .nav-link {
+    color: var(--warna-heading);
+    font-weight: 500;
+    font-size: 0.95rem;
+}
+
+.navbar-wb .nav-link:hover {
+    color: var(--garis-aksen); /* Aksen warna tanah/terakota pas di-hover */
+}
+
+.footer-wb {
+    background-color: var(--warna-footer);
+}
+
+.btn-utama {
+    background-color: var(--warna-tombol);
+    color: #15291B;
+    font-weight: 700;
+    border: none;
+}
+
+.btn-utama:hover {
+    background-color: var(--warna-tombol-hover);
+    color: #15291B;
+}
+
+/* HERO SECTION */
+.hero-wb {
+    background: linear-gradient(to right, rgba(21, 41, 27, 0.72) 25%, rgba(21, 41, 27, 0.15) 70%),
+                url('../images/gambar-hero.jpg');
+    background-size: cover;
+    background-position: center bottom;
+    min-height: 72vh;
+}
+
+.hero-title {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: clamp(2rem, 3.5vw, 3.1rem); 
+    font-weight: 800;
+    line-height: 1.2;
+    letter-spacing: -0.5px;
+    color: #FFFFFF;
+}
+
+.btn-aksen {
+    background-color: var(--garis-aksen);
+    color: #FFFFFF;
+    font-weight: 600;
+    border: none;
+}
+
+.btn-aksen:hover {
+    background-color: #8E4A27;
+    color: #FFFFFF;
+}
+
+/* Tombol Hero Kontras Tinggi (Putih & Outline Putih) */
+.btn-hero-utama {
+    background-color: #FFFFFF;
+    color: #15291B;
+    font-weight: 700;
+    border: 2px solid #FFFFFF;
+}
+
+.btn-hero-utama:hover {
+    background-color: var(--warna-tombol); 
+    border-color: var(--warna-tombol);
+    color: #15291B;
+}
+
+.btn-hero-kedua {
+    background-color: rgba(255, 255, 255, 0.08);
+    color: #FFFFFF;
+    font-weight: 600;
+    border: 1.5px solid rgba(255, 255, 255, 0.75);
+}
+
+.btn-hero-kedua:hover {
+    background-color: #FFFFFF;
+    color: #15291B;
+}
+
+/* 5. SECTION KATEGORI ALAT (CARD + SLOT FOTO KOSONG) */
+.section-kategori {
+    background-color: #FFFFFF;
+}
+
+.garis-judul {
+    width: 50px;
+    height: 3px;
+    background-color: var(--garis-aksen);
+    border-radius: 2px;
+}
+
+.kartu-kategori {
+    background-color: #FFFFFF;
+    border: 1px solid var(--garis-kartu);
+    border-radius: 12px;
+    overflow: hidden;
+    transition: all 0.25s ease;
+}
+
+.kartu-kategori:hover {
+    transform: translateY(-4px);
+    border-color: var(--garis-aksen);
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.06);
+}
+
+/* Bingkai foto kosong yang rapi (nanti tinggal isi <img>) */
+.slot-foto-kategori {
+    width: 100%;
+    height: 135px;
+    background-color: var(--bg-kategori);
+    border-bottom: 1px solid var(--garis-kartu);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--teks-muted);
+    font-size: 0.8rem;
+}
+
+/* Styling siap pakai kalau nanti <img> sudah dimasukkan ke dalam .slot-foto-kategori */
+.slot-foto-kategori img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.35s ease;
+}
+
+.kartu-kategori:hover .slot-foto-kategori img {
+    transform: scale(1.05);
+}
