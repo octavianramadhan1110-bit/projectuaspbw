@@ -1,12 +1,10 @@
 :root {
-    --warna-navbar: #5da675;
-    --warna-footer: #15291B;
-    --warna-tombol: #F26522;         
-    --warna-tombol-hover: #D95314;   
+    --warna-primer: #15291B;
+    --warna-tombol: #F26522;
+    --warna-tombol-hover: #D95314;
     --warna-heading: #1C241E;
     --warna-teks: #333333;
-    --bg-kategori: #fbfbfb;
-    --garis-aksen: #F26522;         
+    --garis-aksen: #F26522;
     --teks-muted: #6B7280;
 }
 
@@ -21,24 +19,27 @@ h1, h2, h3, h4, h5, h6, .font-display {
     letter-spacing: 0.5px;
 }
 
-.navbar-logo {
-    width: auto;
-    height: 46px;
-    object-fit: contain;
-    transform: scale(1.3, 1.2);
-    display: block;
-    transform-origin:  left center;
+.garis-judul {
+    width: 48px;
+    height: 3px;
+    background-color: var(--garis-aksen);
+    border-radius: 2px;
 }
+
+/* ================= NAVBAR & FOOTER ================= */
 .navbar-wb {
     background-color: #FFFFFF;
     border-bottom: 1px solid #EAEAEA;
     min-height: 70px;
 }
 
-.navbar-wb .nav-link {
-    color: var(--warna-heading);
-    font-weight: 500;
-    font-size: 0.95rem;
+.navbar-logo {
+    width: auto;
+    height: 46px;
+    object-fit: contain;
+    transform: scale(1.3, 1.2);
+    display: block;
+    transform-origin: left center;
 }
 
 .navbar-wb .navbar-brand {
@@ -47,68 +48,47 @@ h1, h2, h3, h4, h5, h6, .font-display {
     margin-right: 1.5rem;
 }
 
+.navbar-wb .nav-link {
+    color: var(--warna-heading);
+    font-weight: 500;
+    font-size: 0.95rem;
+}
+
 .navbar-wb .nav-link:hover {
-    color: var(--garis-aksen); /* Aksen warna tanah/terakota pas di-hover */
+    color: var(--garis-aksen);
 }
 
 .footer-wb {
-    background-color: var(--warna-footer);
+    background-color: var(--warna-primer);
 }
 
+/* ================= TOMBOL ================= */
 .btn-utama {
     background-color: var(--warna-tombol);
-    color: #ffffff;
+    color: #FFFFFF;
     font-weight: 700;
-    border: none;
+    border: 1px solid var(--warna-tombol);
+    transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
 }
 
 .btn-utama:hover {
     background-color: var(--warna-tombol-hover);
-    color: #ffffff;
-}
-
-/* HERO SECTION */
-.hero-wb {
-    background: linear-gradient(to right, rgba(21, 41, 27, 0.72) 25%, rgba(21, 41, 27, 0.15) 70%),
-                url('../images/gambar-hero.jpg');
-    background-size: cover;
-    background-position: center bottom;
-    min-height: 72vh;
-}
-
-.hero-title {
-    font-family: 'Plus Jakarta Sans', sans-serif;
-    font-size: clamp(2rem, 3.5vw, 3.1rem); 
-    font-weight: 800;
-    line-height: 1.2;
-    letter-spacing: -0.5px;
+    border-color: var(--warna-tombol-hover);
     color: #FFFFFF;
 }
 
-.btn-aksen {
-    background-color: var(--garis-aksen);
-    color: #FFFFFF;
-    font-weight: 600;
-    border: none;
-}
-
-.btn-aksen:hover {
-    background-color: #8E4A27;
-    color: #FFFFFF;
-}
-
-/* Tombol Hero Kontras Tinggi (Putih & Outline Putih) */
 .btn-hero-utama {
     background-color: var(--warna-tombol);
-    color: #ffffff;
+    color: #FFFFFF;
     font-weight: 700;
-    
+    border: 1.5px solid var(--warna-tombol);
+    transition: background-color 0.2s ease, transform 0.2s ease;
 }
 
 .btn-hero-utama:hover {
-    background-color: #ff7633; 
-    border-color: var(--warna-tombol);
-    color: #ffffff;
+    background-color: #FF7633;
+    border-color: #FF7633;
+    color: #FFFFFF;
     transform: translateY(-2px);
 }
 
@@ -117,148 +97,35 @@ h1, h2, h3, h4, h5, h6, .font-display {
     color: #FFFFFF;
     font-weight: 600;
     border: 1.5px solid rgba(255, 255, 255, 0.75);
+    transition: background-color 0.2s ease, color 0.2s ease;
 }
 
 .btn-hero-kedua:hover {
     background-color: #FFFFFF;
-    color: #15291B;
+    color: var(--warna-primer);
 }
 
-/* 5. SECTION KATEGORI ALAT (CARD + SLOT FOTO KOSONG - COMPACT) */
-.section-kategori {
+.btn-filter {
     background-color: #FFFFFF;
-    padding-top: 2.5rem;      /* Ditambahkan untuk mengontrol jarak atas agar tidak ngambang */
-    padding-bottom: 2.5rem;   /* Ditambahkan untuk mengontrol jarak bawah */
+    color: #4B5563;
+    border: 1px solid #D1D5DB;
+    font-weight: 500;
+    transition: all 0.2s ease;
 }
 
-.garis-judul {
-    width: 45px;
-    height: 3px;
-    background-color: var(--garis-aksen);
-    border-radius: 2px;
-    margin: 0.4rem auto;      /* Jarak atas-bawah garis dipersempit */
-}
-
-.kartu-kategori {
-    background-color: #FFFFFF;
-    border: 1px solid var(--garis-kartu);
-    border-radius: 10px;
-    overflow: hidden;
-    transition: all 0.25s ease;
-}
-
-.kartu-kategori:hover {
-    transform: translateY(-4px);
-    border-color: var(--garis-aksen);
-    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.06);
-}
-
-/* Bingkai foto kosong yang rapi (nanti tinggal isi <img>) */
-.slot-foto-kategori {
-    width: 100%;
-    height: 135px;            /* Dipadatkan dari 135px agar proporsi kartu lebih ringkas */
-    background-color: var(--bg-kategori);
-    border-bottom: 1px solid var(--garis-kartu);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    color: var(--teks-muted);
-    font-size: 0.8rem;
-}
-
-/* Styling siap pakai kalau nanti <img> sudah dimasukkan ke dalam .slot-foto-kategori */
-.slot-foto-kategori img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    transition: transform 0.35s ease;
-}
-
-.kartu-kategori:hover .slot-foto-kategori img {
-    transform: scale(1.05);
-}
-
-/* Tambahan: Merapatkan teks judul & sub-judul di dalam kartu */
-.kartu-kategori .card-body,
-.kartu-kategori .info-kategori {
-    padding: 0.65rem 0.5rem;
-}
-
-.kartu-kategori h6 {
-    font-size: 0.9rem;
-    font-weight: 700;
-    margin-bottom: 2px;
-    line-height: 1.2;
-}
-
-.kartu-kategori small {
-    display: block;
-    font-size: 0.72rem;
-    color: var(--teks-muted);
-    line-height: 1.2;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-}
-
-/* Warna latar selang-seling biar nggak flat putih */
-.section-sage {
-    background-color: #F3F6F4;
-    border-top: 1px solid #E3EAE5;
-    border-bottom: 1px solid #E3EAE5;
-}
-
-/* Kartu Katalog */
-.kartu-produk {
-    background-color: #FFFFFF;
-    border: 1px solid #E5EBE7;
-    border-radius: 12px;
-    transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
-}
-
-.kartu-produk:hover {
-    transform: translateY(-4px);
-    box-shadow: 0 10px 24px rgba(21, 41, 27, 0.08);
-    border-color: var(--warna-tombol);
-}
-
-/* Cara Sewa: Layout Editorial Bersih */
-.section-cara-sewa {
-    background-color: #15291B;
+.btn-filter:hover {
+    background-color: var(--warna-primer);
+    border-color: var(--warna-primer);
     color: #FFFFFF;
 }
 
-.aturan-sewa-box {
-    border-top: 1px solid rgba(255, 255, 255, 0.15);
-    padding-top: 1.25rem;
-    margin-top: 1.5rem;
-}
-
-.step-row {
-    display: flex;
-    gap: 1.25rem;
-    padding: 1.25rem 0;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.12);
-}
-
-.step-row:first-child {
-    padding-top: 0;
-}
-
-.step-row:last-child {
-    border-bottom: none;
-    padding-bottom: 0;
-}
-
-.step-num {
-    font-size: 0.85rem;
+.btn-filter.active {
+    background-color: var(--warna-tombol);
+    border-color: var(--warna-tombol);
+    color: #FFFFFF;
     font-weight: 700;
-    color: var(--warna-tombol);
-    min-width: 28px;
-    padding-top: 2px;
 }
 
-/* Tombol WhatsApp */
 .btn-wa {
     background-color: #1F9D55;
     color: #FFFFFF;
@@ -276,10 +143,257 @@ h1, h2, h3, h4, h5, h6, .font-display {
     transform: translateY(-2px);
 }
 
-/* Kartu Lokasi */
-.box-kontak {
+/* ================= HERO ================= */
+.hero-wb {
+    background: linear-gradient(to right, rgba(21, 41, 27, 0.72) 25%, rgba(21, 41, 27, 0.15) 70%),
+                url('../images/gambar-hero.jpg');
+    background-size: cover;
+    background-position: center bottom;
+    min-height: 72vh;
+}
+
+.hero-title {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: clamp(2rem, 3.5vw, 3.1rem);
+    font-weight: 800;
+    line-height: 1.2;
+    letter-spacing: -0.5px;
+    color: #FFFFFF;
+}
+
+/* ================= KATEGORI ================= */
+.section-kategori {
+    padding: 3rem 0;
     background-color: #FFFFFF;
-    border: 1px solid #E3EAE5;
+}
+
+.kartu-kategori {
+    position: relative;
+    height: 130px;
+    border-radius: 8px;
+    overflow: hidden;
+    background-color: var(--warna-primer);
+    border: 2px solid transparent;
+    transition: border-color 0.25s ease, transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.kartu-kategori img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.4s ease;
+}
+
+.kartu-kategori::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgba(21, 41, 27, 0.25) 0%, rgba(12, 24, 16, 0.88) 100%);
+}
+
+.kartu-kategori:hover {
+    border-color: var(--warna-tombol);
+    transform: translateY(-3px);
+    box-shadow: 0 10px 20px rgba(21, 41, 27, 0.18);
+}
+
+.kartu-kategori:hover img {
+    transform: scale(1.08);
+}
+
+.konten-kategori {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    padding: 0.85rem 1rem;
+    z-index: 2;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+}
+
+.konten-kategori h6 {
+    color: #FFFFFF;
+    font-weight: 800;
+    font-size: 0.92rem;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    margin-bottom: 2px;
+}
+
+.konten-kategori small {
+    color: rgba(255, 255, 255, 0.72);
+    font-size: 0.72rem;
+    display: block;
+}
+
+.panah-kategori {
+    color: var(--warna-tombol);
+    font-weight: 800;
+    font-size: 1rem;
+    transition: transform 0.25s ease;
+}
+
+.kartu-kategori:hover .panah-kategori {
+    transform: translateX(4px);
+}
+
+/* ================= KEUNGGULAN ================= */
+.section-keunggulan {
+    background-color: var(--warna-primer);
+    color: #FFFFFF;
+}
+
+.keunggulan-grid {
+    border-top: 1px solid rgba(255, 255, 255, 0.14);
+    border-left: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.keunggulan-item {
+    position: relative;
+    padding: 1.15rem 1.25rem;
+    border-right: 1px solid rgba(255, 255, 255, 0.14);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+    transition: background-color 0.25s ease;
+    height: 100%;
+}
+
+.keunggulan-item::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 0;
+    height: 3px;
+    background-color: var(--warna-tombol);
+    transition: width 0.3s ease;
+}
+
+.keunggulan-item:hover {
+    background-color: rgba(255, 255, 255, 0.04);
+}
+
+.keunggulan-item:hover::before {
+    width: 100%;
+}
+
+.keunggulan-num {
+    font-family: 'Oswald', sans-serif;
+    font-size: 1.35rem;
+    font-weight: 700;
+    line-height: 1;
+    color: rgba(255, 255, 255, 0.2);
+    margin-bottom: 0.45rem;
+    transition: color 0.25s ease;
+}
+
+.keunggulan-item:hover .keunggulan-num {
+    color: var(--warna-tombol);
+}
+
+/* ================= KATALOG ================= */
+.section-katalog {
+    background-color: #FFFFFF;
+    border-top: 1px solid #EAEAEA;
+}
+
+.kartu-produk {
+    background-color: #FFFFFF;
+    border: 1px solid #E5E7EB;
+    border-radius: 10px;
+    overflow: hidden;
+    transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.kartu-produk:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 12px 24px rgba(21, 41, 27, 0.08);
+    border-color: var(--warna-primer);
+}
+
+.foto-produk-wrap {
+    position: relative;
+    height: 175px;
+    overflow: hidden;
+    background-color: #F4F5F4;
+}
+
+.foto-produk-wrap img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.35s ease;
+}
+
+.kartu-produk:hover .foto-produk-wrap img {
+    transform: scale(1.06);
+}
+
+.badge-stok {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    background-color: rgba(21, 41, 27, 0.88);
+    color: #FFFFFF;
+    font-size: 0.7rem;
+    font-weight: 600;
+    padding: 4px 8px;
+    border-radius: 6px;
+}
+
+.label-kategori {
+    font-size: 0.68rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: var(--warna-primer);
+}
+
+/* ================= CARA SEWA ================= */
+.section-cara-sewa {
+    background-color: var(--warna-primer);
+    color: #FFFFFF;
+}
+
+.aturan-sewa-box {
+    border-top: 1px solid rgba(255, 255, 255, 0.15);
+    padding-top: 1.25rem;
+    margin-top: 1.5rem;
+}
+
+.step-row {
+    display: flex;
+    gap: 1.25rem;
+    padding: 1.2rem 0;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.step-row:first-child {
+    padding-top: 0;
+}
+
+.step-row:last-child {
+    border-bottom: none;
+    padding-bottom: 0;
+}
+
+.step-num {
+    font-size: 0.85rem;
+    font-weight: 800;
+    color: var(--warna-tombol);
+    min-width: 28px;
+    padding-top: 2px;
+}
+
+/* ================= LOKASI & KONTAK ================= */
+.section-kontak {
+    background-color: #FFFFFF;
+}
+
+.peta-wrap {
     border-radius: 12px;
     overflow: hidden;
+    border: 1px solid #E5E7EB;
+    height: 310px;
 }
