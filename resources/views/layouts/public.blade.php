@@ -23,7 +23,7 @@
     <nav class="navbar navbar-expand-lg navbar-light sticky-top py-3 navbar-wb">
     <div class="container">
         <a class="navbar-brand fw-bold font-display fs-4" href="{{ url('/') }}">
-            <i class="bi bi-compass me-1"></i> WB ADVENTURE
+            <img src="{{ asset('images/logo-wb.png') }}" alt="Logo WB Adventure" class="navbar-logo me-2">
         </a>
 
         <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navMenu">
