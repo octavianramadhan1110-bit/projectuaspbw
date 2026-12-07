@@ -50,3 +50,13 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
 Route::middleware(['auth', 'role:kasir'])->prefix('kasir')->name('kasir.')->group(function () {
     Route::get('/dashboard', [KasirDashboardController::class, 'index'])->name('dashboard');
 });
+
+
+// Dashboard & Keranjang Booking Pelanggan
+Route::middleware(['auth', 'role:pelanggan'])->group(function () {
+    Route::get('/dashboard', [CustomerDashboardController::class, 'index'])->name('customer.dashboard');
+    Route::put('/dashboard/profil', [CustomerDashboardController::class, 'updateProfile'])->name('customer.profile.update');
+    Route::get('/booking', [CustomerDashboardController::class, 'booking'])->name('customer.booking');
+    Route::post('/booking/sync', [CustomerDashboardController::class, 'syncKeranjang'])->name('customer.cart.sync');
+    Route::delete('/booking/hapus/{key}', [CustomerDashboardController::class, 'hapusKeranjang'])->name('customer.cart.remove');
+});

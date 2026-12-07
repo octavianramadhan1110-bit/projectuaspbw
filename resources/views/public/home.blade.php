@@ -1,6 +1,34 @@
 @extends('layouts.public')
 
 @section('content')
+@php
+    $tujuanSewa = route('login');
+    if (auth()->check()) {
+        $tujuanSewa = match (auth()->user()->role) {
+            'owner' => route('owner.dashboard'),
+            'admin' => route('admin.dashboard'),
+            'kasir' => route('kasir.dashboard'),
+            default => route('customer.booking'),
+        };
+    }
+
+    $produkKatalog = [
+        ['kat' => 'tenda',      'label' => 'Tenda',           'nama' => 'Tenda Kapasitas 4 Orang', 'desc' => 'Double layer tahan hujan, frame kokoh, kapasitas 4 orang.',          'harga' => 35000, 'stok' => 5,  'tipe' => 'sewa', 'foto' => 'images/category/tenda.jpg'],
+        ['kat' => 'tenda',      'label' => 'Tenda',           'nama' => 'Tenda Kapasitas 2 Orang', 'desc' => 'Ringan dan ringkas untuk solo atau berdua, full seam seal.',         'harga' => 25000, 'stok' => 7,  'tipe' => 'sewa', 'foto' => 'images/category/tenda.jpg'],
+        ['kat' => 'carrier',    'label' => 'Tas & Carrier',   'nama' => 'Carrier 60L',             'desc' => 'Backsystem empuk rangka aluminium, sudah termasuk raincover.',       'harga' => 25000, 'stok' => 8,  'tipe' => 'sewa', 'foto' => 'images/category/carrier.jpg'],
+        ['kat' => 'masak',      'label' => 'Alat Masak',      'nama' => 'Kompor Kotak + Nesting',  'desc' => 'Kompor windproof portable lengkap dengan set panci nesting.',        'harga' => 20000, 'stok' => 10, 'tipe' => 'sewa', 'foto' => 'images/category/alat-masak.jpg'],
+        ['kat' => 'tidur',      'label' => 'Alat Tidur',      'nama' => 'Sleeping Bag Polar',      'desc' => 'Lapisan polar tebal dan hangat, sudah dicuci wangi siap pakai.',     'harga' => 10000, 'stok' => 12, 'tipe' => 'sewa', 'foto' => 'images/category/alat-tidur.jpg'],
+        ['kat' => 'penerangan', 'label' => 'Penerangan',      'nama' => 'Headlamp LED',            'desc' => 'Cahaya terang jarak jauh untuk summit, mode redup & SOS.',           'harga' => 10000, 'stok' => 15, 'tipe' => 'sewa', 'foto' => 'images/category/penerangan.jpg'],
+        ['kat' => 'camp-gear',  'label' => 'Camp Gear',       'nama' => 'Kursi & Meja Lipat',      'desc' => 'Rangka kokoh ringan dibawa camping ceria atau campervan.',           'harga' => 25000, 'stok' => 6,  'tipe' => 'sewa', 'foto' => 'images/category/camp-gear.jpg'],
+        ['kat' => 'beli',       'label' => 'Logistik & Beli', 'nama' => 'Hand Warmer',             'desc' => 'Penghangat tangan instan sekali pakai, tahan hingga 8–10 jam.',      'harga' => 10000, 'stok' => 20, 'tipe' => 'beli', 'foto' => 'images/category/logistik.jpg'],
+        ['kat' => 'beli',       'label' => 'Logistik & Beli', 'nama' => 'Emergency Blanket',       'desc' => 'Selimut thermal foil penahan panas tubuh darurat saat mendaki.',     'harga' => 15000, 'stok' => 15, 'tipe' => 'beli', 'foto' => 'images/category/logistik.jpg'],
+    ];
+
+    $keranjang           = session('keranjang', []);
+    $totalItemKeranjang  = collect($keranjang)->sum('qty');
+    $totalHargaKeranjang = collect($keranjang)->sum(fn ($item) => $item['harga'] * $item['qty']);
+@endphp
+
 <!-- HERO -->
 <section id="beranda" class="hero-wb d-flex align-items-center">
     <div class="container">
@@ -140,20 +168,21 @@
                     </div>
                 </a>
             </div>
+
             <div class="col-6 col-md-4 col-lg-3">
-    <a href="#katalog" class="text-decoration-none pilih-kategori" data-target="beli">
-        <div class="kartu-kategori">
-            <img src="{{ asset('images/category/logistik.jpg') }}" alt="Logistik & Beli">
-            <div class="konten-kategori">
-                <div>
-                    <h6>Logistik & Beli</h6>
-                    <small>Hand Warmer, Emergency Blanket</small>
-                </div>
-                <span class="panah-kategori">→</span>
+                <a href="#katalog" class="text-decoration-none pilih-kategori" data-target="beli">
+                    <div class="kartu-kategori">
+                        <img src="{{ asset('images/category/logistik.jpg') }}" alt="Logistik & Beli">
+                        <div class="konten-kategori">
+                            <div>
+                                <h6>Logistik & Beli</h6>
+                                <small>Hand Warmer, Emergency Blanket</small>
+                            </div>
+                            <span class="panah-kategori">→</span>
+                        </div>
+                    </div>
+                </a>
             </div>
-        </div>
-    </a>
-</div>
         </div>
     </div>
 </section>
@@ -162,7 +191,6 @@
 <section class="py-4 section-keunggulan">
     <div class="container py-2">
         <div class="row g-4 align-items-center">
-            <!-- Kiri: Judul Utama -->
             <div class="col-lg-4">
                 <h4 class="fw-bold text-white text-uppercase mb-2" style="line-height: 1.2;">
                     Kenapa Harus Sewa di WB Adventure?
@@ -173,7 +201,6 @@
                 </p>
             </div>
 
-            <!-- Kanan: Grid 2x2 Ringkas -->
             <div class="col-lg-8">
                 <div class="row g-0 keunggulan-grid">
                     <div class="col-md-6">
@@ -207,14 +234,13 @@
                     </div>
 
                     <div class="col-md-6">
-    <div class="keunggulan-item">
-        <div class="keunggulan-num">04</div>
-        <h6 class="fw-bold text-white text-uppercase mb-1 small">Harga Transparan</h6>
-        <p class="text-white-50 mb-0" style="font-size: 0.8rem; line-height: 1.5;">
-            Tarif sewa jelas sejak awal tanpa biaya tersembunyi, pas di kantong pelajar maupun pendaki umum.
-        </p>
-    </div>
-</div>
+                        <div class="keunggulan-item">
+                            <div class="keunggulan-num">04</div>
+                            <h6 class="fw-bold text-white text-uppercase mb-1 small">Harga Transparan</h6>
+                            <p class="text-white-50 mb-0" style="font-size: 0.8rem; line-height: 1.5;">
+                                Tarif sewa jelas sejak awal tanpa biaya tersembunyi, pas di kantong pelajar maupun pendaki umum.
+                            </p>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -231,7 +257,13 @@
                 <div class="garis-judul mb-2"></div>
                 <p class="text-muted small mb-0">Unit terawat, bersih, dan siap langsung dipakai mendaki atau camping</p>
             </div>
-            <a href="#" class="btn btn-outline-dark btn-sm fw-semibold px-3">Lihat Semua →</a>
+            @if (auth()->check() && auth()->user()->role === 'pelanggan')
+                <a href="{{ route('customer.booking') }}" class="btn btn-sm fw-semibold px-3 text-white" style="background-color: #1B4332;">
+                    <i class="bi bi-cart3 me-1"></i> Keranjang (<span id="header-cart-count">{{ $totalItemKeranjang }}</span>)
+                </a>
+            @else
+                <a href="{{ $tujuanSewa }}" class="btn btn-outline-dark btn-sm fw-semibold px-3">Lihat Semua →</a>
+            @endif
         </div>
 
         <div class="d-flex flex-wrap gap-2 mb-4" id="filter-katalog">
@@ -247,198 +279,87 @@
         </div>
 
         <div class="row g-3 g-md-4">
-            <div class="col-6 col-md-4 col-lg-3 item-katalog" data-kategori="tenda">
-                <div class="kartu-produk h-100 d-flex flex-column">
-                    <div class="foto-produk-wrap">
-                        <img src="{{ asset('images/category/tenda.jpg') }}" alt="Tenda 4P">
-                        <span class="badge-stok">Stok: 5</span>
-                    </div>
-                    <div class="p-3 d-flex flex-column flex-grow-1">
-                        <span class="label-kategori mb-1">Tenda</span>
-                        <h6 class="fw-bold mb-1 text-dark">Tenda Kapasitas 4 Orang</h6>
-                        <p class="text-muted small mb-3" style="font-size: 0.78rem;">Double layer tahan hujan, frame kokoh, kapasitas 4 orang.</p>
-                        <div class="mt-auto pt-2 border-top d-flex justify-content-between align-items-center">
-                            <div>
-                                <span class="fw-bold" style="color: var(--warna-tombol);">Rp 35.000</span>
-                                <small class="text-muted" style="font-size: 0.72rem;">/24j</small>
-                            </div>
-                            <a href="#" class="btn btn-utama btn-sm px-3">Sewa</a>
+            @foreach ($produkKatalog as $p)
+                @php
+                    $key = \Illuminate\Support\Str::slug($p['nama']);
+                    $qtyDiKeranjang = $keranjang[$key]['qty'] ?? 0;
+                @endphp
+                <div class="col-6 col-md-4 col-lg-3 item-katalog" data-kategori="{{ $p['kat'] }}">
+                    <div class="kartu-produk h-100 d-flex flex-column">
+                        <div class="foto-produk-wrap">
+                            <img src="{{ asset($p['foto']) }}" alt="{{ $p['nama'] }}">
+                            <span class="badge-stok">Stok: {{ $p['stok'] }}</span>
                         </div>
-                    </div>
-                </div>
-            </div>
+                        <div class="p-3 d-flex flex-column flex-grow-1">
+                            <span class="label-kategori mb-1">{{ $p['label'] }}</span>
+                            <h6 class="fw-bold mb-1 text-dark">{{ $p['nama'] }}</h6>
+                            <p class="text-muted small mb-3" style="font-size: 0.78rem;">{{ $p['desc'] }}</p>
 
-            <div class="col-6 col-md-4 col-lg-3 item-katalog" data-kategori="tenda">
-                <div class="kartu-produk h-100 d-flex flex-column">
-                    <div class="foto-produk-wrap">
-                        <img src="{{ asset('images/category/tenda.jpg') }}" alt="Tenda 2P">
-                        <span class="badge-stok">Stok: 7</span>
-                    </div>
-                    <div class="p-3 d-flex flex-column flex-grow-1">
-                        <span class="label-kategori mb-1">Tenda</span>
-                        <h6 class="fw-bold mb-1 text-dark">Tenda Kapasitas 2 Orang</h6>
-                        <p class="text-muted small mb-3" style="font-size: 0.78rem;">Ringan dan ringkas untuk solo atau berdua, full seam seal.</p>
-                        <div class="mt-auto pt-2 border-top d-flex justify-content-between align-items-center">
-                            <div>
-                                <span class="fw-bold" style="color: var(--warna-tombol);">Rp 25.000</span>
-                                <small class="text-muted" style="font-size: 0.72rem;">/24j</small>
-                            </div>
-                            <a href="#" class="btn btn-utama btn-sm px-3">Sewa</a>
-                        </div>
-                    </div>
-                </div>
-            </div>
+                            <div class="mt-auto pt-2 border-top">
+                                <div class="mb-2">
+                                    <span class="fw-bold" style="color: var(--warna-tombol);">
+                                        Rp {{ number_format($p['harga'], 0, ',', '.') }}
+                                    </span>
+                                    <small class="text-muted" style="font-size: 0.72rem;">
+                                        /{{ $p['tipe'] === 'beli' ? 'pcs' : '24j' }}
+                                    </small>
+                                </div>
 
-            <div class="col-6 col-md-4 col-lg-3 item-katalog" data-kategori="carrier">
-                <div class="kartu-produk h-100 d-flex flex-column">
-                    <div class="foto-produk-wrap">
-                        <img src="{{ asset('images/category/carrier.jpg') }}" alt="Carrier">
-                        <span class="badge-stok">Stok: 8</span>
-                    </div>
-                    <div class="p-3 d-flex flex-column flex-grow-1">
-                        <span class="label-kategori mb-1">Tas & Carrier</span>
-                        <h6 class="fw-bold mb-1 text-dark">Carrier 60L</h6>
-                        <p class="text-muted small mb-3" style="font-size: 0.78rem;">Backsystem empuk rangka aluminium, sudah termasuk raincover.</p>
-                        <div class="mt-auto pt-2 border-top d-flex justify-content-between align-items-center">
-                            <div>
-                                <span class="fw-bold" style="color: var(--warna-tombol);">Rp 25.000</span>
-                                <small class="text-muted" style="font-size: 0.72rem;">/24j</small>
-                            </div>
-                            <a href="#" class="btn btn-utama btn-sm px-3">Sewa</a>
-                        </div>
-                    </div>
-                </div>
-            </div>
+                                @if (auth()->check() && auth()->user()->role === 'pelanggan')
+                                    <div class="cart-control"
+                                         data-key="{{ $key }}"
+                                         data-alat="{{ $p['nama'] }}"
+                                         data-harga="{{ $p['harga'] }}"
+                                         data-tipe="{{ $p['tipe'] }}"
+                                         data-foto="{{ $p['foto'] }}"
+                                         data-stok="{{ $p['stok'] }}"
+                                         data-qty="{{ $qtyDiKeranjang }}">
 
-            <div class="col-6 col-md-4 col-lg-3 item-katalog" data-kategori="masak">
-                <div class="kartu-produk h-100 d-flex flex-column">
-                    <div class="foto-produk-wrap">
-                        <img src="{{ asset('images/category/alat-masak.jpg') }}" alt="Kompor Nesting">
-                        <span class="badge-stok">Stok: 10</span>
-                    </div>
-                    <div class="p-3 d-flex flex-column flex-grow-1">
-                        <span class="label-kategori mb-1">Alat Masak</span>
-                        <h6 class="fw-bold mb-1 text-dark">Kompor Kotak + Nesting</h6>
-                        <p class="text-muted small mb-3" style="font-size: 0.78rem;">Kompor windproof portable lengkap dengan set panci nesting.</p>
-                        <div class="mt-auto pt-2 border-top d-flex justify-content-between align-items-center">
-                            <div>
-                                <span class="fw-bold" style="color: var(--warna-tombol);">Rp 20.000</span>
-                                <small class="text-muted" style="font-size: 0.72rem;">/24j</small>
-                            </div>
-                            <a href="#" class="btn btn-utama btn-sm px-3">Sewa</a>
-                        </div>
-                    </div>
-                </div>
-            </div>
+                                        <button type="button"
+                                                class="btn btn-utama btn-sm w-100 btn-add-first {{ $qtyDiKeranjang > 0 ? 'd-none' : '' }}">
+                                            + {{ $p['tipe'] === 'beli' ? 'Beli' : 'Sewa' }}
+                                        </button>
 
-            <div class="col-6 col-md-4 col-lg-3 item-katalog" data-kategori="tidur">
-                <div class="kartu-produk h-100 d-flex flex-column">
-                    <div class="foto-produk-wrap">
-                        <img src="{{ asset('images/category/alat-tidur.jpg') }}" alt="Sleeping Bag">
-                        <span class="badge-stok">Stok: 12</span>
-                    </div>
-                    <div class="p-3 d-flex flex-column flex-grow-1">
-                        <span class="label-kategori mb-1">Alat Tidur</span>
-                        <h6 class="fw-bold mb-1 text-dark">Sleeping Bag Polar</h6>
-                        <p class="text-muted small mb-3" style="font-size: 0.78rem;">Lapisan polar tebal dan hangat, sudah dicuci wangi siap pakai.</p>
-                        <div class="mt-auto pt-2 border-top d-flex justify-content-between align-items-center">
-                            <div>
-                                <span class="fw-bold" style="color: var(--warna-tombol);">Rp 10.000</span>
-                                <small class="text-muted" style="font-size: 0.72rem;">/24j</small>
+                                        <div class="d-flex align-items-center justify-content-between gap-1 qty-stepper {{ $qtyDiKeranjang > 0 ? '' : 'd-none' }}">
+                                            <button type="button" class="btn btn-outline-success btn-sm px-2 btn-minus">
+                                                <i class="bi bi-dash"></i>
+                                            </button>
+                                            <span class="fw-bold small qty-display">{{ $qtyDiKeranjang }}</span>
+                                            <button type="button" class="btn btn-success btn-sm px-2 btn-plus" style="background-color: #1B4332; border-color: #1B4332;">
+                                                <i class="bi bi-plus"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+                                @else
+                                    <a href="{{ $tujuanSewa }}" class="btn btn-utama btn-sm w-100">
+                                        {{ $p['tipe'] === 'beli' ? 'Beli' : 'Sewa' }}
+                                    </a>
+                                @endif
                             </div>
-                            <a href="#" class="btn btn-utama btn-sm px-3">Sewa</a>
                         </div>
                     </div>
                 </div>
-            </div>
-
-            <div class="col-6 col-md-4 col-lg-3 item-katalog" data-kategori="penerangan">
-                <div class="kartu-produk h-100 d-flex flex-column">
-                    <div class="foto-produk-wrap">
-                        <img src="{{ asset('images/category/penerangan.jpg') }}" alt="Headlamp">
-                        <span class="badge-stok">Stok: 15</span>
-                    </div>
-                    <div class="p-3 d-flex flex-column flex-grow-1">
-                        <span class="label-kategori mb-1">Penerangan</span>
-                        <h6 class="fw-bold mb-1 text-dark">Headlamp LED</h6>
-                        <p class="text-muted small mb-3" style="font-size: 0.78rem;">Cahaya terang jarak jauh untuk summit, mode redup & SOS.</p>
-                        <div class="mt-auto pt-2 border-top d-flex justify-content-between align-items-center">
-                            <div>
-                                <span class="fw-bold" style="color: var(--warna-tombol);">Rp 10.000</span>
-                                <small class="text-muted" style="font-size: 0.72rem;">/24j</small>
-                            </div>
-                            <a href="#" class="btn btn-utama btn-sm px-3">Sewa</a>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <div class="col-6 col-md-4 col-lg-3 item-katalog" data-kategori="camp-gear">
-                <div class="kartu-produk h-100 d-flex flex-column">
-                    <div class="foto-produk-wrap">
-                        <img src="{{ asset('images/category/camp-gear.jpg') }}" alt="Kursi Meja Lipat">
-                        <span class="badge-stok">Stok: 6</span>
-                    </div>
-                    <div class="p-3 d-flex flex-column flex-grow-1">
-                        <span class="label-kategori mb-1">Camp Gear</span>
-                        <h6 class="fw-bold mb-1 text-dark">Kursi & Meja Lipat</h6>
-                        <p class="text-muted small mb-3" style="font-size: 0.78rem;">Rangka kokoh ringan dibawa camping ceria atau campervan.</p>
-                        <div class="mt-auto pt-2 border-top d-flex justify-content-between align-items-center">
-                            <div>
-                                <span class="fw-bold" style="color: var(--warna-tombol);">Rp 25.000</span>
-                                <small class="text-muted" style="font-size: 0.72rem;">/24j</small>
-                            </div>
-                            <a href="#" class="btn btn-utama btn-sm px-3">Sewa</a>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            <!-- Item Beli: Hand Warmer -->
-<div class="col-6 col-md-4 col-lg-3 item-katalog" data-kategori="beli">
-    <div class="kartu-produk h-100 d-flex flex-column">
-        <div class="foto-produk-wrap">
-            <img src="{{ asset('images/category/logistik.jpg') }}" alt="Hand Warmer">
-            <span class="badge-stok">Stok: 20</span>
-        </div>
-        <div class="p-3 d-flex flex-column flex-grow-1">
-            <span class="label-kategori mb-1">Logistik & Beli</span>
-            <h6 class="fw-bold mb-1 text-dark">Hand Warmer</h6>
-            <p class="text-muted small mb-3" style="font-size: 0.78rem;">Penghangat tangan instan sekali pakai, tahan hingga 8–10 jam untuk suhu dingin.</p>
-            <div class="mt-auto pt-2 border-top d-flex justify-content-between align-items-center">
-                <div>
-                    <span class="fw-bold" style="color: var(--warna-tombol);">Rp 10.000</span>
-                    <small class="text-muted" style="font-size: 0.72rem;">/pcs</small>
-                </div>
-                <a href="#" class="btn btn-utama btn-sm px-3">Beli</a>
-            </div>
+            @endforeach
         </div>
     </div>
-</div>
-
-<!-- Item Beli: Emergency Blanket -->
-<div class="col-6 col-md-4 col-lg-3 item-katalog" data-kategori="beli">
-    <div class="kartu-produk h-100 d-flex flex-column">
-        <div class="foto-produk-wrap">
-            <img src="{{ asset('images/category/logistik.jpg') }}" alt="Emergency Blanket">
-            <span class="badge-stok">Stok: 15</span>
-        </div>
-        <div class="p-3 d-flex flex-column flex-grow-1">
-            <span class="label-kategori mb-1">Logistik & Beli</span>
-            <h6 class="fw-bold mb-1 text-dark">Emergency Blanket</h6>
-            <p class="text-muted small mb-3" style="font-size: 0.78rem;">Selimut thermal foil penahan panas tubuh darurat, ringan dan wajib dibawa mendaki.</p>
-            <div class="mt-auto pt-2 border-top d-flex justify-content-between align-items-center">
-                <div>
-                    <span class="fw-bold" style="color: var(--warna-tombol);">Rp 15.000</span>
-                    <small class="text-muted" style="font-size: 0.72rem;">/pcs</small>
-                </div>
-                <a href="#" class="btn btn-utama btn-sm px-3">Beli</a>
-            </div>
-        </div>
-    </div>
-</div>
-            </div>
-        </div>
 </section>
+
+{{-- Bar Keranjang Melayang Real-Time --}}
+@if (auth()->check() && auth()->user()->role === 'pelanggan')
+    <div id="floating-cart-bar"
+         class="shadow-lg rounded-pill px-4 py-2 text-white d-flex align-items-center gap-3 {{ $totalItemKeranjang > 0 ? '' : 'd-none' }}"
+         style="position: fixed; bottom: 24px; right: 24px; z-index: 1050; background-color: #1B4332;">
+        <div>
+            <div class="small fw-bold"><span id="float-cart-count">{{ $totalItemKeranjang }}</span> item dipilih</div>
+            <div class="text-white-50" style="font-size: 0.75rem;">
+                Estimasi <span id="float-cart-total" class="text-white fw-semibold">Rp {{ number_format($totalHargaKeranjang, 0, ',', '.') }}</span>
+            </div>
+        </div>
+        <a href="{{ route('customer.booking') }}" class="btn btn-light btn-sm rounded-pill fw-semibold px-3" style="color: #1B4332;">
+            Checkout <i class="bi bi-arrow-right ms-1"></i>
+        </a>
+    </div>
+@endif
 
 <!-- CARA SEWA -->
 <section id="cara-sewa" class="py-5 section-cara-sewa">
@@ -482,8 +403,8 @@
                 <div class="step-row">
                     <div class="step-num">02</div>
                     <div>
-                        <h6 class="fw-bold text-white mb-1">Pilih Alat & Tentukan Jadwal</h6>
-                        <p class="small text-white-50 mb-0">Klik tombol <strong>Sewa</strong> pada alat di katalog, lalu isi tanggal dan jam pengambilan serta pengembalian. Total biaya otomatis terhitung.</p>
+                        <h6 class="fw-bold text-white mb-1">Pilih Alat & Atur Jumlah</h6>
+                        <p class="small text-white-50 mb-0">Klik <strong>+ Sewa</strong> pada alat di katalog lalu atur jumlahnya langsung, kemudian tentukan jadwal di halaman checkout.</p>
                     </div>
                 </div>
                 <div class="step-row">
@@ -503,7 +424,9 @@
 
                 <div class="pt-4 d-flex flex-wrap gap-2">
                     <a href="#katalog" class="btn btn-utama px-4">Mulai Pilih Alat</a>
-                    <a href="#" class="btn btn-outline-light px-4">Daftar Akun</a>
+                    @guest
+                        <a href="{{ route('register') }}" class="btn btn-outline-light px-4">Daftar Akun</a>
+                    @endguest
                 </div>
             </div>
         </div>
@@ -542,12 +465,12 @@
 
             <div class="col-lg-7">
                 <div class="peta-wrap shadow-sm">
-                    <iframe 
-                        src="https://www.google.com/maps?q=WB+Adventure+Cijambe+Subang&output=embed" 
-                        width="100%" 
-                        height="100%" 
-                        style="border:0;" 
-                        allowfullscreen="" 
+                    <iframe
+                        src="https://www.google.com/maps?q=WB+Adventure+Cijambe+Subang&output=embed"
+                        width="100%"
+                        height="100%"
+                        style="border:0;"
+                        allowfullscreen=""
                         loading="lazy">
                     </iframe>
                 </div>
@@ -564,7 +487,6 @@ document.addEventListener('DOMContentLoaded', function () {
     const filterButtons = document.querySelectorAll('#filter-katalog .btn-filter');
     const categoryLinks = document.querySelectorAll('.pilih-kategori');
     const items = document.querySelectorAll('.item-katalog');
-    const infoLimit = document.getElementById('info-limit-katalog');
 
     function applyFilter(kategori) {
         let tampil = 0;
@@ -585,14 +507,6 @@ document.addEventListener('DOMContentLoaded', function () {
             }
         });
 
-        if (infoLimit) {
-            if (kategori === 'all' && !isLoggedIn && items.length > limitGuest) {
-                infoLimit.classList.remove('d-none');
-            } else {
-                infoLimit.classList.add('d-none');
-            }
-        }
-
         filterButtons.forEach((btn) => {
             btn.classList.toggle('active', btn.getAttribute('data-filter') === kategori);
         });
@@ -611,7 +525,61 @@ document.addEventListener('DOMContentLoaded', function () {
     });
 
     applyFilter('all');
+
+    // --- AJAX Keranjang [ - ] qty [ + ] tanpa reload ---
+    const syncUrl     = @json(auth()->check() && auth()->user()->role === 'pelanggan' ? route('customer.cart.sync') : '');
+    const csrfToken   = @json(csrf_token());
+    const floatBar    = document.getElementById('floating-cart-bar');
+    const floatCount  = document.getElementById('float-cart-count');
+    const floatTotal  = document.getElementById('float-cart-total');
+    const headerCount = document.getElementById('header-cart-count');
+
+    async function updateCart(control, newQty) {
+        const stok = parseInt(control.dataset.stok) || 20;
+        const qty  = Math.max(0, Math.min(stok, newQty));
+
+        control.dataset.qty = qty;
+        control.querySelector('.qty-display').textContent = qty;
+        control.querySelector('.btn-add-first').classList.toggle('d-none', qty > 0);
+        control.querySelector('.qty-stepper').classList.toggle('d-none', qty === 0);
+
+        const res = await fetch(syncUrl, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRF-TOKEN': csrfToken,
+                'Accept': 'application/json',
+            },
+            body: JSON.stringify({
+                key:   control.dataset.key,
+                alat:  control.dataset.alat,
+                harga: parseInt(control.dataset.harga),
+                tipe:  control.dataset.tipe,
+                foto:  control.dataset.foto,
+                qty:   qty,
+            }),
+        });
+
+        if (res.ok) {
+            const data = await res.json();
+            if (headerCount) headerCount.textContent = data.total_item;
+            if (floatCount)  floatCount.textContent  = data.total_item;
+            if (floatTotal)  floatTotal.textContent  = 'Rp ' + data.total_harga.toLocaleString('id-ID');
+            if (floatBar)    floatBar.classList.toggle('d-none', data.total_item === 0);
+        }
+    }
+
+    document.querySelectorAll('.cart-control').forEach((control) => {
+        control.querySelector('.btn-add-first').addEventListener('click', () => {
+            updateCart(control, 1);
+        });
+        control.querySelector('.btn-plus').addEventListener('click', () => {
+            updateCart(control, (parseInt(control.dataset.qty) || 0) + 1);
+        });
+        control.querySelector('.btn-minus').addEventListener('click', () => {
+            updateCart(control, (parseInt(control.dataset.qty) || 0) - 1);
+        });
+    });
 });
 </script>
-
 @endsection
