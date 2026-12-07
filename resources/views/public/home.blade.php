@@ -35,7 +35,7 @@
             </div>
         </div>
 
-        <div class="row g-2 g-md-3">
+        <div class="row g-2 g-md-3 justify-content-center">
             <div class="col-6 col-md-4 col-lg-3">
                 <a href="#katalog" class="text-decoration-none pilih-kategori" data-target="tenda">
                     <div class="kartu-kategori">
@@ -140,21 +140,20 @@
                     </div>
                 </a>
             </div>
-
             <div class="col-6 col-md-4 col-lg-3">
-                <a href="#katalog" class="text-decoration-none pilih-kategori" data-target="paket">
-                    <div class="kartu-kategori">
-                        <img src="{{ asset('images/category/paket-hemat.jpg') }}" alt="Paket Hemat">
-                        <div class="konten-kategori">
-                            <div>
-                                <h6>Paket Hemat</h6>
-                                <small>Solo, Berdua, Ramean</small>
-                            </div>
-                            <span class="panah-kategori">→</span>
-                        </div>
-                    </div>
-                </a>
+    <a href="#katalog" class="text-decoration-none pilih-kategori" data-target="beli">
+        <div class="kartu-kategori">
+            <img src="{{ asset('images/category/logistik.jpg') }}" alt="Logistik & Beli">
+            <div class="konten-kategori">
+                <div>
+                    <h6>Logistik & Beli</h6>
+                    <small>Hand Warmer, Emergency Blanket</small>
+                </div>
+                <span class="panah-kategori">→</span>
             </div>
+        </div>
+    </a>
+</div>
         </div>
     </div>
 </section>
@@ -208,13 +207,14 @@
                     </div>
 
                     <div class="col-md-6">
-                        <div class="keunggulan-item">
-                            <div class="keunggulan-num">04</div>
-                            <h6 class="fw-bold text-white text-uppercase mb-1 small">Paket Hemat Lengkap</h6>
-                            <p class="text-white-50 mb-0" style="font-size: 0.8rem; line-height: 1.5;">
-                                Tersedia paket Solo, Berdua, hingga Ramean mulai Rp 45.000/hari yang lebih irit dari sewa satuan.
-                            </p>
-                        </div>
+    <div class="keunggulan-item">
+        <div class="keunggulan-num">04</div>
+        <h6 class="fw-bold text-white text-uppercase mb-1 small">Harga Transparan</h6>
+        <p class="text-white-50 mb-0" style="font-size: 0.8rem; line-height: 1.5;">
+            Tarif sewa jelas sejak awal tanpa biaya tersembunyi, pas di kantong pelajar maupun pendaki umum.
+        </p>
+    </div>
+</div>
                     </div>
                 </div>
             </div>
@@ -243,7 +243,7 @@
             <button type="button" class="btn btn-sm px-3 btn-filter" data-filter="penerangan">Penerangan</button>
             <button type="button" class="btn btn-sm px-3 btn-filter" data-filter="camp-gear">Camp Gear</button>
             <button type="button" class="btn btn-sm px-3 btn-filter" data-filter="pakaian">Pakaian & Sepatu</button>
-            <button type="button" class="btn btn-sm px-3 btn-filter" data-filter="paket">Paket Hemat</button>
+            <button type="button" class="btn btn-sm px-3 btn-filter" data-filter="beli">Logistik & Beli</button>
         </div>
 
         <div class="row g-3 g-md-4">
@@ -393,29 +393,51 @@
                     </div>
                 </div>
             </div>
-
-            <div class="col-6 col-md-4 col-lg-3 item-katalog" data-kategori="paket">
-                <div class="kartu-produk h-100 d-flex flex-column">
-                    <div class="foto-produk-wrap">
-                        <img src="{{ asset('images/category/paket-hemat.jpg') }}" alt="Paket Ramean">
-                        <span class="badge-stok">Stok: 4</span>
-                    </div>
-                    <div class="p-3 d-flex flex-column flex-grow-1">
-                        <span class="label-kategori mb-1">Paket Hemat</span>
-                        <h6 class="fw-bold mb-1 text-dark">Paket Ramean (4 Orang)</h6>
-                        <p class="text-muted small mb-3" style="font-size: 0.78rem;">Tenda 4P, 4 SB, 4 matras, kompor, nesting, dan lampu tenda.</p>
-                        <div class="mt-auto pt-2 border-top d-flex justify-content-between align-items-center">
-                            <div>
-                                <span class="fw-bold" style="color: var(--warna-tombol);">Rp 125.000</span>
-                                <small class="text-muted" style="font-size: 0.72rem;">/24j</small>
-                            </div>
-                            <a href="#" class="btn btn-utama btn-sm px-3">Sewa</a>
-                        </div>
-                    </div>
+            <!-- Item Beli: Hand Warmer -->
+<div class="col-6 col-md-4 col-lg-3 item-katalog" data-kategori="beli">
+    <div class="kartu-produk h-100 d-flex flex-column">
+        <div class="foto-produk-wrap">
+            <img src="{{ asset('images/category/logistik.jpg') }}" alt="Hand Warmer">
+            <span class="badge-stok">Stok: 20</span>
+        </div>
+        <div class="p-3 d-flex flex-column flex-grow-1">
+            <span class="label-kategori mb-1">Logistik & Beli</span>
+            <h6 class="fw-bold mb-1 text-dark">Hand Warmer</h6>
+            <p class="text-muted small mb-3" style="font-size: 0.78rem;">Penghangat tangan instan sekali pakai, tahan hingga 8–10 jam untuk suhu dingin.</p>
+            <div class="mt-auto pt-2 border-top d-flex justify-content-between align-items-center">
+                <div>
+                    <span class="fw-bold" style="color: var(--warna-tombol);">Rp 10.000</span>
+                    <small class="text-muted" style="font-size: 0.72rem;">/pcs</small>
                 </div>
+                <a href="#" class="btn btn-utama btn-sm px-3">Beli</a>
             </div>
         </div>
     </div>
+</div>
+
+<!-- Item Beli: Emergency Blanket -->
+<div class="col-6 col-md-4 col-lg-3 item-katalog" data-kategori="beli">
+    <div class="kartu-produk h-100 d-flex flex-column">
+        <div class="foto-produk-wrap">
+            <img src="{{ asset('images/category/logistik.jpg') }}" alt="Emergency Blanket">
+            <span class="badge-stok">Stok: 15</span>
+        </div>
+        <div class="p-3 d-flex flex-column flex-grow-1">
+            <span class="label-kategori mb-1">Logistik & Beli</span>
+            <h6 class="fw-bold mb-1 text-dark">Emergency Blanket</h6>
+            <p class="text-muted small mb-3" style="font-size: 0.78rem;">Selimut thermal foil penahan panas tubuh darurat, ringan dan wajib dibawa mendaki.</p>
+            <div class="mt-auto pt-2 border-top d-flex justify-content-between align-items-center">
+                <div>
+                    <span class="fw-bold" style="color: var(--warna-tombol);">Rp 15.000</span>
+                    <small class="text-muted" style="font-size: 0.72rem;">/pcs</small>
+                </div>
+                <a href="#" class="btn btn-utama btn-sm px-3">Beli</a>
+            </div>
+        </div>
+    </div>
+</div>
+            </div>
+        </div>
 </section>
 
 <!-- CARA SEWA -->
@@ -506,7 +528,7 @@
                 </div>
 
                 <div class="d-flex flex-wrap gap-2">
-                    <a href="https://wa.me/6281234567890?text=Halo%20WB%20Adventure%2C%20saya%20mau%20tanya%20soal%20sewa%20alat." target="_blank" class="btn btn-wa px-4 py-2">
+                    <a href="https://wa.me/6282151986621?text=Halo%20WB%20Adventure%2C%20saya%20mau%20tanya%20soal%20sewa%20alat." target="_blank" class="btn btn-wa px-4 py-2">
                         <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
                             <path d="M13.601 2.326A7.85 7.85 0 0 0 7.994 0C3.627 0 .068 3.558.064 7.926c0 1.399.366 2.76 1.057 3.965L0 16l4.204-1.102a7.9 7.9 0 0 0 3.79.965h.004c4.368 0 7.926-3.558 7.93-7.93A7.9 7.9 0 0 0 13.6 2.326zM7.994 14.521a6.6 6.6 0 0 1-3.356-.92l-.24-.144-2.494.654.666-2.433-.156-.251a6.56 6.56 0 0 1-1.007-3.505c0-3.626 2.957-6.584 6.591-6.584a6.56 6.56 0 0 1 4.66 1.931 6.56 6.56 0 0 1 1.928 4.66c-.004 3.639-2.961 6.592-6.592 6.592m3.615-4.934c-.197-.099-1.17-.578-1.353-.646-.182-.065-.315-.099-.445.099-.133.197-.513.646-.627.775-.114.133-.232.148-.43.05-.197-.1-.836-.308-1.592-.985-.59-.525-.985-1.175-1.103-1.372-.114-.198-.011-.304.088-.403.087-.088.197-.232.296-.346.1-.114.133-.198.198-.33.065-.134.034-.248-.015-.347-.05-.099-.445-1.076-.612-1.47-.16-.389-.323-.335-.445-.34h-.38c-.133 0-.346.05-.529.247s-.691.676-.691 1.647.707 1.913.806 2.042c.1.133 1.39 2.123 3.368 2.976.47.202.838.323 1.124.414.472.15.901.129 1.24.078.378-.056 1.17-.478 1.335-.94.165-.462.165-.858.114-.94-.05-.085-.182-.133-.38-.232"/>
                         </svg>
@@ -536,32 +558,60 @@
 
 <script>
 document.addEventListener('DOMContentLoaded', function () {
-    const buttons = document.querySelectorAll('.btn-filter');
+    const isLoggedIn = @json(auth()->check());
+    const limitGuest = 8;
+
+    const filterButtons = document.querySelectorAll('#filter-katalog .btn-filter');
+    const categoryLinks = document.querySelectorAll('.pilih-kategori');
     const items = document.querySelectorAll('.item-katalog');
+    const infoLimit = document.getElementById('info-limit-katalog');
 
-    buttons.forEach(btn => {
-        btn.addEventListener('click', function () {
-            buttons.forEach(b => b.classList.remove('active'));
-            this.classList.add('active');
+    function applyFilter(kategori) {
+        let tampil = 0;
 
-            const filter = this.getAttribute('data-filter');
-            items.forEach(item => {
-                if (filter === 'all' || item.getAttribute('data-kategori') === filter) {
-                    item.style.display = 'block';
+        items.forEach((item) => {
+            const itemKat = item.getAttribute('data-kategori');
+            const cocok = (kategori === 'all' || itemKat === kategori);
+
+            if (cocok) {
+                if (kategori === 'all' && !isLoggedIn && tampil >= limitGuest) {
+                    item.classList.add('d-none');
                 } else {
-                    item.style.display = 'none';
+                    item.classList.remove('d-none');
+                    tampil++;
                 }
-            });
+            } else {
+                item.classList.add('d-none');
+            }
+        });
+
+        if (infoLimit) {
+            if (kategori === 'all' && !isLoggedIn && items.length > limitGuest) {
+                infoLimit.classList.remove('d-none');
+            } else {
+                infoLimit.classList.add('d-none');
+            }
+        }
+
+        filterButtons.forEach((btn) => {
+            btn.classList.toggle('active', btn.getAttribute('data-filter') === kategori);
+        });
+    }
+
+    filterButtons.forEach((btn) => {
+        btn.addEventListener('click', function () {
+            applyFilter(this.getAttribute('data-filter'));
         });
     });
 
-    document.querySelectorAll('.pilih-kategori').forEach(link => {
+    categoryLinks.forEach((link) => {
         link.addEventListener('click', function () {
-            const target = this.getAttribute('data-target');
-            const targetBtn = document.querySelector(`.btn-filter[data-filter="${target}"]`);
-            if (targetBtn) targetBtn.click();
+            applyFilter(this.getAttribute('data-target'));
         });
     });
+
+    applyFilter('all');
 });
 </script>
+
 @endsection

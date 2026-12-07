@@ -397,3 +397,78 @@ h1, h2, h3, h4, h5, h6, .font-display {
     border: 1px solid #E5E7EB;
     height: 310px;
 }
+
+/* === AUTH SPLIT SCREEN (FOREST GREEN) === */
+.auth-wrapper {
+    min-height: calc(100vh - 80px);
+    background-color: #f4f6f8;
+}
+
+.auth-card {
+    border-radius: 20px;
+    overflow: hidden;
+    box-shadow: 0 20px 50px rgba(15, 23, 42, 0.08) !important;
+}
+
+.auth-banner {
+    min-height: 540px;
+}
+
+.auth-banner h3 {
+    color: #ffffff !important;
+}
+
+.auth-badge {
+    background: rgba(255, 255, 255, 0.16);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    color: #ffffff;
+    font-size: 0.72rem;
+    letter-spacing: 1.2px;
+    border-radius: 50px;
+}
+
+.auth-input .input-group {
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    overflow: hidden;
+    background-color: #ffffff;
+    transition: all 0.2s ease;
+}
+
+.auth-input .input-group:focus-within {
+    border-color: #1B4332;
+    box-shadow: 0 0 0 3px rgba(27, 67, 50, 0.14);
+}
+
+.auth-input .input-group-text,
+.auth-input .form-control {
+    background-color: #ffffff !important;
+    border: none !important;
+    padding-top: 0.65rem;
+    padding-bottom: 0.65rem;
+    font-size: 0.92rem;
+}
+
+.auth-input .form-control:focus {
+    box-shadow: none !important;
+    outline: none !important;
+}
+
+.btn-auth {
+    background-color: #1B4332;
+    border-color: #1B4332;
+    color: #ffffff;
+    border-radius: 10px;
+    padding-top: 0.7rem;
+    padding-bottom: 0.7rem;
+    letter-spacing: 0.3px;
+    transition: background-color 0.2s ease;
+}
+
+.btn-auth:hover {
+    background-color: #143326;
+    border-color: #143326;
+    color: #ffffff;
+}
