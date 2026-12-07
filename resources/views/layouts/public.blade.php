@@ -28,14 +28,43 @@
             <div class="collapse navbar-collapse" id="navMenu">
                 <ul class="navbar-nav mx-auto gap-lg-3">
                     <li class="nav-item"><a class="nav-link" href="{{ url('/') }}">Beranda</a></li>
-                    <li class="nav-item"><a class="nav-link" href="#katalog">Katalog Alat</a></li>
-                    <li class="nav-item"><a class="nav-link" href="#cara-sewa">Cara Sewa</a></li>
-                    <li class="nav-item"><a class="nav-link" href="#kontak">Kontak</a></li>
+                    <li class="nav-item"><a class="nav-link" href="{{ url('/#katalog') }}">Katalog Alat</a></li>
+                    <li class="nav-item"><a class="nav-link" href="{{ url('/#cara-sewa') }}">Cara Sewa</a></li>
+                    <li class="nav-item"><a class="nav-link" href="{{ url('/#kontak') }}">Kontak</a></li>
                 </ul>
 
                 <div class="d-flex align-items-center gap-2">
-                    <a href="#" class="btn btn-link text-dark text-decoration-none fw-semibold btn-sm px-3">Masuk</a>
-                    <a href="#" class="btn btn-utama btn-sm px-3 py-2">Daftar</a>
+                    @guest
+                        <a href="{{ route('login') }}" class="btn btn-link text-dark text-decoration-none fw-semibold btn-sm px-3">Masuk</a>
+                        <a href="{{ route('register') }}" class="btn btn-utama btn-sm px-3 py-2">Daftar</a>
+                    @else
+                        <div class="dropdown">
+                            <button class="btn btn-outline-dark btn-sm dropdown-toggle px-3 py-2 fw-semibold" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                <i class="bi bi-person-circle me-1"></i> {{ Auth::user()->name }}
+                            </button>
+                            <ul class="dropdown-menu dropdown-menu-end shadow-sm border-0 mt-2">
+                                <li>
+                                    <a class="dropdown-item small py-2" href="{{ route('customer.dashboard') }}">
+                                        <i class="bi bi-speedometer2 me-2"></i>Dashboard & Pesanan
+                                    </a>
+                                </li>
+                                <li>
+                                    <a class="dropdown-item small py-2" href="{{ url('/#katalog') }}">
+                                        <i class="bi bi-bag me-2"></i>Lihat Katalog
+                                    </a>
+                                </li>
+                                <li><hr class="dropdown-divider"></li>
+                                <li>
+                                    <form action="{{ route('logout') }}" method="POST">
+                                        @csrf
+                                        <button type="submit" class="dropdown-item small text-danger py-2">
+                                            <i class="bi bi-box-arrow-right me-2"></i>Keluar
+                                        </button>
+                                    </form>
+                                </li>
+                            </ul>
+                        </div>
+                    @endguest
                 </div>
             </div>
         </div>
