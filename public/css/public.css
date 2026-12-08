@@ -575,3 +575,49 @@ h6,
     background-color: var(--wb-green) !important;
     color: #ffffff !important;
 }
+
+/* ================= CUSTOMER DASHBOARD & DETAIL BOOKING ================= */
+.customer-section {
+    background-color: var(--wb-bg-soft);
+    min-height: calc(100vh - 80px);
+}
+
+.customer-eyebrow {
+    font-size: 0.68rem;
+    letter-spacing: 0.8px;
+}
+
+.booking-header-wb {
+    background-color: var(--wb-green);
+}
+
+.booking-subtext-light {
+    color: rgba(255, 255, 255, 0.85);
+}
+
+.booking-rekening-box {
+    background-color: var(--wb-green-soft);
+}
+
+.payment-proof-thumb {
+    width: 54px;
+    height: 54px;
+    object-fit: cover;
+}
+
+.cart-col-qty {
+    width: 120px;
+}
+
+.cart-item-thumb {
+    width: 48px;
+    height: 48px;
+    object-fit: cover;
+}
+
+.cart-qty-btn {
+    width: 22px;
+    height: 22px;
+    line-height: 1;
+}
+

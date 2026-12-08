@@ -5,14 +5,37 @@
 @section('content')
 @php
     $totalItemKeranjang = collect(session('keranjang', []))->sum('qty');
+
+    $statusMap = [
+        'pending'             => ['label' => 'Menunggu Konfirmasi', 'class' => 'bg-warning bg-opacity-10 text-warning-emphasis border border-warning border-opacity-25'],
+        'menunggu_pembayaran' => ['label' => 'Menunggu Pembayaran', 'class' => 'bg-warning bg-opacity-10 text-warning-emphasis border border-warning border-opacity-25'],
+        'menunggu_verifikasi' => ['label' => 'Menunggu Verifikasi', 'class' => 'bg-warning bg-opacity-10 text-warning-emphasis border border-warning border-opacity-25'],
+        'confirmed'           => ['label' => 'Terkonfirmasi', 'class' => 'bg-primary bg-opacity-10 text-primary border border-primary border-opacity-25'],
+        'dikonfirmasi'        => ['label' => 'Terkonfirmasi', 'class' => 'bg-primary bg-opacity-10 text-primary border border-primary border-opacity-25'],
+        'ongoing'             => ['label' => 'Sedang Dipinjam', 'class' => 'bg-info bg-opacity-10 text-info border border-info border-opacity-25'],
+        'diambil'             => ['label' => 'Sedang Dipinjam', 'class' => 'bg-info bg-opacity-10 text-info border border-info border-opacity-25'],
+        'completed'           => ['label' => 'Selesai', 'class' => 'bg-success bg-opacity-10 text-success border border-success border-opacity-25'],
+        'selesai'             => ['label' => 'Selesai', 'class' => 'bg-success bg-opacity-10 text-success border border-success border-opacity-25'],
+        'cancelled'           => ['label' => 'Dibatalkan', 'class' => 'bg-danger bg-opacity-10 text-danger border border-danger border-opacity-25'],
+        'dibatalkan'          => ['label' => 'Dibatalkan', 'class' => 'bg-danger bg-opacity-10 text-danger border border-danger border-opacity-25'],
+    ];
+
+    $pendingStatuses   = ['pending', 'menunggu_pembayaran', 'menunggu_verifikasi'];
+    $confirmedStatuses = ['confirmed', 'dikonfirmasi'];
 @endphp
 
-<section class="py-5" style="background-color: #f8f9fa; min-height: calc(100vh - 80px);">
+<section class="py-5 customer-section">
     <div class="container">
 
         @if (session('success'))
             <div class="alert alert-success border-0 shadow-sm rounded-3 small mb-4">
                 {{ session('success') }}
+            </div>
+        @endif
+
+        @if (session('error'))
+            <div class="alert alert-danger border-0 shadow-sm rounded-3 small mb-4">
+                {{ session('error') }}
             </div>
         @endif
 
@@ -31,7 +54,7 @@
             <div class="col-lg-3">
                 <div class="card border-0 shadow-sm rounded-4 p-3 bg-white">
                     <div class="px-2 pt-2 pb-3 border-bottom mb-3">
-                        <div class="text-uppercase fw-bold" style="font-size: 0.68rem; letter-spacing: 0.8px; color: #1B4332;">
+                        <div class="text-uppercase fw-bold customer-eyebrow text-wb-green">
                             Akun Pelanggan
                         </div>
                         <div class="fw-bold text-dark mt-1">{{ $user->name }}</div>
@@ -61,7 +84,7 @@
                            href="{{ route('customer.booking') }}">
                             <span>Keranjang</span>
                             @if ($totalItemKeranjang > 0)
-                                <span class="badge rounded-pill text-white" style="background-color: #1B4332;">
+                                <span class="badge rounded-pill text-white bg-wb-green">
                                     {{ $totalItemKeranjang }}
                                 </span>
                             @endif
@@ -90,8 +113,7 @@
                                 <h5 class="fw-bold text-dark mb-1">Riwayat Sewa</h5>
                                 <p class="text-muted small mb-0">Pantau status penyewaan alat outdoor kamu di WB Adventure.</p>
                             </div>
-                            <a href="{{ route('home') }}#katalog" class="btn btn-sm text-white fw-semibold px-4 py-2 rounded-pill"
-                               style="background-color: #1B4332;">
+                            <a href="{{ route('home') }}#katalog" class="btn btn-wb btn-sm fw-semibold px-4 py-2 rounded-pill">
                                 + Sewa Alat
                             </a>
                         </div>
@@ -100,13 +122,13 @@
                             <div class="col-md-4">
                                 <div class="card border-0 shadow-sm rounded-4 p-3 bg-white h-100">
                                     <div class="text-muted small mb-1">Menunggu Konfirmasi</div>
-                                    <div class="fs-3 fw-bold text-dark">{{ $stats['booking'] ?? 0 }}</div>
+                                    <div class="fs-3 fw-bold text-wb-orange">{{ $stats['booking'] ?? 0 }}</div>
                                 </div>
                             </div>
                             <div class="col-md-4">
                                 <div class="card border-0 shadow-sm rounded-4 p-3 bg-white h-100">
                                     <div class="text-muted small mb-1">Sedang Dipinjam</div>
-                                    <div class="fs-3 fw-bold" style="color: #1B4332;">{{ $stats['dipinjam'] ?? 0 }}</div>
+                                    <div class="fs-3 fw-bold text-wb-green">{{ $stats['dipinjam'] ?? 0 }}</div>
                                 </div>
                             </div>
                             <div class="col-md-4">
@@ -129,8 +151,7 @@
                                             Pesanan tenda, carrier, atau perlengkapan camping yang kamu booking akan tercatat di sini.
                                         </p>
                                         <a href="{{ route('home') }}#katalog"
-                                           class="btn btn-sm text-white fw-semibold px-4 py-2 rounded-pill"
-                                           style="background-color: #1B4332;">
+                                           class="btn btn-wb btn-sm fw-semibold px-4 py-2 rounded-pill">
                                             Mulai Pilih Alat
                                         </a>
                                     </div>
@@ -143,18 +164,68 @@
                                                     <th>Tanggal Sewa</th>
                                                     <th>Total</th>
                                                     <th>Status</th>
+                                                    <th class="text-end">Aksi</th>
                                                 </tr>
                                             </thead>
                                             <tbody>
                                                 @foreach ($riwayatSewa as $item)
+                                                    @php
+                                                        $badge = $statusMap[$item->status] ?? [
+                                                            'label' => ucfirst(str_replace('_', ' ', (string) $item->status)),
+                                                            'class' => 'bg-secondary bg-opacity-10 text-secondary border border-secondary border-opacity-25',
+                                                        ];
+                                                        $startFormatted = $item->start_date ? \Carbon\Carbon::parse($item->start_date)->format('d M Y') : '-';
+                                                        $endFormatted   = $item->end_date ? \Carbon\Carbon::parse($item->end_date)->format('d M Y') : '-';
+                                                        $isPending      = in_array($item->status, $pendingStatuses, true);
+                                                        $isConfirmed    = in_array($item->status, $confirmedStatuses, true);
+                                                    @endphp
                                                     <tr>
-                                                        <td class="fw-semibold">{{ $item->kode_transaksi ?? '-' }}</td>
-                                                        <td>{{ $item->tanggal_sewa ?? '-' }}</td>
-                                                        <td>Rp {{ number_format($item->total_harga ?? 0, 0, ',', '.') }}</td>
                                                         <td>
-                                                            <span class="badge bg-success bg-opacity-10 text-success">
-                                                                {{ ucfirst($item->status ?? 'pending') }}
+                                                            <div class="fw-bold text-wb-green">{{ $item->code ?? '-' }}</div>
+                                                            @if (!empty($item->ringkasan_alat))
+                                                                <div class="text-muted fs-xs">{{ $item->ringkasan_alat }}</div>
+                                                            @endif
+                                                        </td>
+                                                        <td class="text-nowrap">
+                                                            <div class="fw-medium text-dark">{{ $startFormatted }} &ndash; {{ $endFormatted }}</div>
+                                                            <div class="text-muted fs-xs">{{ $item->total_days ?? 1 }} hari</div>
+                                                        </td>
+                                                        <td class="fw-semibold text-dark text-nowrap">
+                                                            Rp {{ number_format($item->total_price ?? 0, 0, ',', '.') }}
+                                                        </td>
+                                                        <td>
+                                                            <span class="badge rounded-pill px-2 py-1 {{ $badge['class'] }}">
+                                                                {{ $badge['label'] }}
                                                             </span>
+                                                        </td>
+                                                        <td class="text-end text-nowrap">
+                                                            <div class="d-inline-flex align-items-center justify-content-end gap-1 flex-wrap">
+                                                                <a href="{{ route('customer.booking.show', $item->id) }}"
+                                                                   class="btn btn-wb btn-sm rounded-pill px-3">
+                                                                    Detail
+                                                                </a>
+
+                                                                @if ($isPending)
+                                                                    <button type="button"
+                                                                            class="btn btn-outline-danger btn-sm rounded-pill px-3"
+                                                                            data-bs-toggle="modal"
+                                                                            data-bs-target="#cancelPendingModal"
+                                                                            data-action="{{ route('customer.booking.cancel', $item->id) }}"
+                                                                            data-code="{{ $item->code }}">
+                                                                        Batalkan
+                                                                    </button>
+                                                                @elseif ($isConfirmed)
+                                                                    <button type="button"
+                                                                            class="btn btn-outline-warning btn-sm rounded-pill px-3 text-dark"
+                                                                            data-bs-toggle="modal"
+                                                                            data-bs-target="#requestCancelModal"
+                                                                            data-action="{{ route('customer.booking.request-cancel', $item->id) }}"
+                                                                            data-code="{{ $item->code }}"
+                                                                            data-wa-base="{{ $waBaseUrl }}">
+                                                                        Ajukan Batal / Hubungi Admin
+                                                                    </button>
+                                                                @endif
+                                                            </div>
                                                         </td>
                                                     </tr>
                                                 @endforeach
@@ -211,8 +282,7 @@
                                         </div>
 
                                         <div class="col-12 pt-2">
-                                            <button type="submit" class="btn text-white fw-semibold px-4 py-2 rounded-pill btn-sm"
-                                                    style="background-color: #1B4332;">
+                                            <button type="submit" class="btn btn-wb fw-semibold px-4 py-2 rounded-pill btn-sm">
                                                 Simpan Perubahan
                                             </button>
                                         </div>
@@ -228,4 +298,6 @@
 
     </div>
 </section>
+
+@include('customer.partials.booking-cancel-modals')
 @endsection

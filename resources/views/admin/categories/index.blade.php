@@ -50,28 +50,6 @@
                             </form>
                         </td>
                     </tr>
-
-                    {{-- Modal Edit Kategori --}}
-                    <div class="modal fade" id="editCategoryModal{{ $cat->id }}" tabindex="-1" aria-hidden="true">
-                        <div class="modal-dialog modal-dialog-centered">
-                            <form action="{{ route('admin.categories.update', $cat->id) }}" method="POST" class="modal-content border-0 shadow">
-                                @csrf
-                                @method('PUT')
-                                <div class="modal-header">
-                                    <h6 class="modal-title fw-bold">Edit Kategori</h6>
-                                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-                                </div>
-                                <div class="modal-body">
-                                    <label class="form-label small fw-semibold">Nama Kategori</label>
-                                    <input type="text" name="name" class="form-control" value="{{ $cat->name }}" required>
-                                </div>
-                                <div class="modal-footer">
-                                    <button type="button" class="btn btn-light btn-sm" data-bs-dismiss="modal">Batal</button>
-                                    <button type="submit" class="btn btn-sm btn-wb">Simpan Perubahan</button>
-                                </div>
-                            </form>
-                        </div>
-                    </div>
                 @empty
                     <tr>
                         <td colspan="6" class="text-center text-muted py-4">Belum ada kategori perlengkapan.</td>
@@ -81,6 +59,30 @@
         </table>
     </div>
 </div>
+
+{{-- Modal Edit Kategori (di luar tabel agar struktur HTML valid) --}}
+@foreach ($categories as $cat)
+    <div class="modal fade" id="editCategoryModal{{ $cat->id }}" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <form action="{{ route('admin.categories.update', $cat->id) }}" method="POST" class="modal-content border-0 shadow">
+                @csrf
+                @method('PUT')
+                <div class="modal-header">
+                    <h6 class="modal-title fw-bold">Edit Kategori</h6>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <label class="form-label small fw-semibold">Nama Kategori</label>
+                    <input type="text" name="name" class="form-control" value="{{ $cat->name }}" required>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-light btn-sm" data-bs-dismiss="modal">Batal</button>
+                    <button type="submit" class="btn btn-sm btn-wb">Simpan Perubahan</button>
+                </div>
+            </form>
+        </div>
+    </div>
+@endforeach
 
 {{-- Modal Tambah Kategori --}}
 <div class="modal fade" id="addCategoryModal" tabindex="-1" aria-hidden="true">
