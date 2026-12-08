@@ -472,3 +472,20 @@ h1, h2, h3, h4, h5, h6, .font-display {
     border-color: #143326;
     color: #ffffff;
 }
+
+/* Tab Navigasi Halaman Akun Pelanggan */
+#account-tabs .nav-link {
+    color: #495057;
+    background-color: transparent;
+    transition: all 0.15s ease;
+}
+
+#account-tabs .nav-link:hover {
+    background-color: rgba(27, 67, 50, 0.06);
+    color: #1B4332;
+}
+
+#account-tabs .nav-link.active {
+    background-color: #1B4332 !important;
+    color: #ffffff !important;
+}
