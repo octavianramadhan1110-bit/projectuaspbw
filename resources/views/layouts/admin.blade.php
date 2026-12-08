@@ -3,140 +3,159 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>@yield('title', 'Panel Admin - WB Adventure')</title>
+    <title>@yield('title', 'Admin Panel - WB Adventure')</title>
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
-    <link rel="stylesheet" href="{{ asset('css/admin.css') }}">
-    @stack('styles')
+
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: #F4F6F8;
+            color: #1F2937;
+        }
+        .font-display {
+            font-family: 'Oswald', sans-serif;
+            letter-spacing: 0.5px;
+        }
+        .admin-sidebar {
+            width: 260px;
+            min-height: 100vh;
+            background-color: #FFFFFF;
+            border-right: 1px solid #E5E7EB;
+        }
+        .sidebar-link {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.65rem 0.95rem;
+            border-radius: 10px;
+            color: #4B5563;
+            font-weight: 500;
+            font-size: 0.9rem;
+            text-decoration: none;
+            transition: all 0.15s ease;
+        }
+        .sidebar-link:hover {
+            background-color: #F3F4F6;
+            color: #1B4332;
+        }
+        .sidebar-link.active {
+            background-color: #1B4332;
+            color: #FFFFFF;
+            font-weight: 600;
+        }
+        .sidebar-label {
+            font-size: 0.7rem;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: #9CA3AF;
+            padding: 0 0.95rem;
+            margin: 1.1rem 0 0.4rem;
+        }
+        .card-clean {
+            background: #FFFFFF;
+            border: 1px solid #E5E7EB;
+            border-radius: 14px;
+        }
+    </style>
 </head>
 <body>
 
-<div class="admin-wrapper">
-    {{-- SIDEBAR PUTIH --}}
-    <aside class="admin-sidebar" id="adminSidebar">
-        <div class="sidebar-brand d-flex justify-content-between align-items-center">
-            <div class="d-flex align-items-center gap-2">
-                <span class="brand-badge">
-                    <i class="bi bi-compass-fill"></i>
-                </span>
-                <div>
-                    <div class="font-display fw-bold fs-5 text-wb lh-1">WB ADVENTURE</div>
-                    <div class="text-muted mt-1 fw-semibold" style="font-size: 0.68rem; letter-spacing: 0.6px;">ADMIN PANEL</div>
-                </div>
+<div class="d-flex">
+    {{-- Sidebar Putih Desktop --}}
+    <aside class="admin-sidebar d-none d-lg-flex flex-column p-3 position-sticky top-0" style="height: 100vh;">
+        <div class="d-flex align-items-center gap-2 px-2 py-2 mb-3 border-bottom">
+            <img src="{{ asset('images/logo-wb.png') }}" alt="WB Adventure" style="height: 38px; object-fit: contain;">
+            <div>
+                <div class="font-display fw-bold text-dark lh-1">WB ADVENTURE</div>
+                <small class="text-muted" style="font-size: 0.72rem;">Panel Administrator</small>
             </div>
-            <button type="button" class="btn btn-sm btn-light d-lg-none" id="closeSidebar">×</button>
         </div>
 
-        <div class="p-3 flex-grow-1 d-flex flex-column justify-content-between">
-            <div>
-                <div class="text-uppercase text-muted fw-bold px-3 mb-2" style="font-size: 0.68rem; letter-spacing: 0.8px;">
-                    Menu Utama
-                </div>
-                <nav class="nav flex-column gap-1">
-                    <a class="nav-link {{ request()->routeIs('admin.dashboard') ? 'active' : '' }}"
-                       href="{{ route('admin.dashboard') }}">
-                        <i class="bi bi-grid-1x2-fill"></i>
-                        <span>Dashboard</span>
-                    </a>
-                    <a class="nav-link {{ request()->routeIs('admin.category.*') ? 'active' : '' }}"
-                       href="{{ Route::has('admin.category.index') ? route('admin.category.index') : '#' }}">
-                        <i class="bi bi-tags-fill"></i>
-                        <span>Data Kategori</span>
-                    </a>
-                    <a class="nav-link {{ request()->routeIs('admin.equipment.*') ? 'active' : '' }}"
-                       href="{{ Route::has('admin.equipment.index') ? route('admin.equipment.index') : '#' }}">
-                        <i class="bi bi-box-seam-fill"></i>
-                        <span>Inventaris Alat</span>
-                    </a>
-                </nav>
+        <nav class="flex-grow-1 overflow-auto">
+            <div class="sidebar-label mt-0">Menu Utama</div>
+            <a href="{{ route('admin.dashboard') }}" class="sidebar-link mb-1 {{ request()->routeIs('admin.dashboard') ? 'active' : '' }}">
+                <i class="bi bi-grid-1x2"></i> Dashboard
+            </a>
 
-                <hr class="my-3 opacity-25">
+            <div class="sidebar-label">Master Data</div>
+            <a href="{{ route('admin.equipment.index') }}" class="sidebar-link mb-1 {{ request()->routeIs('admin.equipment.*') ? 'active' : '' }}">
+                <i class="bi bi-backpack2"></i> Inventaris Alat
+            </a>
+            <a href="{{ route('admin.categories.index') }}" class="sidebar-link mb-1 {{ request()->routeIs('admin.categories.*') ? 'active' : '' }}">
+                <i class="bi bi-tags"></i> Kategori Alat
+            </a>
 
-                <div class="text-uppercase text-muted fw-bold px-3 mb-2" style="font-size: 0.68rem; letter-spacing: 0.8px;">
-                    Akses Cepat
-                </div>
-                <nav class="nav flex-column gap-1">
-                    <a class="nav-link" href="{{ url('/') }}" target="_blank">
-                        <i class="bi bi-box-arrow-up-right"></i>
-                        <span>Website Publik</span>
-                    </a>
-                </nav>
-            </div>
+            <div class="sidebar-label">Akses & Sistem</div>
+            <a href="{{ route('admin.users.index') }}" class="sidebar-link mb-1 {{ request()->routeIs('admin.users.*') ? 'active' : '' }}">
+                <i class="bi bi-people"></i> Manajemen User
+            </a>
+            <a href="{{ route('admin.settings.index') }}" class="sidebar-link mb-1 {{ request()->routeIs('admin.settings.*') ? 'active' : '' }}">
+                <i class="bi bi-gear"></i> Pengaturan
+            </a>
+        </nav>
 
-            <div class="pt-3 border-top">
-                <form action="{{ route('logout') }}" method="POST">
-                    @csrf
-                    <button type="submit" class="nav-link text-danger w-100 border-0 bg-transparent text-start">
-                        <i class="bi bi-box-arrow-left"></i>
-                        <span>Keluar Akun</span>
-                    </button>
-                </form>
-            </div>
+        <div class="pt-3 border-top">
+            <a href="{{ url('/') }}" class="sidebar-link mb-1">
+                <i class="bi bi-box-arrow-up-right"></i> Lihat Beranda
+            </a>
+            <form action="{{ route('logout') }}" method="POST">
+                @csrf
+                <button type="submit" class="sidebar-link w-100 border-0 bg-transparent text-danger">
+                    <i class="bi bi-box-arrow-left"></i> Keluar
+                </button>
+            </form>
         </div>
     </aside>
 
-    {{-- KONTEN KANAN --}}
-    <div class="admin-main">
-        <header class="admin-topbar d-flex justify-content-between align-items-center">
-            <div class="d-flex align-items-center gap-3">
-                <button type="button" class="btn btn-sm btn-outline-secondary d-lg-none" id="openSidebar">
+    {{-- Konten Utama --}}
+    <div class="flex-grow-1 min-w-0">
+        {{-- Topbar --}}
+        <header class="bg-white border-bottom px-4 py-3 d-flex justify-content-between align-items-center sticky-top">
+            <div class="d-flex align-items-center gap-2">
+                <button class="btn btn-outline-secondary btn-sm d-lg-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#mobileSidebar">
                     <i class="bi bi-list fs-5"></i>
                 </button>
-                <div>
-                    <h6 class="fw-bold mb-0 text-dark">@yield('page-title', 'Dashboard Admin')</h6>
-                </div>
+                <h5 class="fw-bold mb-0 text-dark">@yield('page-title', 'Dashboard Admin')</h5>
             </div>
 
-            @auth
-                <div class="dropdown">
-                    <button class="btn d-flex align-items-center gap-2 rounded-pill px-2 py-1 border bg-white shadow-sm dropdown-toggle"
-                            type="button"
-                            data-bs-toggle="dropdown"
-                            aria-expanded="false"
-                            style="border-color: #e2e8f0 !important;">
-                        <span class="d-inline-flex align-items-center justify-content-center rounded-circle text-white"
-                              style="width: 30px; height: 30px; background-color: #1B4332;">
-                            <i class="bi bi-person-fill small"></i>
-                        </span>
-                        <span class="fw-semibold text-dark d-none d-sm-inline pe-1" style="font-size: 0.85rem;">
-                            {{ Auth::user()->name }}
-                        </span>
-                    </button>
-
-                    <ul class="dropdown-menu dropdown-menu-end shadow border-0 rounded-3 mt-2 p-2" style="min-width: 210px;">
-                        <li class="px-3 py-2 border-bottom mb-1">
-                            <div class="fw-semibold small text-dark">{{ Auth::user()->name }}</div>
-                            <div class="text-muted" style="font-size: 0.75rem;">{{ Auth::user()->email }}</div>
-                        </li>
-                        <li>
-                            <a class="dropdown-item rounded-2 small py-2 fw-medium" href="{{ url('/') }}">
-                                <i class="bi bi-house me-2 text-muted"></i>Beranda Publik
-                            </a>
-                        </li>
-                        <li><hr class="dropdown-divider my-1"></li>
-                        <li>
-                            <form action="{{ route('logout') }}" method="POST">
-                                @csrf
-                                <button type="submit" class="dropdown-item rounded-2 small text-danger py-2 fw-medium">
-                                    <i class="bi bi-box-arrow-left me-2"></i>Keluar
-                                </button>
-                            </form>
-                        </li>
-                    </ul>
-                </div>
-            @endauth
+            <div class="d-flex align-items-center gap-2">
+                <span class="badge rounded-pill px-3 py-2" style="background-color: #E8F5E9; color: #1B4332;">
+                    <i class="bi bi-shield-check me-1"></i> {{ Auth::user()->name }}
+                </span>
+            </div>
         </header>
 
-        <main class="p-4 flex-grow-1">
+        <main class="p-4">
+            {{-- Alert Notifikasi --}}
             @if (session('success'))
-                <div class="alert alert-success border-0 shadow-sm rounded-3 small mb-4 d-flex align-items-center gap-2">
-                    <i class="bi bi-check-circle-fill"></i>
-                    <span>{{ session('success') }}</span>
+                <div class="alert alert-success alert-dismissible fade show rounded-3 border-0 shadow-sm" role="alert">
+                    <i class="bi bi-check-circle-fill me-2"></i>{{ session('success') }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            @endif
+
+            @if (session('error'))
+                <div class="alert alert-danger alert-dismissible fade show rounded-3 border-0 shadow-sm" role="alert">
+                    <i class="bi bi-exclamation-triangle-fill me-2"></i>{{ session('error') }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            @endif
+
+            @if ($errors->any())
+                <div class="alert alert-danger alert-dismissible fade show rounded-3 border-0 shadow-sm" role="alert">
+                    <div class="fw-semibold mb-1"><i class="bi bi-exclamation-circle-fill me-2"></i>Periksa kembali input Anda:</div>
+                    <ul class="mb-0 small">
+                        @foreach ($errors->all() as $err)
+                            <li>{{ $err }}</li>
+                        @endforeach
+                    </ul>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
                 </div>
             @endif
 
@@ -145,17 +164,27 @@
     </div>
 </div>
 
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-<script>
-    document.addEventListener('DOMContentLoaded', function () {
-        const sidebar = document.getElementById('adminSidebar');
-        const openBtn = document.getElementById('openSidebar');
-        const closeBtn = document.getElementById('closeSidebar');
+{{-- Offcanvas Mobile Sidebar --}}
+<div class="offcanvas offcanvas-start" tabindex="-1" id="mobileSidebar" style="width: 260px;">
+    <div class="offcanvas-header border-bottom">
+        <h6 class="offcanvas-title font-display fw-bold">WB ADVENTURE</h6>
+        <button type="button" class="btn-close" data-bs-dismiss="offcanvas"></button>
+    </div>
+    <div class="offcanvas-body d-flex flex-column p-3">
+        <div class="flex-grow-1">
+            <a href="{{ route('admin.dashboard') }}" class="sidebar-link mb-1 {{ request()->routeIs('admin.dashboard') ? 'active' : '' }}"><i class="bi bi-grid-1x2"></i> Dashboard</a>
+            <a href="{{ route('admin.equipment.index') }}" class="sidebar-link mb-1 {{ request()->routeIs('admin.equipment.*') ? 'active' : '' }}"><i class="bi bi-backpack2"></i> Inventaris Alat</a>
+            <a href="{{ route('admin.categories.index') }}" class="sidebar-link mb-1 {{ request()->routeIs('admin.categories.*') ? 'active' : '' }}"><i class="bi bi-tags"></i> Kategori Alat</a>
+            <a href="{{ route('admin.users.index') }}" class="sidebar-link mb-1 {{ request()->routeIs('admin.users.*') ? 'active' : '' }}"><i class="bi bi-people"></i> Manajemen User</a>
+            <a href="{{ route('admin.settings.index') }}" class="sidebar-link mb-1 {{ request()->routeIs('admin.settings.*') ? 'active' : '' }}"><i class="bi bi-gear"></i> Pengaturan</a>
+        </div>
+        <form action="{{ route('logout') }}" method="POST" class="border-top pt-2">
+            @csrf
+            <button type="submit" class="sidebar-link w-100 border-0 bg-transparent text-danger"><i class="bi bi-box-arrow-left"></i> Keluar</button>
+        </form>
+    </div>
+</div>
 
-        if (openBtn && sidebar) openBtn.addEventListener('click', () => sidebar.classList.add('show'));
-        if (closeBtn && sidebar) closeBtn.addEventListener('click', () => sidebar.classList.remove('show'));
-    });
-</script>
-@stack('scripts')
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>

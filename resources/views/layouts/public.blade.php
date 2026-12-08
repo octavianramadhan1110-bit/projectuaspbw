@@ -11,13 +11,13 @@
 
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
-    <link rel="stylesheet" href="{{ asset('css/style.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/style.css') }}?v={{ filemtime(public_path('css/style.css')) }}">
 </head>
 <body>
 
     <nav class="navbar navbar-expand-lg navbar-light sticky-top py-3 navbar-wb">
         <div class="container">
-            <a class="navbar-brand fw-bold font-display fs-4" href="{{ url('/') }}">
+            <a class="navbar-brand fw-bold font-display fs-4" href="{{ request()->routeIs('home') ? '#beranda' : url('/') }}">
                 <img src="{{ asset('images/logo-wb.png') }}" alt="Logo WB Adventure" class="navbar-logo me-2">
             </a>
 
@@ -27,10 +27,18 @@
 
             <div class="collapse navbar-collapse" id="navMenu">
                 <ul class="navbar-nav mx-auto gap-lg-3">
-                    <li class="nav-item"><a class="nav-link" href="{{ url('/') }}">Beranda</a></li>
-                    <li class="nav-item"><a class="nav-link" href="{{ url('/#katalog') }}">Katalog Alat</a></li>
-                    <li class="nav-item"><a class="nav-link" href="{{ url('/#cara-sewa') }}">Cara Sewa</a></li>
-                    <li class="nav-item"><a class="nav-link" href="{{ url('/#kontak') }}">Kontak</a></li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ request()->routeIs('home') ? '#beranda' : url('/#beranda') }}">Beranda</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ request()->routeIs('home') ? '#katalog' : url('/#katalog') }}">Katalog Alat</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ request()->routeIs('home') ? '#cara-sewa' : url('/#cara-sewa') }}">Cara Sewa</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ request()->routeIs('home') ? '#kontak' : url('/#kontak') }}">Kontak</a>
+                    </li>
                 </ul>
 
                 <div class="d-flex align-items-center gap-2">
@@ -131,5 +139,48 @@
     </footer>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const navbar = document.querySelector('.navbar-wb');
+            const navCollapse = document.getElementById('navMenu');
+
+            function scrollToSection(hash, smooth = true) {
+                if (!hash || hash === '#') return false;
+                const target = document.querySelector(hash);
+                if (!target) return false;
+
+                if (navCollapse && navCollapse.classList.contains('show')) {
+                    bootstrap.Collapse.getOrCreateInstance(navCollapse).hide();
+                }
+
+                const navHeight = navbar ? navbar.getBoundingClientRect().height : 0;
+                // Masuk +16px ke dalam padding putih section agar celah judul pas dan bagian atas tidak bocor
+                const extraTrim = hash === '#beranda' ? 0 : 16;
+                const targetTop = target.getBoundingClientRect().top + window.scrollY - navHeight + extraTrim;
+
+                window.scrollTo({
+                    top: Math.max(0, targetTop),
+                    behavior: smooth ? 'smooth' : 'auto'
+                });
+                return true;
+            }
+
+            document.querySelectorAll('a[href^="#"], a[href*="/#"]').forEach((link) => {
+                link.addEventListener('click', function (e) {
+                    const url = new URL(this.href, window.location.origin);
+                    if (url.pathname === window.location.pathname && url.hash) {
+                        if (scrollToSection(url.hash, true)) {
+                            e.preventDefault();
+                            history.pushState(null, '', url.hash);
+                        }
+                    }
+                });
+            });
+
+            if (window.location.hash) {
+                setTimeout(() => scrollToSection(window.location.hash, false), 80);
+            }
+        });
+    </script>
 </body>
 </html>

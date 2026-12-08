@@ -16,13 +16,16 @@ class CategoryController extends Controller
             ->orderBy('name')
             ->get();
 
-        return view('admin.category.index', compact('categories'));
+        return view('admin.categories.index', compact('categories'));
     }
 
     public function store(Request $request)
     {
-        $validated = $request->validate([
+        $validated =$request->validate([
             'name' => 'required|string|max:100|unique:categories,name',
+        ], [
+            'name.required' => 'Nama kategori wajib diisi.',
+            'name.unique'   => 'Nama kategori sudah terdaftar.',
         ]);
 
         Category::create([
@@ -30,14 +33,16 @@ class CategoryController extends Controller
             'slug' => Str::slug($validated['name']),
         ]);
 
-        return redirect()->route('admin.category.index')
-            ->with('success', 'Kategori berhasil ditambahkan.');
+        return back()->with('success', 'Kategori baru berhasil ditambahkan.');
     }
 
-    public function update(Request $request, Category $category)
+    public function update(Request $request, Category$category)
     {
-        $validated = $request->validate([
+        $validated =$request->validate([
             'name' => 'required|string|max:100|unique:categories,name,' . $category->id,
+        ], [
+            'name.required' => 'Nama kategori wajib diisi.',
+            'name.unique'   => 'Nama kategori sudah terdaftar.',
         ]);
 
         $category->update([
@@ -45,20 +50,17 @@ class CategoryController extends Controller
             'slug' => Str::slug($validated['name']),
         ]);
 
-        return redirect()->route('admin.category.index')
-            ->with('success', 'Kategori berhasil diperbarui.');
+        return back()->with('success', 'Kategori berhasil diperbarui.');
     }
 
     public function destroy(Category $category)
     {
         if ($category->equipment()->exists()) {
-            return redirect()->route('admin.category.index')
-                ->with('error', 'Kategori tidak dapat dihapus karena masih memiliki data alat.');
+            return back()->with('error', 'Kategori tidak dapat dihapus karena masih memiliki data alat.');
         }
 
         $category->delete();
 
-        return redirect()->route('admin.category.index')
-            ->with('success', 'Kategori berhasil dihapus.');
+        return back()->with('success', 'Kategori berhasil dihapus.');
     }
 }

@@ -1,110 +1,220 @@
 @extends('layouts.admin')
 
 @section('title', 'Inventaris Alat - WB Adventure')
-@section('page-title', 'Inventaris Alat')
+@section('page-title', 'Inventaris Alat Outdoor')
 
 @section('content')
-<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
-    <div>
-        <h5 class="fw-bold text-dark mb-1">Daftar Perlengkapan & Alat Sewa</h5>
-        <p class="text-muted small mb-0">Kelola stok unit, tarif sewa harian, dan status aktif katalog.</p>
-    </div>
-    <a href="{{ route('admin.equipment.create') }}" class="btn btn-sm btn-wb rounded-pill px-4 py-2 fw-semibold">
-        + Tambah Alat Baru
-    </a>
-</div>
+{{-- Bar Filter & Tambah Alat --}}
+<div class="card-clean p-3 mb-4">
+    <div class="row g-2 align-items-center">
+        <div class="col-lg-8">
+            <form action="{{ route('admin.equipment.index') }}" method="GET" class="row g-2">
+                <div class="col-sm-5">
+                    <input type="text" name="q" class="form-control form-control-sm" placeholder="Cari nama alat..." value="{{ request('q') }}">
+                </div>
+                <div class="col-sm-4">
+                    <select name="category_id" class="form-select form-select-sm">
+                        <option value="">Semua Kategori</option>
+                        @foreach ($categories as $cat)
+                            <option value="{{ $cat->id }}" {{ request('category_id') == $cat->id ? 'selected' : '' }}>
+                                {{ $cat->name }}
+                            </option>
+                        @endforeach
+                    </select>
+                </div>
+                <div class="col-sm-3 d-flex gap-1">
+                    <button type="submit" class="btn btn-sm btn-dark w-100">Filter</button>
+                    @if (request()->hasAny(['q', 'category_id']))
+                        <a href="{{ route('admin.equipment.index') }}" class="btn btn-sm btn-outline-secondary">Reset</a>
+                    @endif
+                </div>
+            </form>
+        </div>
 
-<div class="card border-0 shadow-sm rounded-4 bg-white mb-4">
-    <div class="card-body p-3">
-        <form action="{{ route('admin.equipment.index') }}" method="GET" class="row g-2 align-items-center">
-            <div class="col-md-5">
-                <input type="text" name="q" class="form-control form-control-sm" placeholder="Cari nama alat..." value="{{ request('q') }}">
-            </div>
-            <div class="col-md-4">
-                <select name="category_id" class="form-select form-select-sm">
-                    <option value="">Semua Kategori</option>
-                    @foreach ($categories as $cat)
-                        <option value="{{ $cat->id }}" {{ request('category_id') == $cat->id ? 'selected' : '' }}>
-                            {{ $cat->name }}
-                        </option>
-                    @endforeach
-                </select>
-            </div>
-            <div class="col-md-3 d-flex gap-2">
-                <button type="submit" class="btn btn-sm btn-wb rounded-pill px-3 flex-grow-1">Filter</button>
-                @if (request()->filled('q') || request()->filled('category_id'))
-                    <a href="{{ route('admin.equipment.index') }}" class="btn btn-sm btn-outline-secondary rounded-pill px-3">Reset</a>
-                @endif
-            </div>
-        </form>
-    </div>
-</div>
-
-@if ($equipments->isEmpty())
-    <div class="card border-0 shadow-sm rounded-4 bg-white p-5 text-center">
-        <h6 class="fw-semibold text-dark mb-1">Data alat tidak ditemukan</h6>
-        <p class="text-muted small mb-3">Tambahkan alat baru atau ubah filter pencarian.</p>
-        <div>
-            <a href="{{ route('admin.equipment.create') }}" class="btn btn-sm btn-wb rounded-pill px-4">+ Tambah Alat</a>
+        <div class="col-lg-4 text-lg-end">
+            <button type="button" class="btn btn-sm text-white px-3 py-2 fw-semibold" style="background-color: #1B4332;"
+                    data-bs-toggle="modal" data-bs-target="#addEquipmentModal">
+                <i class="bi bi-plus-lg me-1"></i> Tambah Alat Baru
+            </button>
         </div>
     </div>
-@else
-    <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 row-cols-xl-4 g-3">
-        @foreach ($equipments as $item)
-            <div class="col">
-                <div class="card h-100 border-0 shadow-sm rounded-4 overflow-hidden bg-white">
-                    <img src="{{ asset($item->photo ?: 'images/category/tenda.jpg') }}"
-                         alt="{{ $item->name }}"
-                         class="alat-thumb">
-                    <div class="card-body p-3 d-flex flex-column justify-content-between">
+</div>
+
+{{-- Grid Katalog 4 Kolom --}}
+<div class="row g-3">
+    @forelse ($equipment as $item)
+        @php
+            $photoUrl = null;
+            if ($item->photo) {
+                $photoUrl = \Illuminate\Support\Str::startsWith($item->photo, ['http://', 'https://', 'images/', 'storage/'])
+                    ? asset($item->photo)
+                    : asset('storage/' . $item->photo);
+            }
+        @endphp
+        <div class="col-12 col-sm-6 col-xl-3">
+            <div class="card-clean h-100 d-flex flex-column overflow-hidden">
+                <div class="position-relative bg-light" style="height: 165px;">
+                    @if ($photoUrl)
+                        <img src="{{ $photoUrl }}" alt="{{ $item->name }}" class="w-100 h-100 object-fit-cover">
+                    @else
+                        <div class="w-100 h-100 d-flex align-items-center justify-content-center text-muted">
+                            <i class="bi bi-image fs-1"></i>
+                        </div>
+                    @endif
+                    <span class="badge position-absolute top-0 start-0 m-2" style="background-color: rgba(21,41,27,0.88);">
+                        Stok: {{ $item->stock_total }}
+                    </span>
+                    <span class="badge position-absolute top-0 end-0 m-2 {{ $item->is_active ? 'bg-success' : 'bg-secondary' }}">
+                        {{ $item->is_active ? 'Aktif' : 'Nonaktif' }}
+                    </span>
+                </div>
+
+                <div class="p-3 d-flex flex-column flex-grow-1">
+                    <small class="fw-bold text-uppercase" style="font-size: 0.7rem; color: #1B4332;">
+                        {{ $item->category->name ?? 'Tanpa Kategori' }}
+                    </small>
+                    <h6 class="fw-bold text-dark mb-1">{{ $item->name }}</h6>
+                    <p class="text-muted small mb-3" style="font-size: 0.78rem;">
+                        {{ \Illuminate\Support\Str::limit($item->description ?? 'Tidak ada deskripsi.', 75) }}
+                    </p>
+
+                    <div class="mt-auto pt-2 border-top d-flex justify-content-between align-items-center">
                         <div>
-                            <div class="d-flex justify-content-between align-items-center gap-1 mb-1">
-                                <span class="text-muted" style="font-size: 0.72rem;">
-                                    {{ $item->category->name ?? 'Umum' }}
-                                </span>
-                                <span class="badge {{ $item->is_active ? 'bg-success bg-opacity-10 text-success' : 'bg-secondary bg-opacity-10 text-secondary' }}"
-                                      style="font-size: 0.65rem;">
-                                    {{ $item->is_active ? 'AKTIF' : 'NONAKTIF' }}
-                                </span>
-                            </div>
-                            <h6 class="fw-bold text-dark small mb-1">{{ $item->name }}</h6>
-                            @if ($item->description)
-                                <p class="text-muted mb-2" style="font-size: 0.75rem; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;">
-                                    {{ $item->description }}
-                                </p>
-                            @endif
+                            <span class="fw-bold" style="color: #F26522;">Rp {{ number_format($item->price_per_day, 0, ',', '.') }}</span>
+                            <small class="text-muted">/24j</small>
                         </div>
 
-                        <div>
-                            <div class="pt-2 border-top d-flex justify-content-between align-items-center small mb-3">
-                                <span class="fw-bold text-wb">
-                                    Rp {{ number_format($item->price_per_day, 0, ',', '.') }}
-                                    <span class="fw-normal text-muted" style="font-size: 0.7rem;">/hari</span>
-                                </span>
-                                <span class="text-muted" style="font-size: 0.75rem;">
-                                    Stok: <strong class="text-dark">{{ $item->stock_total }}</strong>
-                                </span>
-                            </div>
-
-                            <div class="d-flex gap-2">
-                                <a href="{{ route('admin.equipment.edit', $item->id) }}"
-                                   class="btn btn-sm btn-outline-secondary rounded-pill flex-grow-1">
-                                    Edit
-                                </a>
-                                <form action="{{ route('admin.equipment.destroy', $item->id) }}" method="POST"
-                                      onsubmit="return confirm('Hapus alat {{ $item->name }}?');">
-                                    @csrf
-                                    @method('DELETE')
-                                    <button type="submit" class="btn btn-sm btn-outline-danger rounded-pill px-3">
-                                        Hapus
-                                    </button>
-                                </form>
-                            </div>
+                        <div class="d-flex gap-1">
+                            <button type="button" class="btn btn-sm btn-outline-primary" data-bs-toggle="modal" data-bs-target="#editEquipmentModal{{ $item->id }}">
+                                <i class="bi bi-pencil"></i>
+                            </button>
+                            <form action="{{ route('admin.equipment.destroy', $item->id) }}" method="POST"
+                                  onsubmit="return confirm('Hapus alat {{ $item->name }}?')">
+                                @csrf
+                                @method('DELETE')
+                                <button type="submit" class="btn btn-sm btn-outline-danger">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+                            </form>
                         </div>
                     </div>
                 </div>
             </div>
-        @endforeach
+        </div>
+
+        {{-- Modal Edit Alat --}}
+        <div class="modal fade" id="editEquipmentModal{{ $item->id }}" tabindex="-1" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered">
+                <form action="{{ route('admin.equipment.update', $item->id) }}" method="POST" enctype="multipart/form-data" class="modal-content border-0 shadow">
+                    @csrf
+                    @method('PUT')
+                    <div class="modal-header">
+                        <h6 class="modal-title fw-bold">Edit Data Alat</h6>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="mb-3">
+                            <label class="form-label small fw-semibold">Kategori</label>
+                            <select name="category_id" class="form-select" required>
+                                @foreach ($categories as $cat)
+                                    <option value="{{ $cat->id }}" {{ $item->category_id == $cat->id ? 'selected' : '' }}>{{ $cat->name }}</option>
+                                @endforeach
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label small fw-semibold">Nama Alat</label>
+                            <input type="text" name="name" class="form-control" value="{{ $item->name }}" required>
+                        </div>
+                        <div class="row g-2 mb-3">
+                            <div class="col-6">
+                                <label class="form-label small fw-semibold">Harga Sewa / 24 Jam (Rp)</label>
+                                <input type="number" name="price_per_day" class="form-control" value="{{ $item->price_per_day }}" min="0" required>
+                            </div>
+                            <div class="col-6">
+                                <label class="form-label small fw-semibold">Total Stok Unit</label>
+                                <input type="number" name="stock_total" class="form-control" value="{{ $item->stock_total }}" min="0" required>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label small fw-semibold">Deskripsi Singkat</label>
+                            <textarea name="description" class="form-control" rows="2">{{ $item->description }}</textarea>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label small fw-semibold">Ganti Foto (Opsional)</label>
+                            <input type="file" name="photo" class="form-control" accept="image/*">
+                        </div>
+                        <div class="form-check form-switch">
+                            <input class="form-check-input" type="checkbox" name="is_active" value="1" id="activeSwitch{{ $item->id }}" {{ $item->is_active ? 'checked' : '' }}>
+                            <label class="form-check-label small" for="activeSwitch{{ $item->id }}">Tampilkan alat di katalog (Aktif)</label>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-light btn-sm" data-bs-dismiss="modal">Batal</button>
+                        <button type="submit" class="btn btn-sm text-white" style="background-color: #1B4332;">Simpan Perubahan</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    @empty
+        <div class="col-12">
+            <div class="card-clean p-5 text-center text-muted">
+                Belum ada data peralatan yang sesuai filter.
+            </div>
+        </div>
+    @endforelse
+</div>
+
+{{-- Modal Tambah Alat Baru --}}
+<div class="modal fade" id="addEquipmentModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <form action="{{ route('admin.equipment.store') }}" method="POST" enctype="multipart/form-data" class="modal-content border-0 shadow">
+            @csrf
+            <div class="modal-header">
+                <h6 class="modal-title fw-bold">Tambah Alat Baru</h6>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="mb-3">
+                    <label class="form-label small fw-semibold">Kategori</label>
+                    <select name="category_id" class="form-select" required>
+                        <option value="">-- Pilih Kategori --</option>
+                        @foreach ($categories as $cat)
+                            <option value="{{ $cat->id }}">{{ $cat->name }}</option>
+                        @endforeach
+                    </select>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label small fw-semibold">Nama Alat</label>
+                    <input type="text" name="name" class="form-control" placeholder="Contoh: Tenda Kapasitas 4 Orang" required>
+                </div>
+                <div class="row g-2 mb-3">
+                    <div class="col-6">
+                        <label class="form-label small fw-semibold">Harga Sewa / 24 Jam (Rp)</label>
+                        <input type="number" name="price_per_day" class="form-control" placeholder="35000" min="0" required>
+                    </div>
+                    <div class="col-6">
+                        <label class="form-label small fw-semibold">Total Stok Unit</label>
+                        <input type="number" name="stock_total" class="form-control" placeholder="5" min="0" required>
+                    </div>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label small fw-semibold">Deskripsi Singkat</label>
+                    <textarea name="description" class="form-control" rows="2" placeholder="Spesifikasi singkat alat..."></textarea>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label small fw-semibold">Foto Alat</label>
+                    <input type="file" name="photo" class="form-control" accept="image/*">
+                </div>
+                <div class="form-check form-switch">
+                    <input class="form-check-input" type="checkbox" name="is_active" value="1" id="activeSwitchNew" checked>
+                    <label class="form-check-label small" for="activeSwitchNew">Langsung aktif di katalog</label>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-light btn-sm" data-bs-dismiss="modal">Batal</button>
+                <button type="submit" class="btn btn-sm text-white" style="background-color: #1B4332;">Simpan Alat</button>
+            </div>
+        </form>
     </div>
-@endif
+</div>
 @endsection

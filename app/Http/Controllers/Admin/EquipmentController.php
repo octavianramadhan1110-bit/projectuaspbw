@@ -12,7 +12,9 @@ class EquipmentController extends Controller
 {
     public function index(Request $request)
     {
-        $query = Equipment::with('category')->latest('id');
+        $categories = Category::orderBy('name')->get();
+
+        $query = Equipment::with('category')->latest();
 
         if ($request->filled('category_id')) {
             $query->where('category_id', $request->category_id);
@@ -22,17 +24,9 @@ class EquipmentController extends Controller
             $query->where('name', 'like', '%' . $request->q . '%');
         }
 
-        $equipments = $query->get();
-        $categories = Category::orderBy('name')->get();
+        $equipment = $query->get();
 
-        return view('admin.equipment.index', compact('equipments', 'categories'));
-    }
-
-    public function create()
-    {
-        $categories = Category::orderBy('name')->get();
-
-        return view('admin.equipment.create', compact('categories'));
+        return view('admin.equipment.index', compact('equipment', 'categories'));
     }
 
     public function store(Request $request)
@@ -40,30 +34,29 @@ class EquipmentController extends Controller
         $validated = $request->validate([
             'category_id'   => 'required|exists:categories,id',
             'name'          => 'required|string|max:150',
+            'description'   => 'nullable|string',
             'price_per_day' => 'required|integer|min:0',
             'stock_total'   => 'required|integer|min:0',
             'photo'         => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
-            'description'   => 'nullable|string',
+            'is_active'     => 'nullable|boolean',
         ]);
 
-        $validated['is_active'] = $request->boolean('is_active');
-
+        $photoPath = null;
         if ($request->hasFile('photo')) {
-            $path = $request->file('photo')->store('equipment', 'public');
-            $validated['photo'] = 'storage/' . $path;
+            $photoPath = $request->file('photo')->store('equipment', 'public');
         }
 
-        Equipment::create($validated);
+        Equipment::create([
+            'category_id'   => $validated['category_id'],
+            'name'          => $validated['name'],
+            'description'   => $validated['description'] ?? null,
+            'price_per_day' => $validated['price_per_day'],
+            'stock_total'   => $validated['stock_total'],
+            'photo'         => $photoPath,
+            'is_active'     => $request->boolean('is_active', true),
+        ]);
 
-        return redirect()->route('admin.equipment.index')
-            ->with('success', 'Data alat berhasil ditambahkan.');
-    }
-
-    public function edit(Equipment $equipment)
-    {
-        $categories = Category::orderBy('name')->get();
-
-        return view('admin.equipment.edit', compact('equipment', 'categories'));
+        return back()->with('success', 'Alat baru berhasil ditambahkan ke inventaris.');
     }
 
     public function update(Request $request, Equipment $equipment)
@@ -71,37 +64,45 @@ class EquipmentController extends Controller
         $validated = $request->validate([
             'category_id'   => 'required|exists:categories,id',
             'name'          => 'required|string|max:150',
+            'description'   => 'nullable|string',
             'price_per_day' => 'required|integer|min:0',
             'stock_total'   => 'required|integer|min:0',
             'photo'         => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
-            'description'   => 'nullable|string',
         ]);
 
-        $validated['is_active'] = $request->boolean('is_active');
-
+        $photoPath = $equipment->photo;
         if ($request->hasFile('photo')) {
-            if ($equipment->photo && str_starts_with($equipment->photo, 'storage/')) {
-                Storage::disk('public')->delete(str_replace('storage/', '', $equipment->photo));
+            if ($equipment->photo && !str_starts_with($equipment->photo, 'images/')) {
+                Storage::disk('public')->delete($equipment->photo);
             }
-            $path = $request->file('photo')->store('equipment', 'public');
-            $validated['photo'] = 'storage/' . $path;
+            $photoPath = $request->file('photo')->store('equipment', 'public');
         }
 
-        $equipment->update($validated);
+        $equipment->update([
+            'category_id'   => $validated['category_id'],
+            'name'          => $validated['name'],
+            'description'   => $validated['description'] ?? null,
+            'price_per_day' => $validated['price_per_day'],
+            'stock_total'   => $validated['stock_total'],
+            'photo'         => $photoPath,
+            'is_active'     => $request->has('is_active'),
+        ]);
 
-        return redirect()->route('admin.equipment.index')
-            ->with('success', 'Data alat berhasil diperbarui.');
+        return back()->with('success', 'Data alat berhasil diperbarui.');
     }
 
     public function destroy(Equipment $equipment)
     {
-        if ($equipment->photo && str_starts_with($equipment->photo, 'storage/')) {
-            Storage::disk('public')->delete(str_replace('storage/', '', $equipment->photo));
+        if ($equipment->bookingItems()->exists()) {
+            return back()->with('error', 'Alat memiliki riwayat transaksi sehingga tidak bisa dihapus. Nonaktifkan statusnya saja pada menu Edit.');
+        }
+
+        if ($equipment->photo && !str_starts_with($equipment->photo, 'images/')) {
+            Storage::disk('public')->delete($equipment->photo);
         }
 
         $equipment->delete();
 
-        return redirect()->route('admin.equipment.index')
-            ->with('success', 'Data alat berhasil dihapus.');
+        return back()->with('success', 'Data alat berhasil dihapus.');
     }
 }
