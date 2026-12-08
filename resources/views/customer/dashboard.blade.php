@@ -1,44 +1,18 @@
 @extends('layouts.public')
 
-@section('title', 'Dashboard Pelanggan - WB Adventure')
+@section('title', 'Pesanan Saya - WB Adventure')
 
 @section('content')
-<section class="py-5" style="background-color: #f4f6f8; min-height: calc(100vh - 80px);">
+@php
+    $totalItemKeranjang = collect(session('keranjang', []))->sum('qty');
+@endphp
+
+<section class="py-5" style="background-color: #f8f9fa; min-height: calc(100vh - 80px);">
     <div class="container">
 
-        {{-- Header Banner --}}
-        <div class="card border-0 shadow-sm rounded-4 mb-4 text-white overflow-hidden" style="background-color: #1B4332;">
-            <div class="card-body p-4 p-lg-5 d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3">
-                <div>
-                    <span class="badge bg-white bg-opacity-25 text-white fw-semibold px-3 py-2 rounded-pill mb-2">
-                        AKUN PELANGGAN
-                    </span>
-                    <h3 class="font-display text-uppercase text-white mb-1">Halo, {{ $user->name }}!</h3>
-                    <p class="text-white-50 small mb-0">
-                        Pantau status penyewaan alat camping dan kelola data akun kamu di sini.
-                    </p>
-                </div>
-                <div class="d-flex flex-wrap gap-2">
-                    <a href="{{ route('customer.booking') }}" class="btn btn-light fw-semibold px-4 rounded-3" style="color: #1B4332;">
-                        <i class="bi bi-bag-plus me-1"></i> Booking Alat
-                    </a>
-                    <a href="{{ route('home') }}#katalog" class="btn btn-outline-light fw-semibold px-3 rounded-3">
-                        <i class="bi bi-compass me-1"></i> Katalog
-                    </a>
-                    <form action="{{ route('logout') }}" method="POST">
-                        @csrf
-                        <button type="submit" class="btn btn-outline-light fw-semibold px-3 rounded-3">
-                            <i class="bi bi-box-arrow-right me-1"></i> Keluar
-                        </button>
-                    </form>
-                </div>
-            </div>
-        </div>
-
-        {{-- Alert Sukses / Error --}}
         @if (session('success'))
             <div class="alert alert-success border-0 shadow-sm rounded-3 small mb-4">
-                <i class="bi bi-check-circle-fill me-2"></i>{{ session('success') }}
+                {{ session('success') }}
             </div>
         @endif
 
@@ -52,155 +26,202 @@
             </div>
         @endif
 
-        {{-- Kartu Ringkasan Status --}}
-        <div class="row g-3 mb-4">
-            <div class="col-md-4">
-                <div class="card border-0 shadow-sm rounded-4 h-100">
-                    <div class="card-body p-4 d-flex align-items-center gap-3">
-                        <div class="rounded-3 d-flex align-items-center justify-content-center" style="width: 52px; height: 52px; background-color: rgba(27, 67, 50, 0.1); color: #1B4332;">
-                            <i class="bi bi-clock-history fs-4"></i>
+        <div class="row g-4 align-items-start">
+            {{-- SIDEBAR KIRI --}}
+            <div class="col-lg-3">
+                <div class="card border-0 shadow-sm rounded-4 p-3 bg-white">
+                    <div class="px-2 pt-2 pb-3 border-bottom mb-3">
+                        <div class="text-uppercase fw-bold" style="font-size: 0.68rem; letter-spacing: 0.8px; color: #1B4332;">
+                            Akun Pelanggan
                         </div>
-                        <div>
-                            <div class="text-muted small">Menunggu Konfirmasi</div>
-                            <h4 class="fw-bold mb-0">{{ $stats['booking'] }}</h4>
-                        </div>
+                        <div class="fw-bold text-dark mt-1">{{ $user->name }}</div>
+                        <div class="text-muted small text-truncate">{{ $user->email }}</div>
                     </div>
-                </div>
-            </div>
-            <div class="col-md-4">
-                <div class="card border-0 shadow-sm rounded-4 h-100">
-                    <div class="card-body p-4 d-flex align-items-center gap-3">
-                        <div class="rounded-3 d-flex align-items-center justify-content-center bg-warning bg-opacity-10 text-warning" style="width: 52px; height: 52px;">
-                            <i class="bi bi-backpack2 fs-4"></i>
-                        </div>
-                        <div>
-                            <div class="text-muted small">Sedang Dipinjam</div>
-                            <h4 class="fw-bold mb-0">{{ $stats['dipinjam'] }}</h4>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            <div class="col-md-4">
-                <div class="card border-0 shadow-sm rounded-4 h-100">
-                    <div class="card-body p-4 d-flex align-items-center gap-3">
-                        <div class="rounded-3 d-flex align-items-center justify-content-center bg-success bg-opacity-10 text-success" style="width: 52px; height: 52px;">
-                            <i class="bi bi-check2-circle fs-4"></i>
-                        </div>
-                        <div>
-                            <div class="text-muted small">Sewa Selesai</div>
-                            <h4 class="fw-bold mb-0">{{ $stats['selesai'] }}</h4>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
 
-        {{-- Konten Utama: Riwayat Sewa (Kiri) & Edit Profil (Kanan) --}}
-        <div class="row g-4">
-            {{-- Riwayat Sewa --}}
-            <div class="col-lg-8">
-                <div class="card border-0 shadow-sm rounded-4 h-100">
-                    <div class="card-header bg-white border-bottom py-3 px-4">
-                        <h6 class="fw-bold mb-0">
-                            <i class="bi bi-receipt me-2" style="color: #1B4332;"></i>Riwayat Penyewaan Saya
-                        </h6>
+                    <div class="nav flex-column nav-pills gap-1" id="account-tabs" role="tablist">
+                        <button class="nav-link active text-start small fw-semibold py-2 px-3 rounded-3"
+                                id="tab-ringkasan"
+                                data-bs-toggle="pill"
+                                data-bs-target="#pane-ringkasan"
+                                type="button"
+                                role="tab">
+                            Riwayat Sewa
+                        </button>
+
+                        <button class="nav-link text-start small fw-semibold py-2 px-3 rounded-3"
+                                id="tab-profil"
+                                data-bs-toggle="pill"
+                                data-bs-target="#pane-profil"
+                                type="button"
+                                role="tab">
+                            Profil & Akun
+                        </button>
+
+                        <a class="nav-link text-start small fw-semibold py-2 px-3 rounded-3 d-flex justify-content-between align-items-center text-dark"
+                           href="{{ route('customer.booking') }}">
+                            <span>Keranjang</span>
+                            @if ($totalItemKeranjang > 0)
+                                <span class="badge rounded-pill text-white" style="background-color: #1B4332;">
+                                    {{ $totalItemKeranjang }}
+                                </span>
+                            @endif
+                        </a>
                     </div>
-                    <div class="card-body p-4">
-                        @if ($riwayatSewa->isEmpty())
-                            <div class="text-center py-5">
-                                <i class="bi bi-bag-x fs-1 text-muted opacity-50"></i>
-                                <h6 class="fw-semibold mt-3 mb-1">Belum ada riwayat penyewaan</h6>
-                                <p class="text-muted small mb-3">
-                                    Pesanan tenda, carrier, atau alat camping yang kamu booking akan muncul di sini.
-                                </p>
-                                <a href="{{ route('customer.booking') }}" class="btn btn-auth btn-sm px-4">
-                                    Mulai Booking Alat
-                                </a>
-                            </div>
-                        @else
-                            <div class="table-responsive">
-                                <table class="table align-middle mb-0">
-                                    <thead class="table-light small text-muted">
-                                        <tr>
-                                            <th>Kode</th>
-                                            <th>Tanggal Sewa</th>
-                                            <th>Total</th>
-                                            <th>Status</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody class="small">
-                                        @foreach ($riwayatSewa as $item)
-                                            <tr>
-                                                <td class="fw-semibold">{{ $item->kode_transaksi }}</td>
-                                                <td>{{ $item->tanggal_sewa }} s/d {{ $item->tanggal_kembali }}</td>
-                                                <td>Rp {{ number_format($item->total_harga, 0, ',', '.') }}</td>
-                                                <td><span class="badge bg-secondary">{{ strtoupper($item->status) }}</span></td>
-                                            </tr>
-                                        @endforeach
-                                    </tbody>
-                                </table>
-                            </div>
-                        @endif
-                    </div>
+
+                    <hr class="my-3 text-muted opacity-25">
+
+                    <form action="{{ route('logout') }}" method="POST">
+                        @csrf
+                        <button type="submit" class="btn btn-link text-danger text-decoration-none small fw-semibold px-3 py-1 w-100 text-start">
+                            Keluar Akun
+                        </button>
+                    </form>
                 </div>
             </div>
 
-            {{-- Form Edit Profil --}}
-            <div class="col-lg-4">
-                <div class="card border-0 shadow-sm rounded-4">
-                    <div class="card-header bg-white border-bottom py-3 px-4">
-                        <h6 class="fw-bold mb-0">
-                            <i class="bi bi-person-gear me-2" style="color: #1B4332;"></i>Pengaturan Profil
-                        </h6>
+            {{-- KONTEN UTAMA KANAN --}}
+            <div class="col-lg-9">
+                <div class="tab-content" id="account-tabs-content">
+
+                    {{-- TAB 1: RIWAYAT SEWA --}}
+                    <div class="tab-pane fade show active" id="pane-ringkasan" role="tabpanel">
+                        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+                            <div>
+                                <h5 class="fw-bold text-dark mb-1">Riwayat Sewa</h5>
+                                <p class="text-muted small mb-0">Pantau status penyewaan alat outdoor kamu di WB Adventure.</p>
+                            </div>
+                            <a href="{{ route('home') }}#katalog" class="btn btn-sm text-white fw-semibold px-4 py-2 rounded-pill"
+                               style="background-color: #1B4332;">
+                                + Sewa Alat
+                            </a>
+                        </div>
+
+                        <div class="row g-3 mb-4">
+                            <div class="col-md-4">
+                                <div class="card border-0 shadow-sm rounded-4 p-3 bg-white h-100">
+                                    <div class="text-muted small mb-1">Menunggu Konfirmasi</div>
+                                    <div class="fs-3 fw-bold text-dark">{{ $stats['booking'] ?? 0 }}</div>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="card border-0 shadow-sm rounded-4 p-3 bg-white h-100">
+                                    <div class="text-muted small mb-1">Sedang Dipinjam</div>
+                                    <div class="fs-3 fw-bold" style="color: #1B4332;">{{ $stats['dipinjam'] ?? 0 }}</div>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="card border-0 shadow-sm rounded-4 p-3 bg-white h-100">
+                                    <div class="text-muted small mb-1">Sewa Selesai</div>
+                                    <div class="fs-3 fw-bold text-dark">{{ $stats['selesai'] ?? 0 }}</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="card border-0 shadow-sm rounded-4 bg-white">
+                            <div class="card-header bg-white border-bottom py-3 px-4">
+                                <h6 class="fw-bold mb-0 text-dark">Daftar Pesanan</h6>
+                            </div>
+                            <div class="card-body p-4">
+                                @if ($riwayatSewa->isEmpty())
+                                    <div class="text-center py-5">
+                                        <h6 class="fw-semibold text-dark mb-1">Belum ada riwayat penyewaan</h6>
+                                        <p class="text-muted small mb-4">
+                                            Pesanan tenda, carrier, atau perlengkapan camping yang kamu booking akan tercatat di sini.
+                                        </p>
+                                        <a href="{{ route('home') }}#katalog"
+                                           class="btn btn-sm text-white fw-semibold px-4 py-2 rounded-pill"
+                                           style="background-color: #1B4332;">
+                                            Mulai Pilih Alat
+                                        </a>
+                                    </div>
+                                @else
+                                    <div class="table-responsive">
+                                        <table class="table align-middle mb-0 small">
+                                            <thead class="table-light text-muted">
+                                                <tr>
+                                                    <th>Kode Booking</th>
+                                                    <th>Tanggal Sewa</th>
+                                                    <th>Total</th>
+                                                    <th>Status</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                @foreach ($riwayatSewa as $item)
+                                                    <tr>
+                                                        <td class="fw-semibold">{{ $item->kode_transaksi ?? '-' }}</td>
+                                                        <td>{{ $item->tanggal_sewa ?? '-' }}</td>
+                                                        <td>Rp {{ number_format($item->total_harga ?? 0, 0, ',', '.') }}</td>
+                                                        <td>
+                                                            <span class="badge bg-success bg-opacity-10 text-success">
+                                                                {{ ucfirst($item->status ?? 'pending') }}
+                                                            </span>
+                                                        </td>
+                                                    </tr>
+                                                @endforeach
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                @endif
+                            </div>
+                        </div>
                     </div>
-                    <div class="card-body p-4">
-                        <form action="{{ route('customer.profile.update') }}" method="POST" class="auth-input">
-                            @csrf
-                            @method('PUT')
 
-                            <div class="mb-3">
-                                <label class="form-label small fw-semibold">Email</label>
-                                <input type="email" class="form-control bg-light border rounded-3" value="{{ $user->email }}" disabled>
+                    {{-- TAB 2: PROFIL & AKUN --}}
+                    <div class="tab-pane fade" id="pane-profil" role="tabpanel">
+                        <div class="mb-4">
+                            <h5 class="fw-bold text-dark mb-1">Profil & Akun</h5>
+                            <p class="text-muted small mb-0">Perbarui informasi kontak WhatsApp dan password akun kamu.</p>
+                        </div>
+
+                        <div class="card border-0 shadow-sm rounded-4 bg-white">
+                            <div class="card-body p-4">
+                                <form action="{{ route('customer.profile.update') }}" method="POST">
+                                    @csrf
+                                    @method('PUT')
+
+                                    <div class="row g-3">
+                                        <div class="col-md-6">
+                                            <label class="form-label small fw-semibold text-dark">Email</label>
+                                            <input type="email" class="form-control bg-light" value="{{ $user->email }}" readonly>
+                                        </div>
+
+                                        <div class="col-md-6">
+                                            <label class="form-label small fw-semibold text-dark">Nama Lengkap</label>
+                                            <input type="text" name="name" class="form-control" value="{{ old('name', $user->name) }}" required>
+                                        </div>
+
+                                        <div class="col-md-6">
+                                            <label class="form-label small fw-semibold text-dark">No. WhatsApp / HP</label>
+                                            <input type="text" name="no_hp" class="form-control" value="{{ old('no_hp', $user->no_hp) }}" required>
+                                        </div>
+
+                                        <div class="col-12">
+                                            <hr class="my-2 opacity-25">
+                                            <div class="text-muted small">Ganti Password (kosongkan jika tidak ingin mengubah)</div>
+                                        </div>
+
+                                        <div class="col-md-6">
+                                            <label class="form-label small fw-semibold text-dark">Password Baru</label>
+                                            <input type="password" name="password" class="form-control" placeholder="Minimal 6 karakter">
+                                        </div>
+
+                                        <div class="col-md-6">
+                                            <label class="form-label small fw-semibold text-dark">Konfirmasi Password Baru</label>
+                                            <input type="password" name="password_confirmation" class="form-control" placeholder="Ulangi password baru">
+                                        </div>
+
+                                        <div class="col-12 pt-2">
+                                            <button type="submit" class="btn text-white fw-semibold px-4 py-2 rounded-pill btn-sm"
+                                                    style="background-color: #1B4332;">
+                                                Simpan Perubahan
+                                            </button>
+                                        </div>
+                                    </div>
+                                </form>
                             </div>
-
-                            <div class="mb-3">
-                                <label class="form-label small fw-semibold">Nama Lengkap</label>
-                                <div class="input-group">
-                                    <span class="input-group-text text-muted ps-3"><i class="bi bi-person"></i></span>
-                                    <input type="text" name="name" value="{{ old('name', $user->name) }}" class="form-control ps-1" required>
-                                </div>
-                            </div>
-
-                            <div class="mb-3">
-                                <label class="form-label small fw-semibold">No. WhatsApp / HP</label>
-                                <div class="input-group">
-                                    <span class="input-group-text text-muted ps-3"><i class="bi bi-whatsapp"></i></span>
-                                    <input type="text" name="no_hp" value="{{ old('no_hp', $user->no_hp) }}" class="form-control ps-1" required>
-                                </div>
-                            </div>
-
-                            <hr class="my-3 text-muted">
-                            <p class="small text-muted mb-2">Ganti Password (kosongkan jika tidak diubah)</p>
-
-                            <div class="mb-3">
-                                <label class="form-label small fw-semibold">Password Baru</label>
-                                <div class="input-group">
-                                    <span class="input-group-text text-muted ps-3"><i class="bi bi-lock"></i></span>
-                                    <input type="password" name="password" class="form-control ps-1" placeholder="Min. 6 karakter">
-                                </div>
-                            </div>
-
-                            <div class="mb-4">
-                                <label class="form-label small fw-semibold">Konfirmasi Password</label>
-                                <div class="input-group">
-                                    <span class="input-group-text text-muted ps-3"><i class="bi bi-lock-fill"></i></span>
-                                    <input type="password" name="password_confirmation" class="form-control ps-1" placeholder="Ulangi password baru">
-                                </div>
-                            </div>
-
-                            <button type="submit" class="btn btn-auth w-100 fw-semibold">Simpan Perubahan</button>
-                        </form>
+                        </div>
                     </div>
+
                 </div>
             </div>
         </div>

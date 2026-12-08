@@ -25,7 +25,7 @@ class UserSeeder extends Seeder
                     'name'              => $a['name'],
                     'no_hp'             => $a['no_hp'],
                     'role'              => $a['role'],
-                    'password'          => Hash::make('password'),
+                    'password'          => Hash::make('123456'),
                     'email_verified_at' => now(),
                 ]
             );

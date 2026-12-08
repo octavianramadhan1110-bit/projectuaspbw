@@ -35,30 +35,63 @@
 
                 <div class="d-flex align-items-center gap-2">
                     @guest
-                        <a href="{{ route('login') }}" class="btn btn-link text-dark text-decoration-none fw-semibold btn-sm px-3">Masuk</a>
-                        <a href="{{ route('register') }}" class="btn btn-utama btn-sm px-3 py-2">Daftar</a>
+                        <a href="{{ route('login') }}" class="btn btn-outline-success btn-sm rounded-pill px-3 fw-semibold"
+                           style="color: #1B4332; border-color: #1B4332;">
+                            Masuk
+                        </a>
+                        <a href="{{ route('register') }}" class="btn btn-sm rounded-pill px-3 py-2 fw-semibold text-white"
+                           style="background-color: #1B4332;">
+                            Daftar
+                        </a>
                     @else
+                        @php
+                            $user = Auth::user();
+                            $dashboardUrl = match ($user->role) {
+                                'owner' => route('owner.dashboard'),
+                                'admin' => route('admin.dashboard'),
+                                'kasir' => route('kasir.dashboard'),
+                                default => route('customer.dashboard'),
+                            };
+                        @endphp
+
                         <div class="dropdown">
-                            <button class="btn btn-outline-dark btn-sm dropdown-toggle px-3 py-2 fw-semibold" type="button" data-bs-toggle="dropdown" aria-expanded="false">
-                                <i class="bi bi-person-circle me-1"></i> {{ Auth::user()->name }}
+                            <button class="btn d-flex align-items-center gap-2 rounded-pill px-2 py-1 border bg-white shadow-sm dropdown-toggle"
+                                    type="button"
+                                    data-bs-toggle="dropdown"
+                                    aria-expanded="false"
+                                    style="border-color: #e5e7eb !important;">
+                                <span class="d-inline-flex align-items-center justify-content-center rounded-circle text-white"
+                                      style="width: 32px; height: 32px; background-color: #1B4332;">
+                                    <i class="bi bi-person fs-6"></i>
+                                </span>
+                                <span class="fw-semibold text-dark d-none d-sm-inline pe-1" style="font-size: 0.85rem;">
+                                    {{ $user->name }}
+                                </span>
                             </button>
-                            <ul class="dropdown-menu dropdown-menu-end shadow-sm border-0 mt-2">
-                                <li>
-                                    <a class="dropdown-item small py-2" href="{{ route('customer.dashboard') }}">
-                                        <i class="bi bi-speedometer2 me-2"></i>Dashboard & Pesanan
-                                    </a>
+
+                            <ul class="dropdown-menu dropdown-menu-end shadow-sm border-0 rounded-3 mt-2 p-2" style="min-width: 215px;">
+                                <li class="px-3 py-2 border-bottom mb-1">
+                                    <div class="fw-semibold small text-dark">{{ $user->name }}</div>
+                                    <div class="text-muted" style="font-size: 0.75rem;">{{ $user->email }}</div>
                                 </li>
                                 <li>
-                                    <a class="dropdown-item small py-2" href="{{ url('/#katalog') }}">
-                                        <i class="bi bi-bag me-2"></i>Lihat Katalog
+                                    <a class="dropdown-item rounded-2 small py-2 fw-medium" href="{{ $dashboardUrl }}">
+                                        {{ $user->role === 'pelanggan' ? 'Pesanan Saya' : 'Dashboard' }}
                                     </a>
                                 </li>
-                                <li><hr class="dropdown-divider"></li>
+                                @if ($user->role === 'pelanggan')
+                                    <li>
+                                        <a class="dropdown-item rounded-2 small py-2 fw-medium" href="{{ route('customer.booking') }}">
+                                            Keranjang
+                                        </a>
+                                    </li>
+                                @endif
+                                <li><hr class="dropdown-divider my-1"></li>
                                 <li>
                                     <form action="{{ route('logout') }}" method="POST">
                                         @csrf
-                                        <button type="submit" class="dropdown-item small text-danger py-2">
-                                            <i class="bi bi-box-arrow-right me-2"></i>Keluar
+                                        <button type="submit" class="dropdown-item rounded-2 small text-danger py-2 fw-medium">
+                                            Keluar
                                         </button>
                                     </form>
                                 </li>
