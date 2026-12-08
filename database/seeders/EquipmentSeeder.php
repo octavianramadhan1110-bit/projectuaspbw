@@ -5,36 +5,97 @@ namespace Database\Seeders;
 use App\Models\Category;
 use App\Models\Equipment;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Str;
 
 class EquipmentSeeder extends Seeder
 {
     public function run(): void
     {
-        // [kategori, nama, harga per hari (rupiah), stok]
-        $data = [
-            ['Tenda', 'Tenda Dome Kapasitas 2 Orang', 35000, 6],
-            ['Tenda', 'Tenda Dome Kapasitas 4 Orang', 55000, 4],
-            ['Carrier & Tas', 'Carrier 60L', 30000, 8],
-            ['Carrier & Tas', 'Daypack 25L', 15000, 8],
-            ['Alat Masak', 'Kompor Portable + Gas', 15000, 10],
-            ['Alat Masak', 'Nesting Set', 10000, 10],
-            ['Perlengkapan Tidur', 'Sleeping Bag', 15000, 12],
-            ['Perlengkapan Tidur', 'Matras Gulung', 7000, 15],
-            ['Perlengkapan Tidur', 'Hammock', 12000, 6],
-            ['Aksesoris', 'Headlamp', 8000, 10],
-            ['Aksesoris', 'Trekking Pole (sepasang)', 15000, 6],
-            ['Aksesoris', 'Rain Cover Carrier', 5000, 10],
+        $categories = [
+            'Tenda & Shelter',
+            'Carrier & Tas',
+            'Alat Tidur',
+            'Alat Masak & Logistik',
+            'Penerangan',
         ];
 
-        foreach ($data as [$kategori, $nama, $harga, $stok]) {
-            Equipment::create([
-                'category_id'   => Category::where('name', $kategori)->value('id'),
-                'name'          => $nama,
-                'description'   => 'Contoh data alat. Ganti dengan data asli toko.',
-                'price_per_day' => $harga,
-                'stock_total'   => $stok,
+        $catMap = [];
+        foreach ($categories as $catName) {
+            $cat = Category::firstOrCreate(
+                ['slug' => Str::slug($catName)],
+                ['name' => $catName]
+            );
+            $catMap[$catName] = $cat->id;
+        }
+
+        $items = [
+            [
+                'category_id'   => $catMap['Tenda & Shelter'],
+                'name'          => 'Tenda Kapasitas 2 Orang',
+                'description'   => 'Tenda double layer anti hujan kapasitas 2-3 orang.',
+                'price_per_day' => 25000,
+                'stock_total'   => 8,
+                'photo'         => 'images/category/tenda.jpg',
                 'is_active'     => true,
-            ]);
+            ],
+            [
+                'category_id'   => $catMap['Tenda & Shelter'],
+                'name'          => 'Tenda Kapasitas 4 Orang',
+                'description'   => 'Tenda keluarga/rombongan double layer frame alloy.',
+                'price_per_day' => 35000,
+                'stock_total'   => 6,
+                'photo'         => 'images/category/tenda.jpg',
+                'is_active'     => true,
+            ],
+            [
+                'category_id'   => $catMap['Carrier & Tas'],
+                'name'          => 'Carrier 60L',
+                'description'   => 'Tas gunung 60 liter lengkap dengan rain cover.',
+                'price_per_day' => 25000,
+                'stock_total'   => 7,
+                'photo'         => 'images/category/carrier.jpg',
+                'is_active'     => true,
+            ],
+            [
+                'category_id'   => $catMap['Alat Tidur'],
+                'name'          => 'Sleeping Bag Polar',
+                'description'   => 'Sleeping bag bahan polar hangat untuk suhu dingin.',
+                'price_per_day' => 10000,
+                'stock_total'   => 15,
+                'photo'         => 'images/category/sleeping-bag.jpg',
+                'is_active'     => true,
+            ],
+            [
+                'category_id'   => $catMap['Alat Tidur'],
+                'name'          => 'Matras Camping',
+                'description'   => 'Matras gulung spon anti lembap.',
+                'price_per_day' => 5000,
+                'stock_total'   => 20,
+                'photo'         => 'images/category/matras.jpg',
+                'is_active'     => true,
+            ],
+            [
+                'category_id'   => $catMap['Alat Masak & Logistik'],
+                'name'          => 'Kompor Portable Mini',
+                'description'   => 'Kompor windproof lipat ringan untuk pendakian.',
+                'price_per_day' => 10000,
+                'stock_total'   => 10,
+                'photo'         => 'images/category/kompor.jpg',
+                'is_active'     => true,
+            ],
+            [
+                'category_id'   => $catMap['Penerangan'],
+                'name'          => 'Headlamp LED',
+                'description'   => 'Senter kepala cahaya terang hemat baterai.',
+                'price_per_day' => 8000,
+                'stock_total'   => 12,
+                'photo'         => 'images/category/headlamp.jpg',
+                'is_active'     => true,
+            ],
+        ];
+
+        foreach ($items as $item) {
+            Equipment::firstOrCreate(['name' => $item['name']], $item);
         }
     }
 }
