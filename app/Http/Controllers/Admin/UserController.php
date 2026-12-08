@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\User;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rule;
 
@@ -97,6 +98,13 @@ class UserController extends Controller
     {
         if ($user->id === auth()->id()) {
             return back()->with('error', 'Anda tidak dapat menghapus akun yang sedang digunakan login.');
+        }
+
+        $hasTransactions = DB::table('bookings')->where('user_id', $user->id)->exists()
+            || DB::table('payments')->where('verified_by', $user->id)->exists();
+
+        if ($hasTransactions) {
+            return back()->with('error', 'Akun tidak dapat dihapus karena masih terkait riwayat transaksi booking.');
         }
 
         $user->delete();

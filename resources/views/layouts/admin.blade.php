@@ -55,7 +55,7 @@
             </a>
             <form action="{{ route('logout') }}" method="POST">
                 @csrf
-                <button type="submit" class="sidebar-link w-100 border-0 bg-transparent text-danger">
+                <button type="submit" class="sidebar-link sidebar-logout-btn w-100 border-0 bg-transparent">
                     <i class="bi bi-box-arrow-left"></i> Keluar
                 </button>
             </form>
@@ -73,7 +73,10 @@
                 <h5 class="fw-bold mb-0 text-dark">@yield('page-title', 'Dashboard Admin')</h5>
             </div>
 
-            <div class="d-flex align-items-center gap-2">
+            <div class="d-flex align-items-center gap-3">
+                <span class="text-muted d-none d-sm-inline admin-topbar-date">
+                    <i class="bi bi-calendar3 me-1"></i>{{ now()->format('d M Y') }}
+                </span>
                 <span class="badge rounded-pill px-3 py-2 bg-wb-green-soft">
                     <i class="bi bi-shield-check me-1"></i> {{ Auth::user()->name }}
                 </span>
@@ -129,7 +132,28 @@
         </div>
         <form action="{{ route('logout') }}" method="POST" class="border-top pt-2">
             @csrf
-            <button type="submit" class="sidebar-link w-100 border-0 bg-transparent text-danger"><i class="bi bi-box-arrow-left"></i> Keluar</button>
+            <button type="submit" class="sidebar-link sidebar-logout-btn w-100 border-0 bg-transparent"><i class="bi bi-box-arrow-left"></i> Keluar</button>
+        </form>
+    </div>
+</div>
+
+{{-- Modal Konfirmasi Hapus Bersama Modul Admin --}}
+<div class="modal fade" id="adminConfirmDeleteModal" tabindex="-1" aria-labelledby="adminConfirmDeleteModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <form id="adminDeleteForm" method="POST" action="" class="modal-content border-0 shadow rounded-4">
+            @csrf
+            @method('DELETE')
+            <div class="modal-header border-bottom">
+                <h6 class="modal-title fw-bold text-dark" id="adminConfirmDeleteModalLabel">Konfirmasi Hapus</h6>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
+            </div>
+            <div class="modal-body small text-muted">
+                Apakah Anda yakin ingin menghapus <strong class="text-dark" id="adminDeleteItemLabel">item ini</strong>? Tindakan ini tidak dapat dibatalkan.
+            </div>
+            <div class="modal-footer border-top">
+                <button type="button" class="btn btn-light btn-sm rounded-pill px-3" data-bs-dismiss="modal">Batal</button>
+                <button type="submit" class="btn btn-danger btn-sm rounded-pill px-3 fw-semibold">Ya, Hapus</button>
+            </div>
         </form>
     </div>
 </div>
