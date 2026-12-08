@@ -84,6 +84,7 @@ wb-adventure/
 │   └── admin/                               # Manajemen dashboard, alat, kategori, & user
 └── routes/
     └── web.php                              # Definisi rute berbasis middleware role
+```
 
 ---
 
@@ -103,7 +104,7 @@ wb-adventure/
 
 1. **Clone repository**
    ```bash
-   git clone https://github.com/octavianramadhan1110-bit/projectuaspbw.git
+   git clone [https://github.com/octavianramadhan1110-bit/projectuaspbw.git](https://github.com/octavianramadhan1110-bit/projectuaspbw.git)
    cd projectuaspbw
    ```
 
@@ -133,7 +134,7 @@ wb-adventure/
    ```bash
    php artisan serve
    ```
-   Akses aplikasi melalui browser di `[http://127.0.0.1:8000](http://127.0.0.1:8000)`.
+   Akses aplikasi melalui browser di `http://127.0.0.1:8000`.
 
 ---
 
