@@ -25,10 +25,11 @@ class AuthController extends Controller
             $request->session()->regenerate();
 
             return match (Auth::user()->role) {
-                'owner' => redirect()->intended('/owner/dashboard'),
-                'admin' => redirect()->intended('/admin/dashboard'),
-                'kasir' => redirect()->intended('/kasir/dashboard'),
-                default => redirect()->intended(route('home'))->with('success', 'Selamat datang kembali, ' . Auth::user()->name . '!'),
+                'owner'     => redirect()->route('owner.dashboard'),
+                'admin'     => redirect()->route('admin.dashboard'),
+                'kasir'     => redirect()->route('kasir.dashboard'),
+                'pelanggan' => redirect()->route('customer.dashboard'),
+                default     => redirect()->route('home'),
             };
         }
 

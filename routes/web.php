@@ -59,4 +59,7 @@ Route::middleware(['auth', 'role:pelanggan'])->group(function () {
     Route::get('/booking', [CustomerDashboardController::class, 'booking'])->name('customer.booking');
     Route::post('/booking/sync', [CustomerDashboardController::class, 'syncKeranjang'])->name('customer.cart.sync');
     Route::delete('/booking/hapus/{key}', [CustomerDashboardController::class, 'hapusKeranjang'])->name('customer.cart.remove');
+    Route::post('/booking/konfirmasi', [CustomerDashboardController::class, 'storeBooking'])->name('customer.booking.store');
+Route::get('/booking/{id}', [CustomerDashboardController::class, 'showBooking'])->name('customer.booking.show');
+Route::post('/booking/{id}/bayar', [CustomerDashboardController::class, 'uploadPayment'])->name('customer.booking.pay');
 });
