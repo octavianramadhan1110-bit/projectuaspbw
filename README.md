@@ -26,8 +26,9 @@
 * **Manajemen Kategori & Pengguna:** Pengelompokan jenis peralatan serta pengelolaan akun berdasarkan peran (*Role-Based Access Control*).
 * **Pengaturan Sistem:** Konfigurasi informasi operasional dan kontak layanan toko.
 
-### 3. Arsitektur Multi-Role (Modular)
-* Struktur aset dan routing telah disiapkan untuk pemisahan peran **Admin**, **Customer**, **Kasir** (verifikasi pembayaran & serah-terima alat), dan **Owner** (laporan keuangan & analitik penyewaan).
+### 3. Modul Operasional & Manajemen (Kasir & Owner)
+* **Panel Kasir:** Validasi bukti transfer pelanggan, pencatatan serah-terima dan pengembalian perlengkapan, serta kalkulasi denda keterlambatan.
+* **Panel Owner:** Pemantauan grafik pendapatan, rekapitulasi transaksi penyewaan, dan evaluasi performa inventaris secara menyeluruh.
 
 ---
 
@@ -142,7 +143,7 @@ wb-adventure/
 
 | Nama | Peran & Fokus Pengerjaan | Profil |
 | :--- | :--- | :--- |
-| **Muhamad Octavian Ramadhan** | Arsitektur Sistem, Panel Admin, Modularisasi UI (`theme.css`), & Manajemen Git | [GitHub](https://github.com/octavianramadhan1110-bit) · [LinkedIn](https://www.linkedin.com/in/octavian-ramadhan-a8a237312) |
-| **Fadli Fadillah** | Autentikasi, Modul Pelanggan (Customer), & Alur Riwayat Booking | — |
-| **Anggota Tim 3** | Modul Transaksi Kasir & Laporan Owner | — |
+| **Muhamad Octavian Ramadhan** | Inisiasi Proyek, Arsitektur Sistem & Database, Halaman Publik, Modul Pelanggan (Customer), Panel Admin, serta Modularisasi UI (`theme.css`) | [GitHub](https://github.com/octavianramadhan1110-bit) · [LinkedIn](https://www.linkedin.com/in/octavian-ramadhan-a8a237312) |
+| **Fadli Fadillah** | Modul Kasir (Verifikasi Pembayaran, Proses Pengambilan & Pengembalian Alat, serta Perhitungan Denda) | — |
+| **Rizkiansyah Kusuma Putra** | Modul Owner (Dashboard Eksekutif, Laporan Pendapatan, & Analitik Penyewaan) | — |
 
