@@ -367,7 +367,7 @@ class CustomerDashboardController extends Controller
             ->orderByDesc('id')
             ->get();
 
-        $paymentSummary = $this->resolvePaymentSummary($payments);
+        $paymentSummary = $this->resolvePaymentSummary($payments, (string) $booking->status);
         $waBaseUrl      = $this->getAdminWhatsappUrl();
 
         return view('customer.booking-detail', compact(
@@ -510,7 +510,7 @@ class CustomerDashboardController extends Controller
         return $booking;
     }
 
-    private function resolvePaymentSummary($payments): array
+    private function resolvePaymentSummary($payments, string $bookingStatus = ''): array
     {
         if ($payments->contains(fn ($p) => in_array($p->status, ['valid', 'verified'], true))) {
             return [
@@ -521,6 +521,13 @@ class CustomerDashboardController extends Controller
 
         $latest = $payments->first();
         if (!$latest) {
+            if (in_array($bookingStatus, ['cancelled', 'dibatalkan'], true)) {
+                return [
+                    'label' => 'Dibatalkan',
+                    'class' => 'bg-danger bg-opacity-10 text-danger',
+                ];
+            }
+
             return [
                 'label' => 'Belum Upload Bukti Bayar',
                 'class' => 'bg-secondary bg-opacity-10 text-secondary',

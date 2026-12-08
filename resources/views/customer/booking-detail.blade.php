@@ -30,7 +30,24 @@
 
     $isPending   = in_array($booking->status, ['pending', 'menunggu_pembayaran', 'menunggu_verifikasi'], true);
     $isConfirmed = in_array($booking->status, ['confirmed', 'dikonfirmasi'], true);
+    $isCancelled = in_array($booking->status, ['cancelled', 'dibatalkan'], true);
     $isClosed    = in_array($booking->status, ['cancelled', 'dibatalkan', 'completed', 'selesai'], true);
+
+    $currentStep = match (true) {
+        in_array($booking->status, ['completed', 'selesai'], true) => 5,
+        in_array($booking->status, ['ongoing', 'diambil'], true) => 4,
+        $isConfirmed => 3,
+        $payments->isNotEmpty() || $booking->status === 'menunggu_verifikasi' => 2,
+        default => 1,
+    };
+
+    $bookingSteps = [
+        1 => ['label' => 'Pesanan Dibuat', 'icon' => 'bi-bag-check'],
+        2 => ['label' => 'Upload Bayar', 'icon' => 'bi-receipt'],
+        3 => ['label' => 'Dikonfirmasi', 'icon' => 'bi-patch-check'],
+        4 => ['label' => 'Sedang Disewa', 'icon' => 'bi-backpack2'],
+        5 => ['label' => 'Selesai', 'icon' => 'bi-flag'],
+    ];
 
     $dpMinimal = (int) ceil($booking->total_price * 0.5);
     $waText = urlencode(
@@ -98,6 +115,37 @@
                 </ul>
             </div>
         @endif
+
+        {{-- PROGRESS STEPPER STATUS PESANAN --}}
+        <div class="card border-0 shadow-sm rounded-4 mb-4 bg-white">
+            <div class="card-body px-4 py-3">
+                @if ($isCancelled)
+                    <div class="d-flex align-items-center gap-3 text-danger small">
+                        <i class="bi bi-x-circle-fill fs-4"></i>
+                        <div>
+                            <div class="fw-bold">Pesanan Dibatalkan</div>
+                            <div class="text-muted">Transaksi ini sudah dibatalkan dan tidak lagi menahan stok alat.</div>
+                        </div>
+                    </div>
+                @else
+                    <div class="booking-stepper">
+                        @foreach ($bookingSteps as $stepNum => $step)
+                            @php
+                                $stepClass = $stepNum < $currentStep
+                                    ? 'is-done'
+                                    : ($stepNum === $currentStep ? 'is-active' : '');
+                            @endphp
+                            <div class="booking-step {{ $stepClass }}">
+                                <div class="booking-step-circle">
+                                    <i class="bi {{ $stepNum < $currentStep ? 'bi-check-lg' : $step['icon'] }}"></i>
+                                </div>
+                                <div class="booking-step-label">{{ $step['label'] }}</div>
+                            </div>
+                        @endforeach
+                    </div>
+                @endif
+            </div>
+        </div>
 
         <div class="row g-4">
             {{-- KIRI: Informasi Booking & Daftar Alat --}}
@@ -225,7 +273,14 @@
                     <div class="card-body p-4">
                         <div class="p-3 rounded-3 mb-4 small booking-rekening-box">
                             <div class="fw-bold text-dark mb-1">Rekening Tujuan Transfer</div>
-                            <div class="text-dark">BCA: <strong>1234567890</strong> a.n. <strong>WB Adventure</strong></div>
+                            <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 text-dark">
+                                <span>BCA: <strong>1234567890</strong> a.n. <strong>WB Adventure</strong></span>
+                                <button type="button"
+                                        class="btn btn-outline-wb btn-sm rounded-pill px-3 py-1 btn-copy-text"
+                                        data-copy-text="1234567890">
+                                    <i class="bi bi-copy me-1"></i> <span class="copy-label">Salin</span>
+                                </button>
+                            </div>
                             <div class="text-muted mt-1">Minimal DP (50%): <strong class="text-wb-orange">Rp {{ number_format($dpMinimal, 0, ',', '.') }}</strong></div>
                         </div>
 
@@ -245,7 +300,11 @@
 
                                 <div class="mb-3">
                                     <label class="form-label small fw-semibold text-dark">Foto Bukti Transfer</label>
-                                    <input type="file" name="proof" class="form-control" accept="image/*" required>
+                                    <input type="file" id="paymentProofInput" name="proof" class="form-control" accept="image/*" required>
+                                    <div id="paymentProofPreviewWrap" class="mt-2 d-none">
+                                        <div class="small text-muted mb-1">Pratinjau Bukti Transfer:</div>
+                                        <img id="paymentProofPreview" src="" alt="Pratinjau Bukti Transfer" class="rounded-3 border payment-preview-img">
+                                    </div>
                                 </div>
 
                                 <div class="mb-4">

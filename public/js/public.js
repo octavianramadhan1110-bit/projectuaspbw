@@ -8,6 +8,8 @@ document.addEventListener('DOMContentLoaded', function () {
     initHomeCatalog();
     initCustomerBookingActions();
     initCustomerCartPage();
+    initCustomerDashboardFilters();
+    initBookingDetailHelpers();
 });
 
 /**
@@ -68,6 +70,8 @@ function initHomeCatalog() {
     const filterButtons = document.querySelectorAll('#filter-katalog .btn-filter');
     const categoryLinks = document.querySelectorAll('.pilih-kategori');
     const items = document.querySelectorAll('.item-katalog');
+    const emptyState = document.getElementById('katalog-empty-state');
+    const resetEmptyBtn = document.getElementById('katalog-reset-filter');
 
     function applyFilter(kategori) {
         let tampil = 0;
@@ -90,6 +94,16 @@ function initHomeCatalog() {
 
         filterButtons.forEach((btn) => {
             btn.classList.toggle('active', btn.getAttribute('data-filter') === kategori);
+        });
+
+        if (emptyState) {
+            emptyState.classList.toggle('d-none', tampil > 0);
+        }
+    }
+
+    if (resetEmptyBtn) {
+        resetEmptyBtn.addEventListener('click', function () {
+            applyFilter('all');
         });
     }
 
@@ -338,4 +352,104 @@ function initCustomerCartPage() {
     if (tglKembaliEl) tglKembaliEl.addEventListener('change', hitungKeranjang);
 
     hitungKeranjang();
+}
+
+/**
+ * Mengatur filter pill status dan pencarian kode booking pada Riwayat Sewa pelanggan.
+ */
+function initCustomerDashboardFilters() {
+    const filterContainer = document.getElementById('booking-status-filters');
+    const searchInput = document.getElementById('booking-search-input');
+    const rows = document.querySelectorAll('.booking-history-row');
+    const emptyRow = document.getElementById('booking-empty-filter-row');
+
+    if (!filterContainer && !searchInput) return;
+    if (!rows.length) return;
+
+    let activeStatus = 'all';
+
+    function applyBookingFilter() {
+        const keyword = (searchInput ? searchInput.value : '').trim().toLowerCase();
+        let visibleCount = 0;
+
+        rows.forEach((row) => {
+            const group = row.dataset.statusGroup || '';
+            const text = row.dataset.search || '';
+            const statusMatch = activeStatus === 'all' || group === activeStatus;
+            const searchMatch = keyword === '' || text.includes(keyword);
+            const show = statusMatch && searchMatch;
+
+            row.classList.toggle('d-none', !show);
+            if (show) visibleCount++;
+        });
+
+        if (emptyRow) {
+            emptyRow.classList.toggle('d-none', visibleCount > 0);
+        }
+    }
+
+    if (filterContainer) {
+        const buttons = filterContainer.querySelectorAll('.btn-booking-filter');
+        buttons.forEach((btn) => {
+            btn.addEventListener('click', function () {
+                activeStatus = this.dataset.status || 'all';
+                buttons.forEach((b) => b.classList.toggle('active', b === this));
+                applyBookingFilter();
+            });
+        });
+    }
+
+    if (searchInput) {
+        searchInput.addEventListener('input', applyBookingFilter);
+    }
+}
+
+/**
+ * Mengatur tombol salin rekening dan preview gambar bukti pembayaran di halaman detail booking.
+ */
+function initBookingDetailHelpers() {
+    const copyButtons = document.querySelectorAll('.btn-copy-text');
+    copyButtons.forEach((btn) => {
+        btn.addEventListener('click', async function () {
+            const text = this.dataset.copyText || '';
+            if (!text) return;
+
+            const labelEl = this.querySelector('.copy-label');
+            const originalText = labelEl ? labelEl.textContent : '';
+
+            try {
+                await navigator.clipboard.writeText(text);
+                if (labelEl) {
+                    labelEl.textContent = 'Tersalin!';
+                    setTimeout(() => {
+                        labelEl.textContent = originalText;
+                    }, 1800);
+                }
+            } catch (e) {
+                // Fallback senyap jika browser membatasi clipboard
+            }
+        });
+    });
+
+    const proofInput = document.getElementById('paymentProofInput');
+    const previewWrap = document.getElementById('paymentProofPreviewWrap');
+    const previewImg = document.getElementById('paymentProofPreview');
+
+    if (proofInput && previewWrap && previewImg) {
+        proofInput.addEventListener('change', function () {
+            const file = this.files && this.files[0];
+            if (!file || !file.type.startsWith('image/')) {
+                previewWrap.classList.add('d-none');
+                previewImg.removeAttribute('src');
+                return;
+            }
+
+            const reader = new FileReader();
+            reader.onload = function (ev) {
+                previewImg.setAttribute('src', ev.target.result);
+                previewWrap.classList.remove('d-none');
+            };
+            reader.readAsDataURL(file);
+        });
+    }
 }
