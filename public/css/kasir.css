@@ -1,0 +1,12 @@
+/* ==========================================================================
+   WB Adventure - Kasir Module Stylesheet
+   Scope: resources/views/layouts/kasir.blade.php & resources/views/kasir/**
+   Memanfaatkan variabel & komponen utama dari public/css/theme.css
+   ========================================================================== */
+
+body {
+    background-color: var(--wb-bg-soft);
+    color: var(--wb-text);
+}
+
+/* Tambahkan style khusus halaman Kasir (POS, Verifikasi Booking, Pengembalian) di bawah ini */

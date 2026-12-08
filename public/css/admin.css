@@ -1,0 +1,107 @@
+/* ==========================================================================
+   WB Adventure - Admin Module Stylesheet
+   Scope: resources/views/layouts/admin.blade.php & resources/views/admin/**
+   ========================================================================== */
+
+body {
+    background-color: var(--wb-bg-soft);
+    color: #1F2937;
+}
+
+/* Sidebar & Navigasi */
+.admin-sidebar {
+    width: 260px;
+    min-height: 100vh;
+    height: 100vh;
+    background-color: #FFFFFF;
+    border-right: 1px solid var(--wb-border);
+}
+
+.admin-offcanvas {
+    width: 260px;
+}
+
+.admin-logo {
+    height: 38px;
+    object-fit: contain;
+}
+
+.sidebar-link {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.65rem 0.95rem;
+    border-radius: 10px;
+    color: #4B5563;
+    font-weight: 500;
+    font-size: 0.9rem;
+    text-decoration: none;
+    transition: all 0.15s ease;
+}
+
+.sidebar-link:hover {
+    background-color: #F3F4F6;
+    color: var(--wb-green);
+}
+
+.sidebar-link.active {
+    background-color: var(--wb-green);
+    color: #FFFFFF;
+    font-weight: 600;
+}
+
+.sidebar-label {
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #9CA3AF;
+    padding: 0 0.95rem;
+    margin: 1.1rem 0 0.4rem;
+}
+
+/* Kartu & Tabel Admin */
+.card-clean {
+    background: #FFFFFF;
+    border: 1px solid var(--wb-border);
+    border-radius: 14px;
+}
+
+.admin-form-card {
+    max-width: 760px;
+}
+
+.col-no {
+    width: 50px;
+}
+
+.col-index {
+    width: 60px;
+}
+
+.col-actions {
+    width: 150px;
+}
+
+/* Katalog & Form Alat */
+.equipment-thumb-wrap {
+    height: 165px;
+}
+
+.badge-stok-admin {
+    background-color: rgba(21, 41, 27, 0.88);
+}
+
+.equipment-category {
+    font-size: 0.7rem;
+}
+
+.equipment-desc {
+    font-size: 0.78rem;
+}
+
+.equipment-preview-thumb {
+    width: 64px;
+    height: 64px;
+    object-fit: cover;
+}

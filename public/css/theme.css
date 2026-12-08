@@ -1,0 +1,94 @@
+/* ==========================================================================
+   WB Adventure - Global Design System & Theme Variables
+   Digunakan oleh seluruh modul (Public, Admin, Kasir, Owner)
+   ========================================================================== */
+
+:root {
+    --wb-green: #1B4332;
+    --wb-green-hover: #143326;
+    --wb-green-dark: #15291B;
+    --wb-green-soft: #E8F5E9;
+    --wb-orange: #F26522;
+    --wb-orange-hover: #D95314;
+    --wb-orange-soft: #FFF3E0;
+    --wb-orange-light: #FFA06B;
+    --wb-bg-soft: #F4F6F8;
+    --wb-heading: #1C241E;
+    --wb-text: #333333;
+    --wb-border: #E5E7EB;
+}
+
+/* Tipografi Global */
+body {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+}
+
+.font-display {
+    font-family: 'Oswald', sans-serif;
+    letter-spacing: 0.5px;
+}
+
+.tracking-wide {
+    letter-spacing: 0.5px;
+}
+
+.fs-xs {
+    font-size: 0.72rem;
+}
+
+/* Tombol & Komponen Brand */
+.btn-wb {
+    background-color: var(--wb-green);
+    border-color: var(--wb-green);
+    color: #ffffff;
+    transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.btn-wb:hover,
+.btn-wb:focus,
+.btn-wb:active {
+    background-color: var(--wb-green-hover);
+    border-color: var(--wb-green-hover);
+    color: #ffffff;
+}
+
+.btn-outline-wb {
+    color: var(--wb-green);
+    border-color: var(--wb-green);
+    background-color: transparent;
+    transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.btn-outline-wb:hover,
+.btn-outline-wb:focus {
+    background-color: var(--wb-green);
+    border-color: var(--wb-green);
+    color: #ffffff;
+}
+
+/* Utilitas Warna Brand */
+.text-wb-green {
+    color: var(--wb-green) !important;
+}
+
+.text-wb-orange {
+    color: var(--wb-orange) !important;
+}
+
+.text-wb-orange-light {
+    color: var(--wb-orange-light) !important;
+}
+
+.bg-wb-green {
+    background-color: var(--wb-green) !important;
+}
+
+.bg-wb-green-soft {
+    background-color: var(--wb-green-soft);
+    color: var(--wb-green);
+}
+
+.bg-wb-orange-soft {
+    background-color: var(--wb-orange-soft);
+    color: var(--wb-orange);
+}

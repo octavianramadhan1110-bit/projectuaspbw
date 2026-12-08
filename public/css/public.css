@@ -1,12 +1,7 @@
-:root {
-    --warna-primer: #15291b;
-    --warna-tombol: #f26522;
-    --warna-tombol-hover: #d95314;
-    --warna-heading: #1c241e;
-    --warna-teks: #333333;
-    --garis-aksen: #f26522;
-    --teks-muted: #6b7280;
-}
+/* ==========================================================================
+   WB Adventure - Public, Auth & Customer Layout Stylesheet
+   Scope: layouts/public.blade.php, public/**, Auth/**, customer/**
+   ========================================================================== */
 
 html {
     scroll-behavior: smooth;
@@ -14,8 +9,7 @@ html {
 }
 
 body {
-    font-family: "Plus Jakarta Sans", sans-serif;
-    color: var(--warna-teks);
+    color: var(--wb-text);
 }
 
 section[id] {
@@ -29,16 +23,20 @@ h4,
 h5,
 h6,
 .font-display {
-    font-family: "Oswald", sans-serif;
-    color: var(--warna-heading);
+    font-family: 'Oswald', sans-serif;
+    color: var(--wb-heading);
     letter-spacing: 0.5px;
 }
 
 .garis-judul {
     width: 48px;
     height: 3px;
-    background-color: var(--garis-aksen);
+    background-color: var(--wb-orange);
     border-radius: 2px;
+}
+
+.text-body-relaxed {
+    line-height: 1.68;
 }
 
 /* ================= NAVBAR & FOOTER ================= */
@@ -64,25 +62,47 @@ h6,
 }
 
 .navbar-wb .nav-link {
-    color: var(--warna-heading);
+    color: var(--wb-heading);
     font-weight: 500;
     font-size: 0.95rem;
 }
 
 .navbar-wb .nav-link:hover {
-    color: var(--garis-aksen);
+    color: var(--wb-orange);
+}
+
+.btn-user-menu {
+    border-color: var(--wb-border) !important;
+}
+
+.user-avatar-badge {
+    width: 32px;
+    height: 32px;
+    background-color: var(--wb-green);
+}
+
+.user-menu-name {
+    font-size: 0.85rem;
+}
+
+.user-dropdown-menu {
+    min-width: 215px;
+}
+
+.user-dropdown-email {
+    font-size: 0.75rem;
 }
 
 .footer-wb {
-    background-color: var(--warna-primer);
+    background-color: var(--wb-green-dark);
 }
 
-/* ================= TOMBOL ================= */
+/* ================= TOMBOL PUBLIC ================= */
 .btn-utama {
-    background-color: var(--warna-tombol);
+    background-color: var(--wb-orange);
     color: #ffffff;
     font-weight: 700;
-    border: 1px solid var(--warna-tombol);
+    border: 1px solid var(--wb-orange);
     transition:
         background-color 0.2s ease,
         border-color 0.2s ease,
@@ -90,16 +110,16 @@ h6,
 }
 
 .btn-utama:hover {
-    background-color: var(--warna-tombol-hover);
-    border-color: var(--warna-tombol-hover);
+    background-color: var(--wb-orange-hover);
+    border-color: var(--wb-orange-hover);
     color: #ffffff;
 }
 
 .btn-hero-utama {
-    background-color: var(--warna-tombol);
+    background-color: var(--wb-orange);
     color: #ffffff;
     font-weight: 700;
-    border: 1.5px solid var(--warna-tombol);
+    border: 1.5px solid var(--wb-orange);
     transition:
         background-color 0.2s ease,
         transform 0.2s ease;
@@ -124,7 +144,7 @@ h6,
 
 .btn-hero-kedua:hover {
     background-color: #ffffff;
-    color: var(--warna-primer);
+    color: var(--wb-green-dark);
 }
 
 .btn-filter {
@@ -136,14 +156,14 @@ h6,
 }
 
 .btn-filter:hover {
-    background-color: var(--warna-primer);
-    border-color: var(--warna-primer);
+    background-color: var(--wb-green-dark);
+    border-color: var(--wb-green-dark);
     color: #ffffff;
 }
 
 .btn-filter.active {
-    background-color: var(--warna-tombol);
-    border-color: var(--warna-tombol);
+    background-color: var(--wb-orange);
+    border-color: var(--wb-orange);
     color: #ffffff;
     font-weight: 700;
 }
@@ -175,14 +195,14 @@ h6,
             rgba(21, 41, 27, 0.72) 25%,
             rgba(21, 41, 27, 0.15) 70%
         ),
-        url("../images/gambar-hero.jpg");
+        url('../images/gambar-hero.jpg');
     background-size: cover;
     background-position: center bottom;
     min-height: 72vh;
 }
 
 .hero-title {
-    font-family: "Plus Jakarta Sans", sans-serif;
+    font-family: 'Plus Jakarta Sans', sans-serif;
     font-size: clamp(2rem, 3.5vw, 3.1rem);
     font-weight: 800;
     line-height: 1.2;
@@ -201,7 +221,7 @@ h6,
     height: 130px;
     border-radius: 8px;
     overflow: hidden;
-    background-color: var(--warna-primer);
+    background-color: var(--wb-green-dark);
     border: 2px solid transparent;
     transition:
         border-color 0.25s ease,
@@ -228,7 +248,7 @@ h6,
 }
 
 .kartu-kategori:hover {
-    border-color: var(--warna-tombol);
+    border-color: var(--wb-orange);
     transform: translateY(-3px);
     box-shadow: 0 10px 20px rgba(21, 41, 27, 0.18);
 }
@@ -265,7 +285,7 @@ h6,
 }
 
 .panah-kategori {
-    color: var(--warna-tombol);
+    color: var(--wb-orange);
     font-weight: 800;
     font-size: 1rem;
     transition: transform 0.25s ease;
@@ -277,7 +297,7 @@ h6,
 
 /* ================= KEUNGGULAN ================= */
 .section-keunggulan {
-    background-color: var(--warna-primer);
+    background-color: var(--wb-green-dark);
     color: #ffffff;
 }
 
@@ -302,7 +322,7 @@ h6,
     left: 0;
     width: 0;
     height: 3px;
-    background-color: var(--warna-tombol);
+    background-color: var(--wb-orange);
     transition: width 0.3s ease;
 }
 
@@ -315,7 +335,7 @@ h6,
 }
 
 .keunggulan-num {
-    font-family: "Oswald", sans-serif;
+    font-family: 'Oswald', sans-serif;
     font-size: 1.35rem;
     font-weight: 700;
     line-height: 1;
@@ -325,7 +345,12 @@ h6,
 }
 
 .keunggulan-item:hover .keunggulan-num {
-    color: var(--warna-tombol);
+    color: var(--wb-orange);
+}
+
+.keunggulan-desc {
+    font-size: 0.8rem;
+    line-height: 1.5;
 }
 
 /* ================= KATALOG ================= */
@@ -336,7 +361,7 @@ h6,
 
 .kartu-produk {
     background-color: #ffffff;
-    border: 1px solid #e5e7eb;
+    border: 1px solid var(--wb-border);
     border-radius: 10px;
     overflow: hidden;
     transition:
@@ -348,7 +373,7 @@ h6,
 .kartu-produk:hover {
     transform: translateY(-4px);
     box-shadow: 0 12px 24px rgba(21, 41, 27, 0.08);
-    border-color: var(--warna-primer);
+    border-color: var(--wb-green-dark);
 }
 
 .foto-produk-wrap {
@@ -386,12 +411,28 @@ h6,
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 0.5px;
-    color: var(--warna-primer);
+    color: var(--wb-green-dark);
+}
+
+.produk-desc {
+    font-size: 0.78rem;
+}
+
+.floating-cart-bar {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    z-index: 1050;
+    background-color: var(--wb-green);
+}
+
+.floating-cart-sub {
+    font-size: 0.75rem;
 }
 
 /* ================= CARA SEWA ================= */
 .section-cara-sewa {
-    background-color: var(--warna-primer);
+    background-color: var(--wb-green-dark);
     color: #ffffff;
 }
 
@@ -420,7 +461,7 @@ h6,
 .step-num {
     font-size: 0.85rem;
     font-weight: 800;
-    color: var(--warna-tombol);
+    color: var(--wb-orange);
     min-width: 28px;
     padding-top: 2px;
 }
@@ -433,14 +474,20 @@ h6,
 .peta-wrap {
     border-radius: 12px;
     overflow: hidden;
-    border: 1px solid #e5e7eb;
+    border: 1px solid var(--wb-border);
     height: 310px;
 }
 
-/* === AUTH SPLIT SCREEN (FOREST GREEN) === */
+.peta-wrap iframe {
+    border: 0;
+    width: 100%;
+    height: 100%;
+}
+
+/* ================= AUTH SPLIT SCREEN ================= */
 .auth-wrapper {
     min-height: calc(100vh - 80px);
-    background-color: #f4f6f8;
+    background-color: var(--wb-bg-soft);
 }
 
 .auth-card {
@@ -477,7 +524,7 @@ h6,
 }
 
 .auth-input .input-group:focus-within {
-    border-color: #1b4332;
+    border-color: var(--wb-green);
     box-shadow: 0 0 0 3px rgba(27, 67, 50, 0.14);
 }
 
@@ -496,8 +543,8 @@ h6,
 }
 
 .btn-auth {
-    background-color: #1b4332;
-    border-color: #1b4332;
+    background-color: var(--wb-green);
+    border-color: var(--wb-green);
     color: #ffffff;
     border-radius: 10px;
     padding-top: 0.7rem;
@@ -507,12 +554,12 @@ h6,
 }
 
 .btn-auth:hover {
-    background-color: #143326;
-    border-color: #143326;
+    background-color: var(--wb-green-hover);
+    border-color: var(--wb-green-hover);
     color: #ffffff;
 }
 
-/* Tab Navigasi Halaman Akun Pelanggan */
+/* ================= NAVIGASI AKUN PELANGGAN ================= */
 #account-tabs .nav-link {
     color: #495057;
     background-color: transparent;
@@ -521,10 +568,10 @@ h6,
 
 #account-tabs .nav-link:hover {
     background-color: rgba(27, 67, 50, 0.06);
-    color: #1b4332;
+    color: var(--wb-green);
 }
 
 #account-tabs .nav-link.active {
-    background-color: #1b4332 !important;
+    background-color: var(--wb-green) !important;
     color: #ffffff !important;
 }

@@ -11,7 +11,8 @@
 
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
-    <link rel="stylesheet" href="{{ asset('css/style.css') }}?v={{ filemtime(public_path('css/style.css')) }}">
+    <link rel="stylesheet" href="{{ asset('css/theme.css') }}?v={{ filemtime(public_path('css/theme.css')) }}">
+    <link rel="stylesheet" href="{{ asset('css/public.css') }}?v={{ filemtime(public_path('css/public.css')) }}">
 </head>
 <body>
 
@@ -43,12 +44,10 @@
 
                 <div class="d-flex align-items-center gap-2">
                     @guest
-                        <a href="{{ route('login') }}" class="btn btn-outline-success btn-sm rounded-pill px-3 fw-semibold"
-                           style="color: #1B4332; border-color: #1B4332;">
+                        <a href="{{ route('login') }}" class="btn btn-outline-wb btn-sm rounded-pill px-3 fw-semibold">
                             Masuk
                         </a>
-                        <a href="{{ route('register') }}" class="btn btn-sm rounded-pill px-3 py-2 fw-semibold text-white"
-                           style="background-color: #1B4332;">
+                        <a href="{{ route('register') }}" class="btn btn-wb btn-sm rounded-pill px-3 py-2 fw-semibold">
                             Daftar
                         </a>
                     @else
@@ -63,24 +62,22 @@
                         @endphp
 
                         <div class="dropdown">
-                            <button class="btn d-flex align-items-center gap-2 rounded-pill px-2 py-1 border bg-white shadow-sm dropdown-toggle"
+                            <button class="btn d-flex align-items-center gap-2 rounded-pill px-2 py-1 border bg-white shadow-sm dropdown-toggle btn-user-menu"
                                     type="button"
                                     data-bs-toggle="dropdown"
-                                    aria-expanded="false"
-                                    style="border-color: #e5e7eb !important;">
-                                <span class="d-inline-flex align-items-center justify-content-center rounded-circle text-white"
-                                      style="width: 32px; height: 32px; background-color: #1B4332;">
+                                    aria-expanded="false">
+                                <span class="d-inline-flex align-items-center justify-content-center rounded-circle text-white user-avatar-badge">
                                     <i class="bi bi-person fs-6"></i>
                                 </span>
-                                <span class="fw-semibold text-dark d-none d-sm-inline pe-1" style="font-size: 0.85rem;">
+                                <span class="fw-semibold text-dark d-none d-sm-inline pe-1 user-menu-name">
                                     {{ $user->name }}
                                 </span>
                             </button>
 
-                            <ul class="dropdown-menu dropdown-menu-end shadow-sm border-0 rounded-3 mt-2 p-2" style="min-width: 215px;">
+                            <ul class="dropdown-menu dropdown-menu-end shadow-sm border-0 rounded-3 mt-2 p-2 user-dropdown-menu">
                                 <li class="px-3 py-2 border-bottom mb-1">
                                     <div class="fw-semibold small text-dark">{{ $user->name }}</div>
-                                    <div class="text-muted" style="font-size: 0.75rem;">{{ $user->email }}</div>
+                                    <div class="text-muted user-dropdown-email">{{ $user->email }}</div>
                                 </li>
                                 <li>
                                     <a class="dropdown-item rounded-2 small py-2 fw-medium" href="{{ $dashboardUrl }}">
@@ -139,48 +136,6 @@
     </footer>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-    <script>
-        document.addEventListener('DOMContentLoaded', function () {
-            const navbar = document.querySelector('.navbar-wb');
-            const navCollapse = document.getElementById('navMenu');
-
-            function scrollToSection(hash, smooth = true) {
-                if (!hash || hash === '#') return false;
-                const target = document.querySelector(hash);
-                if (!target) return false;
-
-                if (navCollapse && navCollapse.classList.contains('show')) {
-                    bootstrap.Collapse.getOrCreateInstance(navCollapse).hide();
-                }
-
-                const navHeight = navbar ? navbar.getBoundingClientRect().height : 0;
-                // Masuk +16px ke dalam padding putih section agar celah judul pas dan bagian atas tidak bocor
-                const extraTrim = hash === '#beranda' ? 0 : 16;
-                const targetTop = target.getBoundingClientRect().top + window.scrollY - navHeight + extraTrim;
-
-                window.scrollTo({
-                    top: Math.max(0, targetTop),
-                    behavior: smooth ? 'smooth' : 'auto'
-                });
-                return true;
-            }
-
-            document.querySelectorAll('a[href^="#"], a[href*="/#"]').forEach((link) => {
-                link.addEventListener('click', function (e) {
-                    const url = new URL(this.href, window.location.origin);
-                    if (url.pathname === window.location.pathname && url.hash) {
-                        if (scrollToSection(url.hash, true)) {
-                            e.preventDefault();
-                            history.pushState(null, '', url.hash);
-                        }
-                    }
-                });
-            });
-
-            if (window.location.hash) {
-                setTimeout(() => scrollToSection(window.location.hash, false), 80);
-            }
-        });
-    </script>
+    <script src="{{ asset('js/public.js') }}?v={{ filemtime(public_path('js/public.js')) }}"></script>
 </body>
 </html>
