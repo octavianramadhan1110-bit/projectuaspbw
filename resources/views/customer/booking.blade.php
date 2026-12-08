@@ -23,6 +23,16 @@
             </div>
         @endif
 
+        @if ($errors->any())
+            <div class="alert alert-danger border-0 shadow-sm rounded-3 small mb-4">
+                <ul class="mb-0 ps-3">
+                    @foreach ($errors->all() as $error)
+                        <li>{{ $error }}</li>
+                    @endforeach
+                </ul>
+            </div>
+        @endif
+
         <div class="row g-4 align-items-stretch">
             {{-- KIRI: Daftar Isi Keranjang + Catatan Sewa --}}
             <div class="col-lg-7 d-flex flex-column gap-4">
@@ -145,7 +155,7 @@
                         <div class="small" style="color: rgba(255, 255, 255, 0.78) !important;">Lengkapi jadwal pengambilan alat kamu.</div>
                     </div>
                     <div class="card-body p-4 d-flex flex-column justify-content-between">
-                        <form action="#" method="POST" onsubmit="event.preventDefault(); alert('Keranjang siap checkout! Tinggal sambungkan ke tabel transaksis dari tim Kasir.');">
+                        <form action="{{ route('customer.booking.store') }}" method="POST">
                             @csrf
 
                             <div class="mb-3">
@@ -162,23 +172,28 @@
                                 <div class="row g-2 mb-3">
                                     <div class="col-6">
                                         <label class="form-label small fw-semibold text-dark">Tanggal Ambil</label>
-                                        <input type="date" id="tgl_sewa" name="tanggal_sewa" class="form-control" value="{{ date('Y-m-d') }}" min="{{ date('Y-m-d') }}" required>
+                                        <input type="date" id="tgl_sewa" name="tanggal_sewa" class="form-control" value="{{ old('tanggal_sewa', date('Y-m-d')) }}" min="{{ date('Y-m-d') }}" required>
                                     </div>
                                     <div class="col-6">
                                         <label class="form-label small fw-semibold text-dark">Tanggal Kembali</label>
-                                        <input type="date" id="tgl_kembali" name="tanggal_kembali" class="form-control" value="{{ date('Y-m-d', strtotime('+1 day')) }}" min="{{ date('Y-m-d', strtotime('+1 day')) }}" required>
+                                        <input type="date" id="tgl_kembali" name="tanggal_kembali" class="form-control" value="{{ old('tanggal_kembali', date('Y-m-d', strtotime('+1 day'))) }}" min="{{ date('Y-m-d', strtotime('+1 day')) }}" required>
                                     </div>
                                 </div>
 
-                                <div class="mb-4">
+                                <div class="mb-3">
                                     <label class="form-label small fw-semibold text-dark">Jaminan Saat Pengambilan</label>
                                     <select name="jaminan" class="form-select" required>
-                                        <option value="KTP Asli">KTP Asli</option>
-                                        <option value="SIM Asli">SIM Asli</option>
-                                        <option value="KTM / Kartu Pelajar Asli">KTM / Kartu Pelajar Asli</option>
+                                        <option value="KTP Asli" {{ old('jaminan') === 'KTP Asli' ? 'selected' : '' }}>KTP Asli</option>
+                                        <option value="SIM Asli" {{ old('jaminan') === 'SIM Asli' ? 'selected' : '' }}>SIM Asli</option>
+                                        <option value="KTM / Kartu Pelajar Asli" {{ old('jaminan') === 'KTM / Kartu Pelajar Asli' ? 'selected' : '' }}>KTM / Kartu Pelajar Asli</option>
                                     </select>
                                 </div>
                             @endif
+
+                            <div class="mb-4">
+                                <label class="form-label small fw-semibold text-dark">Catatan Tambahan (Opsional)</label>
+                                <input type="text" name="catatan" class="form-control" placeholder="Contoh: Ambil jam 16.00 sore" value="{{ old('catatan') }}">
+                            </div>
 
                             <div class="p-3 rounded-3 mb-4" style="background-color: rgba(27, 67, 50, 0.08);">
                                 @if ($adaItemSewa)
@@ -219,7 +234,20 @@ document.addEventListener('DOMContentLoaded', function () {
     const labelDurasi  = document.getElementById('label-durasi');
     const barisItems   = document.querySelectorAll('.baris-keranjang');
 
+    function sinkronBatasTanggal() {
+        if (!tglSewaEl || !tglKembaliEl || !tglSewaEl.value) return;
+        const ambil = new Date(tglSewaEl.value);
+        ambil.setDate(ambil.getDate() + 1);
+        const minKembali = ambil.toISOString().split('T')[0];
+        tglKembaliEl.min = minKembali;
+        if (tglKembaliEl.value < minKembali) {
+            tglKembaliEl.value = minKembali;
+        }
+    }
+
     function hitungKeranjang() {
+        sinkronBatasTanggal();
+
         let durasi = 1;
         if (tglSewaEl && tglKembaliEl) {
             const d1 = new Date(tglSewaEl.value);
