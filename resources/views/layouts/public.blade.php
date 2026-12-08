@@ -17,7 +17,7 @@
 
     <nav class="navbar navbar-expand-lg navbar-light sticky-top py-3 navbar-wb">
         <div class="container">
-            <a class="navbar-brand fw-bold font-display fs-4" href="{{ url('/') }}">
+            <a class="navbar-brand fw-bold font-display fs-4" href="{{ request()->routeIs('home') ? '#beranda' : url('/') }}">
                 <img src="{{ asset('images/logo-wb.png') }}" alt="Logo WB Adventure" class="navbar-logo me-2">
             </a>
 
@@ -27,10 +27,18 @@
 
             <div class="collapse navbar-collapse" id="navMenu">
                 <ul class="navbar-nav mx-auto gap-lg-3">
-                    <li class="nav-item"><a class="nav-link" href="{{ url('/') }}">Beranda</a></li>
-                    <li class="nav-item"><a class="nav-link" href="{{ url('/#katalog') }}">Katalog Alat</a></li>
-                    <li class="nav-item"><a class="nav-link" href="{{ url('/#cara-sewa') }}">Cara Sewa</a></li>
-                    <li class="nav-item"><a class="nav-link" href="{{ url('/#kontak') }}">Kontak</a></li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ request()->routeIs('home') ? '#beranda' : url('/#beranda') }}">Beranda</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ request()->routeIs('home') ? '#katalog' : url('/#katalog') }}">Katalog Alat</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ request()->routeIs('home') ? '#cara-sewa' : url('/#cara-sewa') }}">Cara Sewa</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ request()->routeIs('home') ? '#kontak' : url('/#kontak') }}">Kontak</a>
+                    </li>
                 </ul>
 
                 <div class="d-flex align-items-center gap-2">
@@ -131,5 +139,30 @@
     </footer>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const navbar = document.querySelector('.navbar-wb');
+            const navCollapse = document.getElementById('navMenu');
+
+            function updateNavbarOffset() {
+                if (!navbar) return;
+                const baseHeight = navCollapse && navCollapse.classList.contains('show')
+                    ? 79
+                    : navbar.offsetHeight;
+                document.documentElement.style.setProperty('--navbar-height', baseHeight + 'px');
+            }
+
+            updateNavbarOffset();
+            window.addEventListener('resize', updateNavbarOffset);
+
+            document.querySelectorAll('#navMenu .nav-link').forEach((link) => {
+                link.addEventListener('click', () => {
+                    if (navCollapse && navCollapse.classList.contains('show')) {
+                        bootstrap.Collapse.getOrCreateInstance(navCollapse).hide();
+                    }
+                });
+            });
+        });
+    </script>
 </body>
 </html>

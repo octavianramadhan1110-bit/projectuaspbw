@@ -8,9 +8,18 @@
     --teks-muted: #6B7280;
 }
 
+html {
+    scroll-behavior: smooth;
+    scroll-padding-top: var(--navbar-height, 79px);
+}
+
 body {
     font-family: 'Plus Jakarta Sans', sans-serif;
     color: var(--warna-teks);
+}
+
+section[id] {
+    scroll-margin-top: var(--navbar-height, 79px);
 }
 
 h1, h2, h3, h4, h5, h6, .font-display {
