@@ -88,71 +88,17 @@
                             <button type="button" class="btn btn-sm btn-outline-primary" data-bs-toggle="modal" data-bs-target="#editEquipmentModal{{ $item->id }}">
                                 <i class="bi bi-pencil"></i>
                             </button>
-                            <form action="{{ route('admin.equipment.destroy', $item->id) }}" method="POST"
-                                  onsubmit="return confirm('Hapus alat {{ $item->name }}?')">
-                                @csrf
-                                @method('DELETE')
-                                <button type="submit" class="btn btn-sm btn-outline-danger">
-                                    <i class="bi bi-trash"></i>
-                                </button>
-                            </form>
+                            <button type="button"
+                                    class="btn btn-sm btn-outline-danger"
+                                    data-bs-toggle="modal"
+                                    data-bs-target="#adminConfirmDeleteModal"
+                                    data-action="{{ route('admin.equipment.destroy', $item->id) }}"
+                                    data-label="alat {{ $item->name }}">
+                                <i class="bi bi-trash"></i>
+                            </button>
                         </div>
                     </div>
                 </div>
-            </div>
-        </div>
-
-        {{-- Modal Edit Alat --}}
-        <div class="modal fade" id="editEquipmentModal{{ $item->id }}" tabindex="-1" aria-hidden="true">
-            <div class="modal-dialog modal-dialog-centered">
-                <form action="{{ route('admin.equipment.update', $item->id) }}" method="POST" enctype="multipart/form-data" class="modal-content border-0 shadow">
-                    @csrf
-                    @method('PUT')
-                    <div class="modal-header">
-                        <h6 class="modal-title fw-bold">Edit Data Alat</h6>
-                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-                    </div>
-                    <div class="modal-body">
-                        <div class="mb-3">
-                            <label class="form-label small fw-semibold">Kategori</label>
-                            <select name="category_id" class="form-select" required>
-                                @foreach ($categories as $cat)
-                                    <option value="{{ $cat->id }}" {{ $item->category_id == $cat->id ? 'selected' : '' }}>{{ $cat->name }}</option>
-                                @endforeach
-                            </select>
-                        </div>
-                        <div class="mb-3">
-                            <label class="form-label small fw-semibold">Nama Alat</label>
-                            <input type="text" name="name" class="form-control" value="{{ $item->name }}" required>
-                        </div>
-                        <div class="row g-2 mb-3">
-                            <div class="col-6">
-                                <label class="form-label small fw-semibold">Harga Sewa / 24 Jam (Rp)</label>
-                                <input type="number" name="price_per_day" class="form-control" value="{{ $item->price_per_day }}" min="0" required>
-                            </div>
-                            <div class="col-6">
-                                <label class="form-label small fw-semibold">Total Stok Unit</label>
-                                <input type="number" name="stock_total" class="form-control" value="{{ $item->stock_total }}" min="0" required>
-                            </div>
-                        </div>
-                        <div class="mb-3">
-                            <label class="form-label small fw-semibold">Deskripsi Singkat</label>
-                            <textarea name="description" class="form-control" rows="2">{{ $item->description }}</textarea>
-                        </div>
-                        <div class="mb-3">
-                            <label class="form-label small fw-semibold">Ganti Foto (Opsional)</label>
-                            <input type="file" name="photo" class="form-control" accept="image/*">
-                        </div>
-                        <div class="form-check form-switch">
-                            <input class="form-check-input" type="checkbox" name="is_active" value="1" id="activeSwitch{{ $item->id }}" {{ $item->is_active ? 'checked' : '' }}>
-                            <label class="form-check-label small" for="activeSwitch{{ $item->id }}">Tampilkan alat di katalog (Aktif)</label>
-                        </div>
-                    </div>
-                    <div class="modal-footer">
-                        <button type="button" class="btn btn-light btn-sm" data-bs-dismiss="modal">Batal</button>
-                        <button type="submit" class="btn btn-sm btn-wb">Simpan Perubahan</button>
-                    </div>
-                </form>
             </div>
         </div>
     @empty
@@ -163,6 +109,62 @@
         </div>
     @endforelse
 </div>
+
+{{-- Modal Edit Alat --}}
+@foreach ($equipment as $item)
+    <div class="modal fade" id="editEquipmentModal{{ $item->id }}" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <form action="{{ route('admin.equipment.update', $item->id) }}" method="POST" enctype="multipart/form-data" class="modal-content border-0 shadow rounded-4">
+                @csrf
+                @method('PUT')
+                <div class="modal-header">
+                    <h6 class="modal-title fw-bold">Edit Data Alat</h6>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold">Kategori</label>
+                        <select name="category_id" class="form-select" required>
+                            @foreach ($categories as $cat)
+                                <option value="{{ $cat->id }}" {{ $item->category_id == $cat->id ? 'selected' : '' }}>{{ $cat->name }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold">Nama Alat</label>
+                        <input type="text" name="name" class="form-control" value="{{ $item->name }}" required>
+                    </div>
+                    <div class="row g-2 mb-3">
+                        <div class="col-6">
+                            <label class="form-label small fw-semibold">Harga Sewa / 24 Jam (Rp)</label>
+                            <input type="number" name="price_per_day" class="form-control" value="{{ $item->price_per_day }}" min="0" required>
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label small fw-semibold">Total Stok Unit</label>
+                            <input type="number" name="stock_total" class="form-control" value="{{ $item->stock_total }}" min="0" required>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold">Deskripsi Singkat</label>
+                        <textarea name="description" class="form-control" rows="2">{{ $item->description }}</textarea>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold">Ganti Foto (Opsional)</label>
+                        <input type="file" name="photo" class="form-control" accept="image/*">
+                    </div>
+                    <div class="form-check form-switch">
+                        <input class="form-check-input" type="checkbox" name="is_active" value="1" id="activeSwitch{{ $item->id }}" {{ $item->is_active ? 'checked' : '' }}>
+                        <label class="form-check-label small" for="activeSwitch{{ $item->id }}">Tampilkan alat di katalog (Aktif)</label>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-light btn-sm" data-bs-dismiss="modal">Batal</button>
+                    <button type="submit" class="btn btn-sm btn-wb">Simpan Perubahan</button>
+                </div>
+            </form>
+        </div>
+    </div>
+@endforeach
 
 {{-- Modal Tambah Alat Baru --}}
 <div class="modal fade" id="addEquipmentModal" tabindex="-1" aria-hidden="true">
