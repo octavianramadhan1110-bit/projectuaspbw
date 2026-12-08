@@ -26,7 +26,7 @@
             </a>
         </div>
 
-        <button type="button" class="btn btn-sm text-white px-3 py-2 fw-semibold" style="background-color: #1B4332;"
+        <button type="button" class="btn btn-sm btn-wb px-3 py-2 fw-semibold"
                 data-bs-toggle="modal" data-bs-target="#addUserModal">
             <i class="bi bi-person-plus me-1"></i> Tambah User / Staf
         </button>
@@ -54,7 +54,7 @@
                     <th>No. HP / WA</th>
                     <th>Role</th>
                     <th>Terdaftar</th>
-                    <th class="text-end" style="width: 140px;">Aksi</th>
+                    <th class="text-end col-actions">Aksi</th>
                 </tr>
             </thead>
             <tbody>
@@ -131,7 +131,7 @@
                                 </div>
                                 <div class="modal-footer">
                                     <button type="button" class="btn btn-light btn-sm" data-bs-dismiss="modal">Batal</button>
-                                    <button type="submit" class="btn btn-sm text-white" style="background-color: #1B4332;">Simpan Perubahan</button>
+                                    <button type="submit" class="btn btn-sm btn-wb">Simpan Perubahan</button>
                                 </div>
                             </form>
                         </div>
@@ -186,7 +186,7 @@
             </div>
             <div class="modal-footer">
                 <button type="button" class="btn btn-light btn-sm" data-bs-dismiss="modal">Batal</button>
-                <button type="submit" class="btn btn-sm text-white" style="background-color: #1B4332;">Buat Akun</button>
+                <button type="submit" class="btn btn-sm btn-wb">Buat Akun</button>
             </div>
         </form>
     </div>

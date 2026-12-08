@@ -32,7 +32,7 @@
         </div>
 
         <div class="col-lg-4 text-lg-end">
-            <button type="button" class="btn btn-sm text-white px-3 py-2 fw-semibold" style="background-color: #1B4332;"
+            <button type="button" class="btn btn-sm btn-wb px-3 py-2 fw-semibold"
                     data-bs-toggle="modal" data-bs-target="#addEquipmentModal">
                 <i class="bi bi-plus-lg me-1"></i> Tambah Alat Baru
             </button>
@@ -53,7 +53,7 @@
         @endphp
         <div class="col-12 col-sm-6 col-xl-3">
             <div class="card-clean h-100 d-flex flex-column overflow-hidden">
-                <div class="position-relative bg-light" style="height: 165px;">
+                <div class="position-relative bg-light equipment-thumb-wrap">
                     @if ($photoUrl)
                         <img src="{{ $photoUrl }}" alt="{{ $item->name }}" class="w-100 h-100 object-fit-cover">
                     @else
@@ -61,7 +61,7 @@
                             <i class="bi bi-image fs-1"></i>
                         </div>
                     @endif
-                    <span class="badge position-absolute top-0 start-0 m-2" style="background-color: rgba(21,41,27,0.88);">
+                    <span class="badge position-absolute top-0 start-0 m-2 badge-stok-admin">
                         Stok: {{ $item->stock_total }}
                     </span>
                     <span class="badge position-absolute top-0 end-0 m-2 {{ $item->is_active ? 'bg-success' : 'bg-secondary' }}">
@@ -70,17 +70,17 @@
                 </div>
 
                 <div class="p-3 d-flex flex-column flex-grow-1">
-                    <small class="fw-bold text-uppercase" style="font-size: 0.7rem; color: #1B4332;">
+                    <small class="fw-bold text-uppercase text-wb-green equipment-category">
                         {{ $item->category->name ?? 'Tanpa Kategori' }}
                     </small>
                     <h6 class="fw-bold text-dark mb-1">{{ $item->name }}</h6>
-                    <p class="text-muted small mb-3" style="font-size: 0.78rem;">
+                    <p class="text-muted small mb-3 equipment-desc">
                         {{ \Illuminate\Support\Str::limit($item->description ?? 'Tidak ada deskripsi.', 75) }}
                     </p>
 
                     <div class="mt-auto pt-2 border-top d-flex justify-content-between align-items-center">
                         <div>
-                            <span class="fw-bold" style="color: #F26522;">Rp {{ number_format($item->price_per_day, 0, ',', '.') }}</span>
+                            <span class="fw-bold text-wb-orange">Rp {{ number_format($item->price_per_day, 0, ',', '.') }}</span>
                             <small class="text-muted">/24j</small>
                         </div>
 
@@ -150,7 +150,7 @@
                     </div>
                     <div class="modal-footer">
                         <button type="button" class="btn btn-light btn-sm" data-bs-dismiss="modal">Batal</button>
-                        <button type="submit" class="btn btn-sm text-white" style="background-color: #1B4332;">Simpan Perubahan</button>
+                        <button type="submit" class="btn btn-sm btn-wb">Simpan Perubahan</button>
                     </div>
                 </form>
             </div>
@@ -212,7 +212,7 @@
             </div>
             <div class="modal-footer">
                 <button type="button" class="btn btn-light btn-sm" data-bs-dismiss="modal">Batal</button>
-                <button type="submit" class="btn btn-sm text-white" style="background-color: #1B4332;">Simpan Alat</button>
+                <button type="submit" class="btn btn-sm btn-wb">Simpan Alat</button>
             </div>
         </form>
     </div>

@@ -58,7 +58,7 @@
     <div class="container">
         <div class="d-flex justify-content-between align-items-end mb-3">
             <div>
-                <h4 class="fw-bold mb-1 text-uppercase" style="letter-spacing: 0.5px;">Kategori Perlengkapan</h4>
+                <h4 class="fw-bold mb-1 text-uppercase tracking-wide">Kategori Perlengkapan</h4>
                 <div class="garis-judul mb-0"></div>
             </div>
         </div>
@@ -192,11 +192,11 @@
     <div class="container py-2">
         <div class="row g-4 align-items-center">
             <div class="col-lg-4">
-                <h4 class="fw-bold text-white text-uppercase mb-2" style="line-height: 1.2;">
+                <h4 class="fw-bold text-white text-uppercase mb-2 lh-sm">
                     Kenapa Harus Sewa di WB Adventure?
                 </h4>
                 <div class="garis-judul mb-3"></div>
-                <p class="text-white-50 small mb-0" style="line-height: 1.65;">
+                <p class="text-white-50 small mb-0 text-body-relaxed">
                     Standar lapangan kami memastikan setiap perlengkapan yang kamu bawa naik dalam kondisi bersih, lengkap, dan siap pakai.
                 </p>
             </div>
@@ -207,7 +207,7 @@
                         <div class="keunggulan-item">
                             <div class="keunggulan-num">01</div>
                             <h6 class="fw-bold text-white text-uppercase mb-1 small">QC & Cuci Rutin</h6>
-                            <p class="text-white-50 mb-0" style="font-size: 0.8rem; line-height: 1.5;">
+                            <p class="text-white-50 mb-0 keunggulan-desc">
                                 Tenda, sleeping bag, dan carrier selalu dicuci bersih serta dicek kelengkapannya sebelum serah terima.
                             </p>
                         </div>
@@ -217,7 +217,7 @@
                         <div class="keunggulan-item">
                             <div class="keunggulan-num">02</div>
                             <h6 class="fw-bold text-white text-uppercase mb-1 small">Stok Real-Time</h6>
-                            <p class="text-white-50 mb-0" style="font-size: 0.8rem; line-height: 1.5;">
+                            <p class="text-white-50 mb-0 keunggulan-desc">
                                 Cek ketersediaan unit langsung dari website dan kunci pesananmu tanpa takut kehabisan di hari H.
                             </p>
                         </div>
@@ -227,7 +227,7 @@
                         <div class="keunggulan-item">
                             <div class="keunggulan-num">03</div>
                             <h6 class="fw-bold text-white text-uppercase mb-1 small">Hitungan 24 Jam Penuh</h6>
-                            <p class="text-white-50 mb-0" style="font-size: 0.8rem; line-height: 1.5;">
+                            <p class="text-white-50 mb-0 keunggulan-desc">
                                 Durasi sewa dihitung transparan per 24 jam sejak waktu ambil, fleksibel untuk jadwal pendakianmu.
                             </p>
                         </div>
@@ -237,7 +237,7 @@
                         <div class="keunggulan-item">
                             <div class="keunggulan-num">04</div>
                             <h6 class="fw-bold text-white text-uppercase mb-1 small">Harga Transparan</h6>
-                            <p class="text-white-50 mb-0" style="font-size: 0.8rem; line-height: 1.5;">
+                            <p class="text-white-50 mb-0 keunggulan-desc">
                                 Tarif sewa jelas sejak awal tanpa biaya tersembunyi, pas di kantong pelajar maupun pendaki umum.
                             </p>
                         </div>
@@ -249,16 +249,20 @@
 </section>
 
 <!-- KATALOG -->
-<section id="katalog" class="py-5 section-katalog">
+<section id="katalog"
+         class="py-5 section-katalog"
+         data-logged-in="{{ auth()->check() ? '1' : '0' }}"
+         data-sync-url="{{ auth()->check() && auth()->user()->role === 'pelanggan' ? route('customer.cart.sync') : '' }}"
+         data-csrf-token="{{ csrf_token() }}">
     <div class="container">
         <div class="d-flex flex-wrap justify-content-between align-items-end mb-3 gap-2">
             <div>
-                <h4 class="fw-bold mb-1 text-uppercase" style="letter-spacing: 0.5px;">Katalog Alat Populer</h4>
+                <h4 class="fw-bold mb-1 text-uppercase tracking-wide">Katalog Alat Populer</h4>
                 <div class="garis-judul mb-2"></div>
                 <p class="text-muted small mb-0">Unit terawat, bersih, dan siap langsung dipakai mendaki atau camping</p>
             </div>
             @if (auth()->check() && auth()->user()->role === 'pelanggan')
-                <a href="{{ route('customer.booking') }}" class="btn btn-sm fw-semibold px-3 text-white" style="background-color: #1B4332;">
+                <a href="{{ route('customer.booking') }}" class="btn btn-wb btn-sm fw-semibold px-3">
                     <i class="bi bi-cart3 me-1"></i> Keranjang (<span id="header-cart-count">{{ $totalItemKeranjang }}</span>)
                 </a>
             @else
@@ -293,14 +297,14 @@
                         <div class="p-3 d-flex flex-column flex-grow-1">
                             <span class="label-kategori mb-1">{{ $p['label'] }}</span>
                             <h6 class="fw-bold mb-1 text-dark">{{ $p['nama'] }}</h6>
-                            <p class="text-muted small mb-3" style="font-size: 0.78rem;">{{ $p['desc'] }}</p>
+                            <p class="text-muted small mb-3 produk-desc">{{ $p['desc'] }}</p>
 
                             <div class="mt-auto pt-2 border-top">
                                 <div class="mb-2">
-                                    <span class="fw-bold" style="color: var(--warna-tombol);">
+                                    <span class="fw-bold text-wb-orange">
                                         Rp {{ number_format($p['harga'], 0, ',', '.') }}
                                     </span>
-                                    <small class="text-muted" style="font-size: 0.72rem;">
+                                    <small class="text-muted fs-xs">
                                         /{{ $p['tipe'] === 'beli' ? 'pcs' : '24j' }}
                                     </small>
                                 </div>
@@ -325,7 +329,7 @@
                                                 <i class="bi bi-dash"></i>
                                             </button>
                                             <span class="fw-bold small qty-display">{{ $qtyDiKeranjang }}</span>
-                                            <button type="button" class="btn btn-success btn-sm px-2 btn-plus" style="background-color: #1B4332; border-color: #1B4332;">
+                                            <button type="button" class="btn btn-wb btn-sm px-2 btn-plus">
                                                 <i class="bi bi-plus"></i>
                                             </button>
                                         </div>
@@ -347,15 +351,14 @@
 {{-- Bar Keranjang Melayang Real-Time --}}
 @if (auth()->check() && auth()->user()->role === 'pelanggan')
     <div id="floating-cart-bar"
-         class="shadow-lg rounded-pill px-4 py-2 text-white d-flex align-items-center gap-3 {{ $totalItemKeranjang > 0 ? '' : 'd-none' }}"
-         style="position: fixed; bottom: 24px; right: 24px; z-index: 1050; background-color: #1B4332;">
+         class="shadow-lg rounded-pill px-4 py-2 text-white d-flex align-items-center gap-3 floating-cart-bar {{ $totalItemKeranjang > 0 ? '' : 'd-none' }}">
         <div>
             <div class="small fw-bold"><span id="float-cart-count">{{ $totalItemKeranjang }}</span> item dipilih</div>
-            <div class="text-white-50" style="font-size: 0.75rem;">
+            <div class="text-white-50 floating-cart-sub">
                 Estimasi <span id="float-cart-total" class="text-white fw-semibold">Rp {{ number_format($totalHargaKeranjang, 0, ',', '.') }}</span>
             </div>
         </div>
-        <a href="{{ route('customer.booking') }}" class="btn btn-light btn-sm rounded-pill fw-semibold px-3" style="color: #1B4332;">
+        <a href="{{ route('customer.booking') }}" class="btn btn-light btn-sm rounded-pill fw-semibold px-3 text-wb-green">
             Checkout <i class="bi bi-arrow-right ms-1"></i>
         </a>
     </div>
@@ -366,9 +369,9 @@
     <div class="container py-2">
         <div class="row g-5 align-items-start">
             <div class="col-lg-5">
-                <h4 class="fw-bold mb-2 text-white text-uppercase" style="letter-spacing: 0.5px;">Cara Sewa di Website</h4>
+                <h4 class="fw-bold mb-2 text-white text-uppercase tracking-wide">Cara Sewa di Website</h4>
                 <div class="garis-judul mb-3"></div>
-                <p class="text-white-50 small mb-0" style="line-height: 1.7;">
+                <p class="text-white-50 small mb-0 text-body-relaxed">
                     Semua pemesanan dilakukan langsung lewat sistem web untuk mengunci stok secara real-time. Disarankan booking minimal H-1 sebelum berangkat.
                 </p>
 
@@ -387,7 +390,7 @@
                     </div>
                     <div class="d-flex justify-content-between py-2 small">
                         <span class="text-white-50">Telat Kembali</span>
-                        <span class="fw-semibold" style="color: #FFA06B;">Denda per jam</span>
+                        <span class="fw-semibold text-wb-orange-light">Denda per jam</span>
                     </div>
                 </div>
             </div>
@@ -438,9 +441,9 @@
     <div class="container">
         <div class="row g-4 align-items-center">
             <div class="col-lg-5">
-                <h4 class="fw-bold mb-1 text-uppercase" style="letter-spacing: 0.5px;">Lokasi Basecamp</h4>
+                <h4 class="fw-bold mb-1 text-uppercase tracking-wide">Lokasi Basecamp</h4>
                 <div class="garis-judul mb-3"></div>
-                <p class="text-muted small mb-4" style="line-height: 1.7;">
+                <p class="text-muted small mb-4 text-body-relaxed">
                     Ambil pesanan atau cek kondisi alat langsung di basecamp WB Adventure. Ada pertanyaan soal rute atau ketersediaan? Langsung hubungi kami.
                 </p>
 
@@ -469,7 +472,6 @@
                         src="https://www.google.com/maps?q=WB+Adventure+Cijambe+Subang&output=embed"
                         width="100%"
                         height="100%"
-                        style="border:0;"
                         allowfullscreen=""
                         loading="lazy">
                     </iframe>
@@ -478,108 +480,4 @@
         </div>
     </div>
 </section>
-
-<script>
-document.addEventListener('DOMContentLoaded', function () {
-    const isLoggedIn = @json(auth()->check());
-    const limitGuest = 8;
-
-    const filterButtons = document.querySelectorAll('#filter-katalog .btn-filter');
-    const categoryLinks = document.querySelectorAll('.pilih-kategori');
-    const items = document.querySelectorAll('.item-katalog');
-
-    function applyFilter(kategori) {
-        let tampil = 0;
-
-        items.forEach((item) => {
-            const itemKat = item.getAttribute('data-kategori');
-            const cocok = (kategori === 'all' || itemKat === kategori);
-
-            if (cocok) {
-                if (kategori === 'all' && !isLoggedIn && tampil >= limitGuest) {
-                    item.classList.add('d-none');
-                } else {
-                    item.classList.remove('d-none');
-                    tampil++;
-                }
-            } else {
-                item.classList.add('d-none');
-            }
-        });
-
-        filterButtons.forEach((btn) => {
-            btn.classList.toggle('active', btn.getAttribute('data-filter') === kategori);
-        });
-    }
-
-    filterButtons.forEach((btn) => {
-        btn.addEventListener('click', function () {
-            applyFilter(this.getAttribute('data-filter'));
-        });
-    });
-
-    categoryLinks.forEach((link) => {
-        link.addEventListener('click', function () {
-            applyFilter(this.getAttribute('data-target'));
-        });
-    });
-
-    applyFilter('all');
-
-    // --- AJAX Keranjang [ - ] qty [ + ] tanpa reload ---
-    const syncUrl     = @json(auth()->check() && auth()->user()->role === 'pelanggan' ? route('customer.cart.sync') : '');
-    const csrfToken   = @json(csrf_token());
-    const floatBar    = document.getElementById('floating-cart-bar');
-    const floatCount  = document.getElementById('float-cart-count');
-    const floatTotal  = document.getElementById('float-cart-total');
-    const headerCount = document.getElementById('header-cart-count');
-
-    async function updateCart(control, newQty) {
-        const stok = parseInt(control.dataset.stok) || 20;
-        const qty  = Math.max(0, Math.min(stok, newQty));
-
-        control.dataset.qty = qty;
-        control.querySelector('.qty-display').textContent = qty;
-        control.querySelector('.btn-add-first').classList.toggle('d-none', qty > 0);
-        control.querySelector('.qty-stepper').classList.toggle('d-none', qty === 0);
-
-        const res = await fetch(syncUrl, {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-                'X-CSRF-TOKEN': csrfToken,
-                'Accept': 'application/json',
-            },
-            body: JSON.stringify({
-                key:   control.dataset.key,
-                alat:  control.dataset.alat,
-                harga: parseInt(control.dataset.harga),
-                tipe:  control.dataset.tipe,
-                foto:  control.dataset.foto,
-                qty:   qty,
-            }),
-        });
-
-        if (res.ok) {
-            const data = await res.json();
-            if (headerCount) headerCount.textContent = data.total_item;
-            if (floatCount)  floatCount.textContent  = data.total_item;
-            if (floatTotal)  floatTotal.textContent  = 'Rp ' + data.total_harga.toLocaleString('id-ID');
-            if (floatBar)    floatBar.classList.toggle('d-none', data.total_item === 0);
-        }
-    }
-
-    document.querySelectorAll('.cart-control').forEach((control) => {
-        control.querySelector('.btn-add-first').addEventListener('click', () => {
-            updateCart(control, 1);
-        });
-        control.querySelector('.btn-plus').addEventListener('click', () => {
-            updateCart(control, (parseInt(control.dataset.qty) || 0) + 1);
-        });
-        control.querySelector('.btn-minus').addEventListener('click', () => {
-            updateCart(control, (parseInt(control.dataset.qty) || 0) - 1);
-        });
-    });
-});
-</script>
 @endsection

@@ -10,7 +10,7 @@
         <div class="card-clean p-3 h-100">
             <div class="d-flex justify-content-between align-items-center mb-2">
                 <span class="text-muted small fw-semibold">Jenis Alat</span>
-                <span class="badge rounded-3 p-2" style="background-color: #E8F5E9; color: #1B4332;"><i class="bi bi-backpack2 fs-6"></i></span>
+                <span class="badge rounded-3 p-2 bg-wb-green-soft"><i class="bi bi-backpack2 fs-6"></i></span>
             </div>
             <h3 class="fw-bold mb-0">{{ $totalAlat }}</h3>
             <small class="text-muted">Item terdaftar di katalog</small>
@@ -21,7 +21,7 @@
         <div class="card-clean p-3 h-100">
             <div class="d-flex justify-content-between align-items-center mb-2">
                 <span class="text-muted small fw-semibold">Total Unit Stok</span>
-                <span class="badge rounded-3 p-2" style="background-color: #FFF3E0; color: #F26522;"><i class="bi bi-boxes fs-6"></i></span>
+                <span class="badge rounded-3 p-2 bg-wb-orange-soft"><i class="bi bi-boxes fs-6"></i></span>
             </div>
             <h3 class="fw-bold mb-0">{{ $totalStok }}</h3>
             <small class="text-muted">Seluruh unit fisik gudang</small>
@@ -91,7 +91,7 @@
         <div class="card-clean p-4 h-100">
             <div class="d-flex justify-content-between align-items-center mb-3">
                 <h6 class="fw-bold mb-0">Alat Terbaru Ditambahkan</h6>
-                <a href="{{ route('admin.equipment.index') }}" class="btn btn-sm text-white" style="background-color: #1B4332;">Lihat Semua</a>
+                <a href="{{ route('admin.equipment.index') }}" class="btn btn-sm btn-wb">Lihat Semua</a>
             </div>
             <div class="table-responsive">
                 <table class="table table-hover align-middle small mb-0">

@@ -1,0 +1,12 @@
+/* ==========================================================================
+   WB Adventure - Owner Module Stylesheet
+   Scope: resources/views/layouts/owner.blade.php & resources/views/owner/**
+   Memanfaatkan variabel & komponen utama dari public/css/theme.css
+   ========================================================================== */
+
+body {
+    background-color: var(--wb-bg-soft);
+    color: var(--wb-text);
+}
+
+/* Tambahkan style khusus halaman Owner (Laporan Pendapatan, Grafik, Ringkasan Bisnis) di bawah ini */

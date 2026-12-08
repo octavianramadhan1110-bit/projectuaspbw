@@ -67,7 +67,7 @@
     </div>
 
     <div class="mt-4 d-flex justify-content-end">
-        <button type="submit" class="btn text-white px-4 py-2 fw-semibold" style="background-color: #1B4332;">
+        <button type="submit" class="btn btn-wb px-4 py-2 fw-semibold">
             <i class="bi bi-save me-1"></i> Simpan Semua Pengaturan
         </button>
     </div>

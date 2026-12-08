@@ -10,7 +10,7 @@
             <h6 class="fw-bold mb-0">Daftar Kategori</h6>
             <small class="text-muted">Kelompokkan peralatan camping untuk mempermudah filter pelanggan.</small>
         </div>
-        <button type="button" class="btn btn-sm text-white px-3 py-2 fw-semibold" style="background-color: #1B4332;"
+        <button type="button" class="btn btn-sm btn-wb px-3 py-2 fw-semibold"
                 data-bs-toggle="modal" data-bs-target="#addCategoryModal">
             <i class="bi bi-plus-lg me-1"></i> Tambah Kategori
         </button>
@@ -20,12 +20,12 @@
         <table class="table table-hover align-middle small mb-0">
             <thead class="table-light">
                 <tr>
-                    <th style="width: 60px;">#</th>
+                    <th class="col-index">#</th>
                     <th>Nama Kategori</th>
                     <th>Slug</th>
                     <th class="text-center">Jumlah Jenis Alat</th>
                     <th class="text-center">Total Unit</th>
-                    <th class="text-end" style="width: 150px;">Aksi</th>
+                    <th class="text-end col-actions">Aksi</th>
                 </tr>
             </thead>
             <tbody>
@@ -67,7 +67,7 @@
                                 </div>
                                 <div class="modal-footer">
                                     <button type="button" class="btn btn-light btn-sm" data-bs-dismiss="modal">Batal</button>
-                                    <button type="submit" class="btn btn-sm text-white" style="background-color: #1B4332;">Simpan Perubahan</button>
+                                    <button type="submit" class="btn btn-sm btn-wb">Simpan Perubahan</button>
                                 </div>
                             </form>
                         </div>
@@ -97,7 +97,7 @@
             </div>
             <div class="modal-footer">
                 <button type="button" class="btn btn-light btn-sm" data-bs-dismiss="modal">Batal</button>
-                <button type="submit" class="btn btn-sm text-white" style="background-color: #1B4332;">Simpan</button>
+                <button type="submit" class="btn btn-sm btn-wb">Simpan</button>
             </div>
         </form>
     </div>

@@ -20,7 +20,7 @@
     </div>
 @endif
 
-<div class="card border-0 shadow-sm rounded-4 bg-white" style="max-width: 760px;">
+<div class="card border-0 shadow-sm rounded-4 bg-white admin-form-card">
     <div class="card-header bg-white border-bottom py-3 px-4">
         <h6 class="fw-bold mb-0 text-dark">Edit Data: {{ $equipment->name }}</h6>
     </div>
@@ -61,8 +61,7 @@
                     <div class="d-flex align-items-center gap-3 mb-2">
                         <img src="{{ asset($equipment->photo ?: 'images/category/tenda.jpg') }}"
                              alt="{{ $equipment->name }}"
-                             class="rounded-3 border object-fit-cover"
-                             style="width: 64px; height: 64px;">
+                             class="rounded-3 border object-fit-cover equipment-preview-thumb">
                         <input type="file" name="photo" class="form-control" accept="image/*">
                     </div>
                 </div>

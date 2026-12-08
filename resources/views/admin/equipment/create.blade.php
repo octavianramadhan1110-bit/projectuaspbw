@@ -20,7 +20,7 @@
     </div>
 @endif
 
-<div class="card border-0 shadow-sm rounded-4 bg-white" style="max-width: 760px;">
+<div class="card border-0 shadow-sm rounded-4 bg-white admin-form-card">
     <div class="card-header bg-white border-bottom py-3 px-4">
         <h6 class="fw-bold mb-0 text-dark">Form Tambah Alat Baru</h6>
     </div>

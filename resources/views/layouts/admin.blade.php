@@ -10,70 +10,19 @@
     <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
-
-    <style>
-        body {
-            font-family: 'Plus Jakarta Sans', sans-serif;
-            background-color: #F4F6F8;
-            color: #1F2937;
-        }
-        .font-display {
-            font-family: 'Oswald', sans-serif;
-            letter-spacing: 0.5px;
-        }
-        .admin-sidebar {
-            width: 260px;
-            min-height: 100vh;
-            background-color: #FFFFFF;
-            border-right: 1px solid #E5E7EB;
-        }
-        .sidebar-link {
-            display: flex;
-            align-items: center;
-            gap: 0.75rem;
-            padding: 0.65rem 0.95rem;
-            border-radius: 10px;
-            color: #4B5563;
-            font-weight: 500;
-            font-size: 0.9rem;
-            text-decoration: none;
-            transition: all 0.15s ease;
-        }
-        .sidebar-link:hover {
-            background-color: #F3F4F6;
-            color: #1B4332;
-        }
-        .sidebar-link.active {
-            background-color: #1B4332;
-            color: #FFFFFF;
-            font-weight: 600;
-        }
-        .sidebar-label {
-            font-size: 0.7rem;
-            font-weight: 700;
-            letter-spacing: 0.08em;
-            text-transform: uppercase;
-            color: #9CA3AF;
-            padding: 0 0.95rem;
-            margin: 1.1rem 0 0.4rem;
-        }
-        .card-clean {
-            background: #FFFFFF;
-            border: 1px solid #E5E7EB;
-            border-radius: 14px;
-        }
-    </style>
+    <link rel="stylesheet" href="{{ asset('css/theme.css') }}?v={{ filemtime(public_path('css/theme.css')) }}">
+    <link rel="stylesheet" href="{{ asset('css/admin.css') }}?v={{ filemtime(public_path('css/admin.css')) }}">
 </head>
 <body>
 
 <div class="d-flex">
     {{-- Sidebar Putih Desktop --}}
-    <aside class="admin-sidebar d-none d-lg-flex flex-column p-3 position-sticky top-0" style="height: 100vh;">
+    <aside class="admin-sidebar d-none d-lg-flex flex-column p-3 position-sticky top-0">
         <div class="d-flex align-items-center gap-2 px-2 py-2 mb-3 border-bottom">
-            <img src="{{ asset('images/logo-wb.png') }}" alt="WB Adventure" style="height: 38px; object-fit: contain;">
+            <img src="{{ asset('images/logo-wb.png') }}" alt="WB Adventure" class="admin-logo">
             <div>
                 <div class="font-display fw-bold text-dark lh-1">WB ADVENTURE</div>
-                <small class="text-muted" style="font-size: 0.72rem;">Panel Administrator</small>
+                <small class="text-muted fs-xs">Panel Administrator</small>
             </div>
         </div>
 
@@ -125,7 +74,7 @@
             </div>
 
             <div class="d-flex align-items-center gap-2">
-                <span class="badge rounded-pill px-3 py-2" style="background-color: #E8F5E9; color: #1B4332;">
+                <span class="badge rounded-pill px-3 py-2 bg-wb-green-soft">
                     <i class="bi bi-shield-check me-1"></i> {{ Auth::user()->name }}
                 </span>
             </div>
@@ -165,7 +114,7 @@
 </div>
 
 {{-- Offcanvas Mobile Sidebar --}}
-<div class="offcanvas offcanvas-start" tabindex="-1" id="mobileSidebar" style="width: 260px;">
+<div class="offcanvas offcanvas-start admin-offcanvas" tabindex="-1" id="mobileSidebar">
     <div class="offcanvas-header border-bottom">
         <h6 class="offcanvas-title font-display fw-bold">WB ADVENTURE</h6>
         <button type="button" class="btn-close" data-bs-dismiss="offcanvas"></button>
@@ -186,5 +135,6 @@
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="{{ asset('js/admin.js') }}?v={{ filemtime(public_path('js/admin.js')) }}"></script>
 </body>
 </html>

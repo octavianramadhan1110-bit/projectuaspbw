@@ -52,7 +52,7 @@
                     <table class="table align-middle mb-0 small">
                         <thead class="table-light text-muted">
                             <tr>
-                                <th class="ps-4" style="width: 50px;">No</th>
+                                <th class="ps-4 col-no">No</th>
                                 <th>Nama Kategori</th>
                                 <th>Slug</th>
                                 <th>Jenis Alat</th>
