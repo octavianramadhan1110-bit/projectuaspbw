@@ -84,10 +84,65 @@ wb-adventure/
 └── routes/
     └── web.php                              # Definisi rute berbasis middleware role
 
+---
 
-Komponen,Teknologi
-Backend Framework,Laravel 10 (PHP 8.2+)
-Frontend & UI,"Bootstrap 5, Custom Modular CSS3, Vanilla JavaScript (ES6+)"
-Database,MySQL / MariaDB
-Authentication,Laravel Session Auth & Role Middleware
-Version Control,Git & GitHub (Feature-Branch Workflow)
+## Teknologi yang Digunakan
+
+| Komponen | Teknologi |
+| :--- | :--- |
+| **Backend Framework** | Laravel 10 (PHP 8.2+) |
+| **Frontend & UI** | Bootstrap 5, Custom Modular CSS3, Vanilla JavaScript (ES6+) |
+| **Database** | MySQL / MariaDB |
+| **Authentication** | Laravel Session Auth & Role Middleware |
+| **Version Control** | Git & GitHub (Feature-Branch Workflow) |
+
+---
+
+## Instalasi & Menjalankan Secara Lokal
+
+1. **Clone repository**
+   ```bash
+   git clone https://github.com/octavianramadhan1110-bit/projectuaspbw.git
+   cd projectuaspbw
+   ```
+
+2. **Install dependensi PHP**
+   ```bash
+   composer install
+   ```
+
+3. **Konfigurasi environment**
+   ```bash
+   cp .env.example .env
+   php artisan key:generate
+   ```
+   Sesuaikan konfigurasi koneksi database (`DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD`) pada file `.env`.
+
+4. **Migrasi database & seeder data awal**
+   ```bash
+   php artisan migrate --seed
+   ```
+
+5. **Buat symbolic link untuk penyimpanan gambar**
+   ```bash
+   php artisan storage:link
+   ```
+
+6. **Jalankan server pengembangan**
+   ```bash
+   php artisan serve
+   ```
+   Akses aplikasi melalui browser di `[http://127.0.0.1:8000](http://127.0.0.1:8000)`.
+
+---
+
+## Tim Pengembang
+
+**Program Studi Sistem Informasi — Universitas Subang**
+
+| Nama | Peran & Fokus Pengerjaan | Profil |
+| :--- | :--- | :--- |
+| **Muhamad Octavian Ramadhan** | Arsitektur Sistem, Panel Admin, Modularisasi UI (`theme.css`), & Manajemen Git | [GitHub](https://github.com/octavianramadhan1110-bit) · [LinkedIn](https://www.linkedin.com/in/octavian-ramadhan-a8a237312) |
+| **Fadli Fadillah** | Autentikasi, Modul Pelanggan (Customer), & Alur Riwayat Booking | — |
+| **Anggota Tim 3** | Modul Transaksi Kasir & Laporan Owner | — |
+
