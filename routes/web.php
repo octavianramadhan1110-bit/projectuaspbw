@@ -2,6 +2,7 @@
 
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\HomeController;
 use App\Http\Controllers\CustomerDashboardController;
 use App\Http\Controllers\OwnerDashboardController;
 use App\Http\Controllers\KasirDashboardController;
@@ -11,9 +12,7 @@ use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Admin\SettingController;
 use App\Http\Controllers\AdminDashboardController;
 
-Route::get('/', function () {
-    return view('public.home');
-})->name('home');
+Route::get('/', [HomeController::class, 'index'])->name('home');
 
 // Auth (Guest)
 Route::middleware('guest')->group(function () {
@@ -62,13 +61,19 @@ Route::middleware(['auth', 'role:kasir'])->prefix('kasir')->name('kasir.')->grou
 });
 
 // Pelanggan
-Route::middleware(['auth', 'role:pelanggan'])->group(function () {
-    Route::get('/dashboard', [CustomerDashboardController::class, 'index'])->name('customer.dashboard');
-    Route::put('/dashboard/profil', [CustomerDashboardController::class, 'updateProfile'])->name('customer.profile.update');
-    Route::get('/booking', [CustomerDashboardController::class, 'booking'])->name('customer.booking');
-    Route::post('/booking/sync', [CustomerDashboardController::class, 'syncKeranjang'])->name('customer.cart.sync');
-    Route::delete('/booking/hapus/{key}', [CustomerDashboardController::class, 'hapusKeranjang'])->name('customer.cart.remove');
-    Route::post('/booking/konfirmasi', [CustomerDashboardController::class, 'storeBooking'])->name('customer.booking.store');
-    Route::get('/booking/{id}', [CustomerDashboardController::class, 'showBooking'])->name('customer.booking.show');
-    Route::post('/booking/{id}/bayar', [CustomerDashboardController::class, 'uploadPayment'])->name('customer.booking.pay');
-});
+Route::middleware(['auth', 'role:pelanggan'])
+    ->name('customer.')
+    ->controller(CustomerDashboardController::class)
+    ->group(function () {
+        Route::get('/dashboard', 'index')->name('dashboard');
+        Route::put('/dashboard/profil', 'updateProfile')->name('profile.update');
+
+        Route::get('/booking', 'booking')->name('booking');
+        Route::post('/booking/sync', 'syncKeranjang')->name('cart.sync');
+        Route::delete('/booking/hapus/{key}', 'hapusKeranjang')->name('cart.remove');
+        Route::post('/booking/konfirmasi', 'storeBooking')->name('booking.store');
+        Route::get('/booking/{id}', 'showBooking')->whereNumber('id')->name('booking.show');
+        Route::post('/booking/{id}/bayar', 'uploadPayment')->whereNumber('id')->name('booking.pay');
+        Route::post('/booking/{id}/batalkan', 'cancelBooking')->whereNumber('id')->name('booking.cancel');
+        Route::post('/booking/{id}/ajukan-batal', 'requestCancellation')->whereNumber('id')->name('booking.request-cancel');
+    });

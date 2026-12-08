@@ -6,6 +6,10 @@
 document.addEventListener('DOMContentLoaded', function () {
     initPublicNavbarScroll();
     initHomeCatalog();
+    initCustomerBookingActions();
+    initCustomerCartPage();
+    initCustomerDashboardFilters();
+    initBookingDetailHelpers();
 });
 
 /**
@@ -66,6 +70,8 @@ function initHomeCatalog() {
     const filterButtons = document.querySelectorAll('#filter-katalog .btn-filter');
     const categoryLinks = document.querySelectorAll('.pilih-kategori');
     const items = document.querySelectorAll('.item-katalog');
+    const emptyState = document.getElementById('katalog-empty-state');
+    const resetEmptyBtn = document.getElementById('katalog-reset-filter');
 
     function applyFilter(kategori) {
         let tampil = 0;
@@ -88,6 +94,16 @@ function initHomeCatalog() {
 
         filterButtons.forEach((btn) => {
             btn.classList.toggle('active', btn.getAttribute('data-filter') === kategori);
+        });
+
+        if (emptyState) {
+            emptyState.classList.toggle('d-none', tampil > 0);
+        }
+    }
+
+    if (resetEmptyBtn) {
+        resetEmptyBtn.addEventListener('click', function () {
+            applyFilter('all');
         });
     }
 
@@ -165,4 +181,275 @@ function initHomeCatalog() {
             updateCart(control, (parseInt(control.dataset.qty, 10) || 0) - 1);
         });
     });
+}
+
+/**
+ * Mengatur modal pembatalan pesanan (pending) dan pengajuan batal / kontak Admin (confirmed).
+ */
+function initCustomerBookingActions() {
+    const cancelModal = document.getElementById('cancelPendingModal');
+    if (cancelModal) {
+        cancelModal.addEventListener('show.bs.modal', function (event) {
+            const trigger = event.relatedTarget;
+            if (!trigger) return;
+
+            const form = document.getElementById('cancelPendingForm');
+            const codeEl = document.getElementById('cancelPendingCode');
+
+            if (form && trigger.dataset.action) {
+                form.setAttribute('action', trigger.dataset.action);
+            }
+            if (codeEl && trigger.dataset.code) {
+                codeEl.textContent = trigger.dataset.code;
+            }
+        });
+    }
+
+    const requestModal = document.getElementById('requestCancelModal');
+    if (requestModal) {
+        const form = document.getElementById('requestCancelForm');
+        const codeEl = document.getElementById('requestCancelCode');
+        const reasonInput = document.getElementById('requestCancelReason');
+        const waBtn = document.getElementById('requestCancelWaBtn');
+        let activeWaBase = '';
+        let activeCode = '';
+
+        function updateWaHref() {
+            if (!waBtn || !activeWaBase) return;
+            const reason = reasonInput ? reasonInput.value.trim() : '';
+            const message =
+                'Halo Admin/Kasir WB Adventure, saya ingin mengajukan pembatalan & refund pesanan.\n' +
+                'Kode Booking: ' + activeCode +
+                (reason ? '\nAlasan: ' + reason : '');
+            waBtn.setAttribute('href', activeWaBase + '?text=' + encodeURIComponent(message));
+        }
+
+        requestModal.addEventListener('show.bs.modal', function (event) {
+            const trigger = event.relatedTarget;
+            if (!trigger) return;
+
+            activeCode = trigger.dataset.code || '';
+            activeWaBase = trigger.dataset.waBase || 'https://wa.me/6281234567890';
+
+            if (form && trigger.dataset.action) {
+                form.setAttribute('action', trigger.dataset.action);
+            }
+            if (codeEl) {
+                codeEl.textContent = activeCode;
+            }
+            if (reasonInput) {
+                reasonInput.value = '';
+            }
+            updateWaHref();
+        });
+
+        if (reasonInput) {
+            reasonInput.addEventListener('input', updateWaHref);
+        }
+    }
+}
+
+/**
+ * Mengatur kalkulasi durasi, subtotal, dan sinkronisasi qty keranjang di halaman /booking.
+ */
+function initCustomerCartPage() {
+    const container = document.getElementById('cart-page-container');
+    if (!container) return;
+
+    const syncUrl = container.dataset.syncUrl || '';
+    const csrfToken = container.dataset.csrfToken || '';
+    const tglSewaEl = document.getElementById('tgl_sewa');
+    const tglKembaliEl = document.getElementById('tgl_kembali');
+    const totalEl = document.getElementById('total-harga');
+    const labelDurasi = document.getElementById('label-durasi');
+    const barisItems = document.querySelectorAll('.baris-keranjang');
+
+    function sinkronBatasTanggal() {
+        if (!tglSewaEl || !tglKembaliEl || !tglSewaEl.value) return;
+        const ambil = new Date(tglSewaEl.value);
+        ambil.setDate(ambil.getDate() + 1);
+        const minKembali = ambil.toISOString().split('T')[0];
+        tglKembaliEl.min = minKembali;
+        if (tglKembaliEl.value < minKembali) {
+            tglKembaliEl.value = minKembali;
+        }
+    }
+
+    function hitungKeranjang() {
+        sinkronBatasTanggal();
+
+        let durasi = 1;
+        if (tglSewaEl && tglKembaliEl) {
+            const d1 = new Date(tglSewaEl.value);
+            const d2 = new Date(tglKembaliEl.value);
+            const diff = Math.ceil((d2 - d1) / (1000 * 60 * 60 * 24));
+            durasi = diff > 0 ? diff : 1;
+        }
+
+        if (labelDurasi) {
+            labelDurasi.textContent = durasi + ' hari';
+        }
+
+        let grandTotal = 0;
+
+        barisItems.forEach((baris) => {
+            if (baris.classList.contains('d-none')) return;
+            const harga = parseInt(baris.dataset.harga, 10) || 0;
+            const tipe = baris.dataset.tipe;
+            const qty = Math.max(1, parseInt(baris.dataset.qty, 10) || 1);
+
+            const subtotal = tipe === 'sewa' ? harga * qty * durasi : harga * qty;
+            baris.querySelector('.subtotal-baris').textContent = 'Rp ' + subtotal.toLocaleString('id-ID');
+            grandTotal += subtotal;
+        });
+
+        if (totalEl) {
+            totalEl.textContent = 'Rp ' + grandTotal.toLocaleString('id-ID');
+        }
+    }
+
+    async function syncQty(baris, newQty) {
+        const qty = Math.max(0, Math.min(20, newQty));
+        baris.dataset.qty = qty;
+        baris.querySelector('.qty-value').textContent = qty;
+
+        if (qty === 0) {
+            baris.classList.add('d-none');
+        }
+
+        hitungKeranjang();
+
+        if (!syncUrl) return;
+
+        await fetch(syncUrl, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRF-TOKEN': csrfToken,
+                Accept: 'application/json',
+            },
+            body: JSON.stringify({
+                key: baris.dataset.key,
+                alat: baris.dataset.alat,
+                harga: parseInt(baris.dataset.harga, 10),
+                tipe: baris.dataset.tipe,
+                foto: baris.dataset.foto,
+                qty: qty,
+            }),
+        });
+    }
+
+    barisItems.forEach((baris) => {
+        baris.querySelector('.btn-qty-plus').addEventListener('click', () => {
+            syncQty(baris, (parseInt(baris.dataset.qty, 10) || 1) + 1);
+        });
+        baris.querySelector('.btn-qty-minus').addEventListener('click', () => {
+            syncQty(baris, (parseInt(baris.dataset.qty, 10) || 1) - 1);
+        });
+    });
+
+    if (tglSewaEl) tglSewaEl.addEventListener('change', hitungKeranjang);
+    if (tglKembaliEl) tglKembaliEl.addEventListener('change', hitungKeranjang);
+
+    hitungKeranjang();
+}
+
+/**
+ * Mengatur filter pill status dan pencarian kode booking pada Riwayat Sewa pelanggan.
+ */
+function initCustomerDashboardFilters() {
+    const filterContainer = document.getElementById('booking-status-filters');
+    const searchInput = document.getElementById('booking-search-input');
+    const rows = document.querySelectorAll('.booking-history-row');
+    const emptyRow = document.getElementById('booking-empty-filter-row');
+
+    if (!filterContainer && !searchInput) return;
+    if (!rows.length) return;
+
+    let activeStatus = 'all';
+
+    function applyBookingFilter() {
+        const keyword = (searchInput ? searchInput.value : '').trim().toLowerCase();
+        let visibleCount = 0;
+
+        rows.forEach((row) => {
+            const group = row.dataset.statusGroup || '';
+            const text = row.dataset.search || '';
+            const statusMatch = activeStatus === 'all' || group === activeStatus;
+            const searchMatch = keyword === '' || text.includes(keyword);
+            const show = statusMatch && searchMatch;
+
+            row.classList.toggle('d-none', !show);
+            if (show) visibleCount++;
+        });
+
+        if (emptyRow) {
+            emptyRow.classList.toggle('d-none', visibleCount > 0);
+        }
+    }
+
+    if (filterContainer) {
+        const buttons = filterContainer.querySelectorAll('.btn-booking-filter');
+        buttons.forEach((btn) => {
+            btn.addEventListener('click', function () {
+                activeStatus = this.dataset.status || 'all';
+                buttons.forEach((b) => b.classList.toggle('active', b === this));
+                applyBookingFilter();
+            });
+        });
+    }
+
+    if (searchInput) {
+        searchInput.addEventListener('input', applyBookingFilter);
+    }
+}
+
+/**
+ * Mengatur tombol salin rekening dan preview gambar bukti pembayaran di halaman detail booking.
+ */
+function initBookingDetailHelpers() {
+    const copyButtons = document.querySelectorAll('.btn-copy-text');
+    copyButtons.forEach((btn) => {
+        btn.addEventListener('click', async function () {
+            const text = this.dataset.copyText || '';
+            if (!text) return;
+
+            const labelEl = this.querySelector('.copy-label');
+            const originalText = labelEl ? labelEl.textContent : '';
+
+            try {
+                await navigator.clipboard.writeText(text);
+                if (labelEl) {
+                    labelEl.textContent = 'Tersalin!';
+                    setTimeout(() => {
+                        labelEl.textContent = originalText;
+                    }, 1800);
+                }
+            } catch (e) {
+                // Fallback senyap jika browser membatasi clipboard
+            }
+        });
+    });
+
+    const proofInput = document.getElementById('paymentProofInput');
+    const previewWrap = document.getElementById('paymentProofPreviewWrap');
+    const previewImg = document.getElementById('paymentProofPreview');
+
+    if (proofInput && previewWrap && previewImg) {
+        proofInput.addEventListener('change', function () {
+            const file = this.files && this.files[0];
+            if (!file || !file.type.startsWith('image/')) {
+                previewWrap.classList.add('d-none');
+                previewImg.removeAttribute('src');
+                return;
+            }
+
+            const reader = new FileReader();
+            reader.onload = function (ev) {
+                previewImg.setAttribute('src', ev.target.result);
+                previewWrap.classList.remove('d-none');
+            };
+            reader.readAsDataURL(file);
+        });
+    }
 }
