@@ -11,7 +11,7 @@
 
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
-    <link rel="stylesheet" href="{{ asset('css/style.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/style.css') }}?v={{ filemtime(public_path('css/style.css')) }}">
 </head>
 <body>
 
@@ -144,24 +144,42 @@
             const navbar = document.querySelector('.navbar-wb');
             const navCollapse = document.getElementById('navMenu');
 
-            function updateNavbarOffset() {
-                if (!navbar) return;
-                const baseHeight = navCollapse && navCollapse.classList.contains('show')
-                    ? 79
-                    : navbar.offsetHeight;
-                document.documentElement.style.setProperty('--navbar-height', baseHeight + 'px');
+            function scrollToSection(hash, smooth = true) {
+                if (!hash || hash === '#') return false;
+                const target = document.querySelector(hash);
+                if (!target) return false;
+
+                if (navCollapse && navCollapse.classList.contains('show')) {
+                    bootstrap.Collapse.getOrCreateInstance(navCollapse).hide();
+                }
+
+                const navHeight = navbar ? navbar.getBoundingClientRect().height : 0;
+                // Masuk +16px ke dalam padding putih section agar celah judul pas dan bagian atas tidak bocor
+                const extraTrim = hash === '#beranda' ? 0 : 16;
+                const targetTop = target.getBoundingClientRect().top + window.scrollY - navHeight + extraTrim;
+
+                window.scrollTo({
+                    top: Math.max(0, targetTop),
+                    behavior: smooth ? 'smooth' : 'auto'
+                });
+                return true;
             }
 
-            updateNavbarOffset();
-            window.addEventListener('resize', updateNavbarOffset);
-
-            document.querySelectorAll('#navMenu .nav-link').forEach((link) => {
-                link.addEventListener('click', () => {
-                    if (navCollapse && navCollapse.classList.contains('show')) {
-                        bootstrap.Collapse.getOrCreateInstance(navCollapse).hide();
+            document.querySelectorAll('a[href^="#"], a[href*="/#"]').forEach((link) => {
+                link.addEventListener('click', function (e) {
+                    const url = new URL(this.href, window.location.origin);
+                    if (url.pathname === window.location.pathname && url.hash) {
+                        if (scrollToSection(url.hash, true)) {
+                            e.preventDefault();
+                            history.pushState(null, '', url.hash);
+                        }
                     }
                 });
             });
+
+            if (window.location.hash) {
+                setTimeout(() => scrollToSection(window.location.hash, false), 80);
+            }
         });
     </script>
 </body>

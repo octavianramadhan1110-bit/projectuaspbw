@@ -1,11 +1,11 @@
 :root {
-    --warna-primer: #15291B;
-    --warna-tombol: #F26522;
-    --warna-tombol-hover: #D95314;
-    --warna-heading: #1C241E;
+    --warna-primer: #15291b;
+    --warna-tombol: #f26522;
+    --warna-tombol-hover: #d95314;
+    --warna-heading: #1c241e;
     --warna-teks: #333333;
-    --garis-aksen: #F26522;
-    --teks-muted: #6B7280;
+    --garis-aksen: #f26522;
+    --teks-muted: #6b7280;
 }
 
 html {
@@ -14,7 +14,7 @@ html {
 }
 
 body {
-    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-family: "Plus Jakarta Sans", sans-serif;
     color: var(--warna-teks);
 }
 
@@ -22,8 +22,14 @@ section[id] {
     scroll-margin-top: var(--navbar-height, 79px);
 }
 
-h1, h2, h3, h4, h5, h6, .font-display {
-    font-family: 'Oswald', sans-serif;
+h1,
+h2,
+h3,
+h4,
+h5,
+h6,
+.font-display {
+    font-family: "Oswald", sans-serif;
     color: var(--warna-heading);
     letter-spacing: 0.5px;
 }
@@ -37,8 +43,8 @@ h1, h2, h3, h4, h5, h6, .font-display {
 
 /* ================= NAVBAR & FOOTER ================= */
 .navbar-wb {
-    background-color: #FFFFFF;
-    border-bottom: 1px solid #EAEAEA;
+    background-color: #ffffff;
+    border-bottom: 1px solid #eaeaea;
     min-height: 70px;
 }
 
@@ -74,50 +80,57 @@ h1, h2, h3, h4, h5, h6, .font-display {
 /* ================= TOMBOL ================= */
 .btn-utama {
     background-color: var(--warna-tombol);
-    color: #FFFFFF;
+    color: #ffffff;
     font-weight: 700;
     border: 1px solid var(--warna-tombol);
-    transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+    transition:
+        background-color 0.2s ease,
+        border-color 0.2s ease,
+        transform 0.2s ease;
 }
 
 .btn-utama:hover {
     background-color: var(--warna-tombol-hover);
     border-color: var(--warna-tombol-hover);
-    color: #FFFFFF;
+    color: #ffffff;
 }
 
 .btn-hero-utama {
     background-color: var(--warna-tombol);
-    color: #FFFFFF;
+    color: #ffffff;
     font-weight: 700;
     border: 1.5px solid var(--warna-tombol);
-    transition: background-color 0.2s ease, transform 0.2s ease;
+    transition:
+        background-color 0.2s ease,
+        transform 0.2s ease;
 }
 
 .btn-hero-utama:hover {
-    background-color: #FF7633;
-    border-color: #FF7633;
-    color: #FFFFFF;
+    background-color: #ff7633;
+    border-color: #ff7633;
+    color: #ffffff;
     transform: translateY(-2px);
 }
 
 .btn-hero-kedua {
     background-color: rgba(255, 255, 255, 0.08);
-    color: #FFFFFF;
+    color: #ffffff;
     font-weight: 600;
     border: 1.5px solid rgba(255, 255, 255, 0.75);
-    transition: background-color 0.2s ease, color 0.2s ease;
+    transition:
+        background-color 0.2s ease,
+        color 0.2s ease;
 }
 
 .btn-hero-kedua:hover {
-    background-color: #FFFFFF;
+    background-color: #ffffff;
     color: var(--warna-primer);
 }
 
 .btn-filter {
-    background-color: #FFFFFF;
-    color: #4B5563;
-    border: 1px solid #D1D5DB;
+    background-color: #ffffff;
+    color: #4b5563;
+    border: 1px solid #d1d5db;
     font-weight: 500;
     transition: all 0.2s ease;
 }
@@ -125,55 +138,62 @@ h1, h2, h3, h4, h5, h6, .font-display {
 .btn-filter:hover {
     background-color: var(--warna-primer);
     border-color: var(--warna-primer);
-    color: #FFFFFF;
+    color: #ffffff;
 }
 
 .btn-filter.active {
     background-color: var(--warna-tombol);
     border-color: var(--warna-tombol);
-    color: #FFFFFF;
+    color: #ffffff;
     font-weight: 700;
 }
 
 .btn-wa {
-    background-color: #1F9D55;
-    color: #FFFFFF;
+    background-color: #1f9d55;
+    color: #ffffff;
     font-weight: 600;
     border: none;
     display: inline-flex;
     align-items: center;
     gap: 0.5rem;
-    transition: background-color 0.2s ease, transform 0.2s ease;
+    transition:
+        background-color 0.2s ease,
+        transform 0.2s ease;
 }
 
 .btn-wa:hover {
     background-color: #188044;
-    color: #FFFFFF;
+    color: #ffffff;
     transform: translateY(-2px);
 }
 
 /* ================= HERO ================= */
 .hero-wb {
-    background: linear-gradient(to right, rgba(21, 41, 27, 0.72) 25%, rgba(21, 41, 27, 0.15) 70%),
-                url('../images/gambar-hero.jpg');
+    background:
+        linear-gradient(
+            to right,
+            rgba(21, 41, 27, 0.72) 25%,
+            rgba(21, 41, 27, 0.15) 70%
+        ),
+        url("../images/gambar-hero.jpg");
     background-size: cover;
     background-position: center bottom;
     min-height: 72vh;
 }
 
 .hero-title {
-    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-family: "Plus Jakarta Sans", sans-serif;
     font-size: clamp(2rem, 3.5vw, 3.1rem);
     font-weight: 800;
     line-height: 1.2;
     letter-spacing: -0.5px;
-    color: #FFFFFF;
+    color: #ffffff;
 }
 
 /* ================= KATEGORI ================= */
 .section-kategori {
     padding: 3rem 0;
-    background-color: #FFFFFF;
+    background-color: #ffffff;
 }
 
 .kartu-kategori {
@@ -183,7 +203,10 @@ h1, h2, h3, h4, h5, h6, .font-display {
     overflow: hidden;
     background-color: var(--warna-primer);
     border: 2px solid transparent;
-    transition: border-color 0.25s ease, transform 0.25s ease, box-shadow 0.25s ease;
+    transition:
+        border-color 0.25s ease,
+        transform 0.25s ease,
+        box-shadow 0.25s ease;
 }
 
 .kartu-kategori img {
@@ -197,7 +220,11 @@ h1, h2, h3, h4, h5, h6, .font-display {
     content: "";
     position: absolute;
     inset: 0;
-    background: linear-gradient(180deg, rgba(21, 41, 27, 0.25) 0%, rgba(12, 24, 16, 0.88) 100%);
+    background: linear-gradient(
+        180deg,
+        rgba(21, 41, 27, 0.25) 0%,
+        rgba(12, 24, 16, 0.88) 100%
+    );
 }
 
 .kartu-kategori:hover {
@@ -223,7 +250,7 @@ h1, h2, h3, h4, h5, h6, .font-display {
 }
 
 .konten-kategori h6 {
-    color: #FFFFFF;
+    color: #ffffff;
     font-weight: 800;
     font-size: 0.92rem;
     text-transform: uppercase;
@@ -251,7 +278,7 @@ h1, h2, h3, h4, h5, h6, .font-display {
 /* ================= KEUNGGULAN ================= */
 .section-keunggulan {
     background-color: var(--warna-primer);
-    color: #FFFFFF;
+    color: #ffffff;
 }
 
 .keunggulan-grid {
@@ -288,7 +315,7 @@ h1, h2, h3, h4, h5, h6, .font-display {
 }
 
 .keunggulan-num {
-    font-family: 'Oswald', sans-serif;
+    font-family: "Oswald", sans-serif;
     font-size: 1.35rem;
     font-weight: 700;
     line-height: 1;
@@ -303,16 +330,19 @@ h1, h2, h3, h4, h5, h6, .font-display {
 
 /* ================= KATALOG ================= */
 .section-katalog {
-    background-color: #FFFFFF;
-    border-top: 1px solid #EAEAEA;
+    background-color: #ffffff;
+    border-top: 1px solid #eaeaea;
 }
 
 .kartu-produk {
-    background-color: #FFFFFF;
-    border: 1px solid #E5E7EB;
+    background-color: #ffffff;
+    border: 1px solid #e5e7eb;
     border-radius: 10px;
     overflow: hidden;
-    transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+    transition:
+        transform 0.2s ease,
+        box-shadow 0.2s ease,
+        border-color 0.2s ease;
 }
 
 .kartu-produk:hover {
@@ -325,7 +355,7 @@ h1, h2, h3, h4, h5, h6, .font-display {
     position: relative;
     height: 175px;
     overflow: hidden;
-    background-color: #F4F5F4;
+    background-color: #f4f5f4;
 }
 
 .foto-produk-wrap img {
@@ -344,7 +374,7 @@ h1, h2, h3, h4, h5, h6, .font-display {
     top: 10px;
     left: 10px;
     background-color: rgba(21, 41, 27, 0.88);
-    color: #FFFFFF;
+    color: #ffffff;
     font-size: 0.7rem;
     font-weight: 600;
     padding: 4px 8px;
@@ -362,7 +392,7 @@ h1, h2, h3, h4, h5, h6, .font-display {
 /* ================= CARA SEWA ================= */
 .section-cara-sewa {
     background-color: var(--warna-primer);
-    color: #FFFFFF;
+    color: #ffffff;
 }
 
 .aturan-sewa-box {
@@ -397,13 +427,13 @@ h1, h2, h3, h4, h5, h6, .font-display {
 
 /* ================= LOKASI & KONTAK ================= */
 .section-kontak {
-    background-color: #FFFFFF;
+    background-color: #ffffff;
 }
 
 .peta-wrap {
     border-radius: 12px;
     overflow: hidden;
-    border: 1px solid #E5E7EB;
+    border: 1px solid #e5e7eb;
     height: 310px;
 }
 
@@ -447,7 +477,7 @@ h1, h2, h3, h4, h5, h6, .font-display {
 }
 
 .auth-input .input-group:focus-within {
-    border-color: #1B4332;
+    border-color: #1b4332;
     box-shadow: 0 0 0 3px rgba(27, 67, 50, 0.14);
 }
 
@@ -466,8 +496,8 @@ h1, h2, h3, h4, h5, h6, .font-display {
 }
 
 .btn-auth {
-    background-color: #1B4332;
-    border-color: #1B4332;
+    background-color: #1b4332;
+    border-color: #1b4332;
     color: #ffffff;
     border-radius: 10px;
     padding-top: 0.7rem;
@@ -491,10 +521,10 @@ h1, h2, h3, h4, h5, h6, .font-display {
 
 #account-tabs .nav-link:hover {
     background-color: rgba(27, 67, 50, 0.06);
-    color: #1B4332;
+    color: #1b4332;
 }
 
 #account-tabs .nav-link.active {
-    background-color: #1B4332 !important;
+    background-color: #1b4332 !important;
     color: #ffffff !important;
 }
