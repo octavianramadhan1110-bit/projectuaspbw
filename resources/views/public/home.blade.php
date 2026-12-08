@@ -250,6 +250,15 @@
                     Belum ada alat outdoor yang tersedia di katalog saat ini.
                 </div>
             @endforelse
+
+            <div id="katalog-empty-state" class="col-12 text-center py-5 d-none">
+                <div class="text-muted mb-2"><i class="bi bi-compass fs-2"></i></div>
+                <h6 class="fw-bold text-dark mb-1">Belum ada alat pada kategori ini</h6>
+                <p class="text-muted small mb-3">Silakan pilih kategori lain atau tampilkan semua perlengkapan yang tersedia.</p>
+                <button type="button" id="katalog-reset-filter" class="btn btn-outline-wb btn-sm rounded-pill px-4 fw-semibold">
+                    Tampilkan Semua Alat
+                </button>
+            </div>
         </div>
     </div>
 </section>
