@@ -83,3 +83,11 @@ wb-adventure/
 │   └── admin/                               # Manajemen dashboard, alat, kategori, & user
 └── routes/
     └── web.php                              # Definisi rute berbasis middleware role
+
+
+Komponen,Teknologi
+Backend Framework,Laravel 10 (PHP 8.2+)
+Frontend & UI,"Bootstrap 5, Custom Modular CSS3, Vanilla JavaScript (ES6+)"
+Database,MySQL / MariaDB
+Authentication,Laravel Session Auth & Role Middleware
+Version Control,Git & GitHub (Feature-Branch Workflow)
