@@ -1,16 +1,16 @@
 @extends('layouts.owner')
 
 @section('title', 'Laporan Transaksi & Stok - WB Adventure')
-@section('page-title', 'Laporan Transaksi & Stok')
+@section('page-title', 'Transaksi & Stok')
 
 @section('content')
 @php
     $periodDisplay = $periodMode === 'all'
-        ? 'Semua Periode Transaksi'
+        ? 'Semua Waktu'
         : \Carbon\Carbon::parse($startDate)->format('d M Y') . ' – ' . \Carbon\Carbon::parse($endDate)->format('d M Y');
 @endphp
 
-{{-- Kop Dokumen Resmi (Hanya Muncul Saat Dicetak / Save PDF) --}}
+{{-- Kop Dokumen Resmi (Hanya Muncul Saat Dicetak) --}}
 <div class="d-none d-print-block owner-print-letterhead pb-3 mb-4">
     <div class="d-flex justify-content-between align-items-start gap-3">
         <div class="d-flex align-items-center gap-3">
@@ -22,7 +22,7 @@
             </div>
         </div>
         <div class="text-end">
-            <div class="fw-bold text-dark small">LAPORAN REKAPITULASI TRANSAKSI & STOK</div>
+            <div class="fw-bold text-dark small">LAPORAN TRANSAKSI & STOK ALAT</div>
             <div class="fs-xs text-dark">Periode: <strong>{{ $periodDisplay }}</strong></div>
             <div class="fs-xs text-dark">Status: <strong>{{ $statusOptions[$statusFilter] ?? 'Semua Status' }}</strong></div>
             <div class="fs-xs text-muted">Dicetak: {{ now()->format('d/m/Y H:i') }} WIB</div>
@@ -30,228 +30,204 @@
     </div>
 </div>
 
-{{-- Ringkasan Eksekutif Khusus Cetak (4 Kolom Berbingkai Rapi di Kertas) --}}
+{{-- Ringkasan Cetak --}}
 <div class="d-none d-print-block mb-4">
     <table class="table table-bordered table-sm mb-0 owner-print-summary-table">
         <thead>
             <tr>
-                <th class="text-center">Total Booking (Non-Batal)</th>
-                <th class="text-center">Pembayaran Terverifikasi</th>
-                <th class="text-center">Akumulasi Denda</th>
-                <th class="text-center">Total Pemasukan Bersih</th>
+                <th class="text-center">Uang Masuk</th>
+                <th class="text-center">Belum Lunas</th>
+                <th class="text-center">Total Order</th>
             </tr>
         </thead>
         <tbody>
             <tr>
-                <td class="text-center fw-bold">Rp {{ number_format($periodBookingTotal, 0, ',', '.') }}</td>
-                <td class="text-center fw-bold">Rp {{ number_format($periodVerifiedPaid, 0, ',', '.') }}</td>
-                <td class="text-center fw-bold">Rp {{ number_format($periodPenaltyTotal, 0, ',', '.') }}</td>
-                <td class="text-center fw-bold">Rp {{ number_format($periodNetIncome, 0, ',', '.') }}</td>
+                <td class="text-center fw-bold">Rp {{ number_format($realizedIncome, 0, ',', '.') }}</td>
+                <td class="text-center fw-bold">Rp {{ number_format($unpaidReceivable, 0, ',', '.') }}</td>
+                <td class="text-center fw-bold">{{ $validOrderCount }} Order (Rata-rata Rp {{ number_format($averageOrderValue, 0, ',', '.') }})</td>
             </tr>
         </tbody>
     </table>
 </div>
 
-{{-- Panel Kontrol Filter, Pintasan Periode, & Ekspor (Screen Only) --}}
-<div class="card-clean p-3 p-xl-4 mb-3 no-print">
-    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 pb-3 mb-3 border-bottom">
-        <div class="d-flex flex-wrap align-items-center gap-1">
-            <span class="fs-xs text-muted fw-semibold me-1">Periode Cepat:</span>
-            <button type="button" class="owner-preset-btn {{ $periodMode === 'range' && $startDate === now()->startOfMonth()->toDateString() && $endDate === now()->toDateString() ? 'active' : '' }}" data-report-preset="month" data-start="{{ now()->startOfMonth()->toDateString() }}" data-end="{{ now()->toDateString() }}">
-                Bulan Ini
+{{-- Toolbar Utama --}}
+<form id="ownerReportFilterForm" method="GET" action="{{ route('owner.report') }}" class="card-clean p-3 mb-3 no-print">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+        <div class="owner-pill-switch" role="group" aria-label="Jenis Data">
+            <button type="button" class="owner-switch-btn active" data-report-tab="transactions">
+                Transaksi <span class="ms-1 opacity-75">({{ $bookings->count() }})</span>
             </button>
-            <button type="button" class="owner-preset-btn {{ $periodMode === 'range' && $startDate === now()->subDays(6)->toDateString() && $endDate === now()->toDateString() ? 'active' : '' }}" data-report-preset="7d" data-start="{{ now()->subDays(6)->toDateString() }}" data-end="{{ now()->toDateString() }}">
-                7 Hari
-            </button>
-            <button type="button" class="owner-preset-btn {{ $periodMode === 'range' && $startDate === now()->subDays(29)->toDateString() && $endDate === now()->toDateString() ? 'active' : '' }}" data-report-preset="30d" data-start="{{ now()->subDays(29)->toDateString() }}" data-end="{{ now()->toDateString() }}">
-                30 Hari
-            </button>
-            <button type="button" class="owner-preset-btn {{ $periodMode === 'all' ? 'active' : '' }}" data-report-preset="all" data-start="{{ $startDate }}" data-end="{{ $endDate }}">
-                Semua Data
+            <button type="button" class="owner-switch-btn" data-report-tab="stock">
+                Stok Alat <span class="ms-1 opacity-75">({{ $stockRows->count() }})</span>
             </button>
         </div>
 
         <div class="d-flex flex-wrap align-items-center gap-2">
-            <a href="{{ route('owner.report.export-csv', ['period' => $periodMode, 'start_date' => $startDate, 'end_date' => $endDate, 'status' => $statusFilter]) }}" class="btn btn-outline-wb btn-sm rounded-pill px-3 fw-semibold">
-                <i class="bi bi-file-earmark-spreadsheet me-1"></i> Export CSV
-            </a>
-            <button type="button" data-owner-print class="btn btn-wb btn-sm rounded-pill px-3 fw-semibold">
-                <i class="bi bi-printer me-1"></i> Cetak Laporan
-            </button>
-        </div>
-    </div>
+            <select id="ownerPeriodSelect" name="period" class="form-select form-select-sm owner-toolbar-select" aria-label="Periode">
+                <option value="month" {{ $periodMode === 'month' ? 'selected' : '' }}>Bulan Ini</option>
+                <option value="7d" {{ $periodMode === '7d' ? 'selected' : '' }}>7 Hari</option>
+                <option value="30d" {{ $periodMode === '30d' ? 'selected' : '' }}>30 Hari</option>
+                <option value="all" {{ $periodMode === 'all' ? 'selected' : '' }}>Semua Waktu</option>
+                <option value="custom" {{ $periodMode === 'custom' ? 'selected' : '' }}>Pilih Tanggal...</option>
+            </select>
 
-    <form id="ownerReportFilterForm" method="GET" action="{{ route('owner.report') }}" class="row g-2 align-items-end">
-        <input type="hidden" id="period_mode" name="period" value="{{ $periodMode }}">
-
-        <div class="col-12 col-sm-6 col-lg-3">
-            <label for="start_date" class="form-label fs-xs fw-semibold text-muted mb-1">Dari Tanggal</label>
-            <input type="date" id="start_date" name="start_date" value="{{ $startDate }}" class="form-control form-control-sm">
-        </div>
-
-        <div class="col-12 col-sm-6 col-lg-3">
-            <label for="end_date" class="form-label fs-xs fw-semibold text-muted mb-1">Sampai Tanggal</label>
-            <input type="date" id="end_date" name="end_date" value="{{ $endDate }}" class="form-control form-control-sm">
-        </div>
-
-        <div class="col-12 col-sm-6 col-lg-3">
-            <label for="status" class="form-label fs-xs fw-semibold text-muted mb-1">Status Transaksi</label>
-            <select id="status" name="status" class="form-select form-select-sm">
+            <select id="ownerStatusSelect" name="status" class="form-select form-select-sm owner-toolbar-select" aria-label="Status">
                 @foreach ($statusOptions as $val => $label)
                     <option value="{{ $val }}" {{ $statusFilter === $val ? 'selected' : '' }}>{{ $label }}</option>
                 @endforeach
             </select>
-        </div>
 
-        <div class="col-12 col-sm-6 col-lg-3 d-flex gap-2">
-            <button type="submit" class="btn btn-wb btn-sm flex-grow-1 fw-semibold">
-                <i class="bi bi-funnel me-1"></i> Terapkan Filter
-            </button>
-            <a href="{{ route('owner.report') }}" class="btn btn-outline-secondary btn-sm" title="Reset Filter">
-                <i class="bi bi-arrow-counterclockwise"></i>
+            <div class="owner-search-box">
+                <div class="input-group input-group-sm">
+                    <span class="input-group-text bg-white border-end-0 text-muted"><i class="bi bi-search"></i></span>
+                    <input type="search" id="ownerReportSearch" class="form-control border-start-0" placeholder="Cari kode, nama, alat...">
+                </div>
+            </div>
+
+            <a href="{{ route('owner.report.export-csv', ['period' => $periodMode, 'start_date' => $startDate, 'end_date' => $endDate, 'status' => $statusFilter]) }}" class="btn btn-outline-wb btn-sm rounded-pill px-3 fw-semibold">
+                <i class="bi bi-download me-1"></i> CSV
             </a>
+
+            <button type="button" data-owner-print class="btn btn-wb btn-sm rounded-pill px-3 fw-semibold">
+                <i class="bi bi-printer me-1"></i> Cetak
+            </button>
         </div>
-    </form>
+    </div>
+
+    <div id="ownerCustomDateBar" class="{{ $periodMode === 'custom' ? 'd-flex' : 'd-none' }} flex-wrap align-items-center gap-2 pt-3 mt-3 border-top">
+        <span class="fs-xs text-muted fw-semibold">Tanggal:</span>
+        <input type="date" id="start_date" name="start_date" value="{{ $startDate }}" class="form-control form-control-sm owner-date-input">
+        <span class="text-muted small">–</span>
+        <input type="date" id="end_date" name="end_date" value="{{ $endDate }}" class="form-control form-control-sm owner-date-input">
+        <button type="submit" class="btn btn-wb btn-sm rounded-pill px-3 fw-semibold">Terapkan</button>
+    </div>
+</form>
+
+{{-- Ringkasan 3 Angka Inti --}}
+<div class="card-clean p-3 mb-3 no-print">
+    <div class="row g-3 align-items-center">
+        <div class="col-12 col-md-4 owner-metric-col">
+            <div class="d-flex align-items-center gap-3">
+                <span class="owner-kpi-icon bg-wb-green-soft">
+                    <i class="bi bi-wallet2"></i>
+                </span>
+                <div>
+                    <div class="fs-xs text-muted fw-medium">Uang Masuk</div>
+                    <div class="owner-metric-value text-wb-green">Rp {{ number_format($realizedIncome, 0, ',', '.') }}</div>
+                    <div class="fs-xs text-muted">
+                        Sewa Rp {{ number_format($periodVerifiedPaid, 0, ',', '.') }}
+                        @if ($periodPenaltyTotal > 0)
+                            · <span class="text-wb-orange fw-semibold">Denda Rp {{ number_format($periodPenaltyTotal, 0, ',', '.') }}</span>
+                        @endif
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-12 col-md-4 owner-metric-col">
+            <div class="d-flex align-items-center gap-3">
+                <span class="owner-kpi-icon bg-wb-orange-soft">
+                    <i class="bi bi-hourglass-split"></i>
+                </span>
+                <div>
+                    <div class="fs-xs text-muted fw-medium">Belum Lunas</div>
+                    <div class="owner-metric-value {{ $unpaidReceivable > 0 ? 'text-wb-orange' : 'text-dark' }}">
+                        Rp {{ number_format($unpaidReceivable, 0, ',', '.') }}
+                    </div>
+                    <div class="fs-xs text-muted">Menunggu pelunasan / verifikasi</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-12 col-md-4">
+            <div class="d-flex align-items-center gap-3">
+                <span class="owner-kpi-icon bg-wb-orange-soft">
+                    <i class="bi bi-bar-chart-line"></i>
+                </span>
+                <div>
+                    <div class="fs-xs text-muted fw-medium">Total Order</div>
+                    <div class="owner-metric-value text-dark">{{ $validOrderCount }} Order</div>
+                    <div class="fs-xs text-muted">Rata-rata <strong>Rp {{ number_format($averageOrderValue, 0, ',', '.') }}</strong></div>
+                </div>
+            </div>
+        </div>
+    </div>
 </div>
 
-{{-- 4 Kartu Ringkasan Keuangan Periode (Screen Only) --}}
-<div class="row g-3 mb-3 no-print">
-    <div class="col-6 col-xl-3">
-        <div class="card-clean p-3 h-100">
-            <div class="d-flex justify-content-between align-items-center mb-2">
-                <span class="fs-xs text-muted fw-medium">Omzet Booking (Non-Batal)</span>
-                <span class="owner-mini-icon bg-light text-dark"><i class="bi bi-receipt"></i></span>
-            </div>
-            <div class="fs-5 fw-bold text-dark">Rp {{ number_format($periodBookingTotal, 0, ',', '.') }}</div>
-        </div>
-    </div>
-
-    <div class="col-6 col-xl-3">
-        <div class="card-clean p-3 h-100">
-            <div class="d-flex justify-content-between align-items-center mb-2">
-                <span class="fs-xs text-muted fw-medium">Pembayaran Terverifikasi</span>
-                <span class="owner-mini-icon bg-wb-green-soft"><i class="bi bi-check2-circle"></i></span>
-            </div>
-            <div class="fs-5 fw-bold text-wb-green">Rp {{ number_format($periodVerifiedPaid, 0, ',', '.') }}</div>
-        </div>
-    </div>
-
-    <div class="col-6 col-xl-3">
-        <div class="card-clean p-3 h-100">
-            <div class="d-flex justify-content-between align-items-center mb-2">
-                <span class="fs-xs text-muted fw-medium">Total Denda Periode</span>
-                <span class="owner-mini-icon bg-wb-orange-soft"><i class="bi bi-exclamation-circle"></i></span>
-            </div>
-            <div class="fs-5 fw-bold text-wb-orange">Rp {{ number_format($periodPenaltyTotal, 0, ',', '.') }}</div>
-        </div>
-    </div>
-
-    <div class="col-6 col-xl-3">
-        <div class="owner-hero-card p-3 h-100">
-            <div class="d-flex justify-content-between align-items-center mb-2">
-                <span class="fs-xs owner-hero-label">Total Pemasukan Bersih</span>
-                <span class="owner-mini-icon owner-hero-badge"><i class="bi bi-wallet2"></i></span>
-            </div>
-            <div class="fs-5 fw-bold text-white">Rp {{ number_format($periodNetIncome, 0, ',', '.') }}</div>
-        </div>
-    </div>
-</div>
-
-{{-- Navigasi Tampilan & Pencarian Cepat (Screen Only) --}}
-<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3 no-print">
-    <div class="owner-pill-switch" role="group" aria-label="Tampilan Bagian Laporan">
-        <button type="button" class="owner-switch-btn active" data-report-tab="all">Semua Bagian</button>
-        <button type="button" class="owner-switch-btn" data-report-tab="transactions">Transaksi ({{ $bookings->count() }})</button>
-        <button type="button" class="owner-switch-btn" data-report-tab="stock">Stok Alat ({{ $stockRows->count() }})</button>
-    </div>
-
-    <div class="owner-search-box">
-        <div class="input-group input-group-sm">
-            <span class="input-group-text bg-white border-end-0 text-muted"><i class="bi bi-search"></i></span>
-            <input type="search" id="ownerReportSearch" class="form-control border-start-0" placeholder="Cari kode, pelanggan, atau alat...">
-        </div>
-    </div>
-</div>
-
-{{-- Bagian 1: Tabel Rincian Transaksi Penyewaan --}}
+{{-- Tabel A: Transaksi --}}
 <div id="sectionReportTransactions" class="card-clean p-3 p-xl-4 mb-4 owner-report-section">
     <div class="d-flex justify-content-between align-items-center mb-3">
-        <div>
-            <h6 class="fw-bold text-dark mb-0">A. Rincian Transaksi Penyewaan</h6>
-            <small class="text-muted">Periode: {{ $periodDisplay }}</small>
-        </div>
-        <span class="badge rounded-pill bg-wb-green-soft px-3 py-2">{{ $bookings->count() }} Transaksi</span>
+        <h6 class="fw-bold text-dark mb-0">Data Transaksi</h6>
+        <span class="badge rounded-pill bg-wb-orange-soft px-3 py-1 fw-semibold">{{ $periodDisplay }}</span>
     </div>
 
     <div class="table-responsive">
         <table id="ownerTransactionTable" class="table owner-table align-middle mb-0">
             <thead>
                 <tr>
-                    <th class="col-no text-center">No</th>
-                    <th>Kode & Pelanggan</th>
-                    <th>Jadwal Sewa</th>
-                    <th>Perlengkapan</th>
-                    <th class="text-end">Biaya Sewa</th>
-                    <th class="text-end">Bayar Valid</th>
-                    <th class="text-end">Denda</th>
-                    <th class="text-end">Total Akhir</th>
+                    <th>Booking</th>
+                    <th>Pelanggan & Alat</th>
+                    <th class="text-end">Tagihan</th>
                     <th>Status</th>
+                    <th class="text-end no-print">Detail</th>
                 </tr>
             </thead>
             <tbody class="small">
-                @forelse ($bookings as $idx => $booking)
+                @forelse ($bookings as $booking)
                     <tr data-report-row data-search="{{ $booking->search_index }}">
-                        <td class="text-center text-muted">{{ $idx + 1 }}</td>
                         <td>
                             <div class="fw-bold text-dark">{{ $booking->code }}</div>
-                            <div class="text-dark">{{ $booking->user->name ?? '-' }}</div>
-                            <div class="text-muted fs-xs">{{ $booking->user->no_hp ?? '-' }}</div>
+                            <div class="text-muted fs-xs">
+                                {{ optional($booking->start_date)->format('d M') }}–{{ optional($booking->end_date)->format('d M Y') }}
+                                · {{ $booking->total_days }} hr
+                            </div>
                         </td>
                         <td>
-                            <div class="text-dark">{{ optional($booking->start_date)->format('d M Y') }}</div>
-                            <div class="text-muted fs-xs">s/d {{ optional($booking->end_date)->format('d M Y') }} ({{ $booking->total_days }} hr)</div>
+                            <div class="fw-semibold text-dark">{{ $booking->user->name ?? '-' }}</div>
+                            <div class="text-muted fs-xs text-truncate owner-item-summary" title="{{ $booking->items_inline }}">
+                                {{ $booking->items_inline ?: '-' }}
+                            </div>
                         </td>
-                        <td>
-                            @if ($booking->items->isEmpty())
-                                <span class="text-muted">-</span>
-                            @else
-                                @foreach ($booking->items as $item)
-                                    <div class="text-dark">
-                                        {{ $item->equipment->name ?? 'Alat #' . $item->equipment_id }}
-                                        <span class="text-muted fw-semibold">×{{ $item->qty }}</span>
-                                    </div>
-                                @endforeach
+                        <td class="text-end">
+                            <div class="fw-bold text-dark">Rp {{ number_format($booking->grand_total, 0, ',', '.') }}</div>
+                            @if ($booking->penalty_sum > 0)
+                                <div class="text-wb-orange fs-xs">+Denda Rp {{ number_format($booking->penalty_sum, 0, ',', '.') }}</div>
+                            @elseif ($booking->unpaid_due > 0)
+                                <div class="text-wb-orange fs-xs">Kurang Rp {{ number_format($booking->unpaid_due, 0, ',', '.') }}</div>
                             @endif
                         </td>
-                        <td class="text-end text-dark">Rp {{ number_format($booking->total_price, 0, ',', '.') }}</td>
-                        <td class="text-end text-wb-green fw-semibold">Rp {{ number_format($booking->valid_paid, 0, ',', '.') }}</td>
-                        <td class="text-end {{ $booking->penalty_sum > 0 ? 'text-wb-orange fw-semibold' : 'text-muted' }}">
-                            Rp {{ number_format($booking->penalty_sum, 0, ',', '.') }}
-                        </td>
-                        <td class="text-end fw-bold text-dark">Rp {{ number_format($booking->grand_total, 0, ',', '.') }}</td>
                         <td>
                             <span class="badge rounded-pill {{ $booking->status_meta['badge'] }} fs-xs">
                                 {{ $booking->status_meta['label'] }}
                             </span>
                         </td>
+                        <td class="text-end no-print">
+                            <button type="button"
+                                    class="btn btn-sm owner-detail-btn rounded-pill px-2"
+                                    data-bs-toggle="modal"
+                                    data-bs-target="#ownerBookingDetailModal"
+                                    data-booking-detail='@json($booking->detail_payload)'
+                                    title="Lihat Detail">
+                                <i class="bi bi-eye"></i>
+                            </button>
+                        </td>
                     </tr>
                 @empty
                     <tr>
-                        <td colspan="9" class="text-center text-muted py-4">
-                            Tidak ada data transaksi untuk filter tanggal atau status yang dipilih.
-                        </td>
+                        <td colspan="5" class="text-center text-muted py-5">Tidak ada transaksi ditemukan.</td>
                     </tr>
                 @endforelse
             </tbody>
             @if ($bookings->isNotEmpty())
                 <tfoot class="small">
                     <tr>
-                        <td colspan="4" class="text-end text-uppercase fs-xs text-muted">Total Keseluruhan ({{ $bookings->count() }} Transaksi)</td>
-                        <td class="text-end text-dark">Rp {{ number_format($periodDisplayedRental, 0, ',', '.') }}</td>
-                        <td class="text-end text-wb-green">Rp {{ number_format($periodVerifiedPaid, 0, ',', '.') }}</td>
-                        <td class="text-end text-wb-orange">Rp {{ number_format($periodPenaltyTotal, 0, ',', '.') }}</td>
+                        <td colspan="2" class="text-uppercase fs-xs text-muted">
+                            Total ({{ $bookings->count() }} Transaksi)
+                        </td>
                         <td class="text-end text-dark">Rp {{ number_format($periodGrandTotal, 0, ',', '.') }}</td>
-                        <td></td>
+                        <td colspan="2" class="fs-xs text-muted">
+                            Masuk: <span class="text-wb-green">Rp {{ number_format($realizedIncome, 0, ',', '.') }}</span>
+                        </td>
                     </tr>
                 </tfoot>
             @endif
@@ -259,68 +235,92 @@
     </div>
 </div>
 
-{{-- Bagian 2: Tabel Ringkasan Stok Inventaris --}}
-<div id="sectionReportStock" class="card-clean p-3 p-xl-4 mb-4 owner-report-section">
-    <div class="d-flex justify-content-between align-items-center mb-3">
-        <div>
-            <h6 class="fw-bold text-dark mb-0">B. Ringkasan Kesiapan Stok Inventaris</h6>
-            <small class="text-muted">Posisi stok aset fisik per {{ now()->format('d M Y') }}</small>
+{{-- Tabel B: Stok & Performa Alat --}}
+<div id="sectionReportStock" class="card-clean p-3 p-xl-4 mb-4 owner-report-section d-none">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <h6 class="fw-bold text-dark mb-0">Stok & Performa Alat</h6>
+
+        <div class="d-flex flex-wrap align-items-center gap-1 no-print">
+            <button type="button" class="owner-preset-btn active" data-stock-filter="all">Semua ({{ $stockRows->count() }})</button>
+            <button type="button" class="owner-preset-btn" data-stock-filter="low">Menipis ({{ $lowStockTotalCount }})</button>
+            <button type="button" class="owner-preset-btn" data-stock-filter="rented">Disewa</button>
+            <button type="button" class="owner-preset-btn" data-stock-filter="idle">Belum Disewa</button>
         </div>
-        <span class="badge rounded-pill bg-wb-green-soft px-3 py-2">{{ $stockRows->count() }} Jenis Alat</span>
     </div>
 
     <div class="table-responsive">
         <table id="ownerStockTable" class="table owner-table align-middle mb-0">
             <thead>
                 <tr>
-                    <th class="col-no text-center">No</th>
-                    <th>Nama Peralatan</th>
-                    <th>Kategori</th>
-                    <th class="text-end">Tarif / Hari</th>
-                    <th class="text-center">Total Aset</th>
+                    <th>Alat</th>
+                    <th>Ketersediaan</th>
+                    <th>Status</th>
                     <th class="text-center">Disewa</th>
-                    <th class="text-center">Tersedia</th>
-                    <th class="text-center">Kesiapan</th>
+                    <th class="text-end">Omzet</th>
                 </tr>
             </thead>
             <tbody class="small">
-                @forelse ($stockRows as $idx => $row)
-                    <tr data-stock-row data-search="{{ mb_strtolower($row['name'] . ' ' . $row['category_name']) }}">
-                        <td class="text-center text-muted">{{ $idx + 1 }}</td>
-                        <td class="fw-semibold text-dark">{{ $row['name'] }}</td>
-                        <td class="text-muted">{{ $row['category_name'] }}</td>
-                        <td class="text-end text-dark">Rp {{ number_format($row['price_per_day'], 0, ',', '.') }}</td>
-                        <td class="text-center fw-semibold text-dark">{{ $row['stock_total'] }}</td>
-                        <td class="text-center text-wb-orange fw-semibold">{{ $row['booked_qty'] }}</td>
-                        <td class="text-center text-wb-green fw-bold">{{ $row['available_qty'] }}</td>
-                        <td class="text-center">
+                @forelse ($stockRows as $row)
+                    <tr data-stock-row
+                        data-search="{{ mb_strtolower($row['name'] . ' ' . $row['category_name']) }}"
+                        data-tags="{{ $row['filter_tags'] }}">
+                        <td>
+                            <div class="fw-semibold text-dark">{{ $row['name'] }}</div>
+                            <div class="text-muted fs-xs">
+                                {{ $row['category_name'] }} · Rp {{ number_format($row['price_per_day'], 0, ',', '.') }}/hr
+                            </div>
+                        </td>
+                        <td class="owner-stock-meter-cell">
+                            <div class="d-flex justify-content-between fs-xs mb-1">
+                                <span class="fw-semibold text-dark">{{ $row['available_qty'] }}/{{ $row['stock_total'] }} unit</span>
+                                <span class="text-muted">{{ $row['ready_percent'] }}%</span>
+                            </div>
+                            <div class="progress owner-progress-thin">
+                                <div class="progress-bar {{ $row['available_qty'] <= 1 ? 'owner-progress-bar-warn' : 'owner-progress-bar-wb' }}"
+                                     role="progressbar"
+                                     aria-valuenow="{{ $row['ready_percent'] }}"
+                                     aria-valuemin="0"
+                                     aria-valuemax="100"
+                                     data-progress="{{ $row['ready_percent'] }}"></div>
+                            </div>
+                        </td>
+                        <td>
                             @if (! $row['is_active'])
                                 <span class="badge rounded-pill bg-secondary-subtle text-secondary-emphasis fs-xs">Nonaktif</span>
                             @elseif ($row['available_qty'] === 0)
                                 <span class="badge rounded-pill bg-danger-subtle text-danger-emphasis fs-xs">Habis</span>
                             @elseif ($row['available_qty'] <= 1)
-                                <span class="badge rounded-pill bg-warning-subtle text-warning-emphasis fs-xs">Menipis</span>
+                                <span class="badge rounded-pill bg-wb-orange-soft fs-xs fw-semibold">Menipis</span>
                             @else
-                                <span class="badge rounded-pill bg-success-subtle text-success-emphasis fs-xs">Siap ({{ $row['ready_percent'] }}%)</span>
+                                <span class="badge rounded-pill bg-wb-green-soft fs-xs fw-semibold">Siap</span>
                             @endif
+                        </td>
+                        <td class="text-center">
+                            @if ($row['rent_count'] > 0)
+                                <span class="fw-semibold text-dark">{{ $row['rent_count'] }}×</span>
+                                <span class="text-muted fs-xs">({{ $row['units_rented'] }} unit)</span>
+                            @else
+                                <span class="text-muted fs-xs">-</span>
+                            @endif
+                        </td>
+                        <td class="text-end fw-semibold {{ $row['revenue_total'] > 0 ? 'text-dark' : 'text-muted' }}">
+                            Rp {{ number_format($row['revenue_total'], 0, ',', '.') }}
                         </td>
                     </tr>
                 @empty
                     <tr>
-                        <td colspan="8" class="text-center text-muted py-4">Belum ada data peralatan terdaftar.</td>
+                        <td colspan="5" class="text-center text-muted py-5">Belum ada data alat.</td>
                     </tr>
                 @endforelse
             </tbody>
             @if ($stockRows->isNotEmpty())
                 <tfoot class="small">
                     <tr>
-                        <td colspan="4" class="text-end text-uppercase fs-xs text-muted">Total Keseluruhan Unit Inventaris</td>
-                        <td class="text-center text-dark">{{ $stockTotalAssets }}</td>
-                        <td class="text-center text-wb-orange">{{ $stockTotalBooked }}</td>
-                        <td class="text-center text-wb-green">{{ $stockTotalAvailable }}</td>
-                        <td class="text-center text-dark">
-                            {{ $stockTotalAssets > 0 ? round(($stockTotalAvailable / $stockTotalAssets) * 100) : 0 }}%
-                        </td>
+                        <td class="text-uppercase fs-xs text-muted">Total ({{ $stockRows->count() }} Alat)</td>
+                        <td class="text-dark">{{ $stockTotalAvailable }}/{{ $stockTotalAssets }} unit siap</td>
+                        <td class="text-wb-orange fs-xs">{{ $stockTotalBooked }} disewa</td>
+                        <td></td>
+                        <td class="text-end text-wb-green">Rp {{ number_format($stockTotalRevenue, 0, ',', '.') }}</td>
                     </tr>
                 </tfoot>
             @endif
@@ -328,17 +328,71 @@
     </div>
 </div>
 
-{{-- Blok Pengesahan Tanda Tangan (Hanya Muncul Saat Dicetak / Save PDF) --}}
-<div class="d-none d-print-block pt-3">
-    <div class="row">
-        <div class="col-7">
-            <div class="fs-xs text-muted">
-                Catatan: Dokumen ini dihasilkan secara otomatis oleh Sistem Informasi Penyewaan {{ $operationalInfo['nama_toko'] }}.
+{{-- Modal Detail Transaksi --}}
+<div class="modal fade no-print" id="ownerBookingDetailModal" tabindex="-1" aria-labelledby="ownerBookingDetailLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow rounded-4">
+            <div class="modal-header border-bottom">
+                <div>
+                    <h6 class="modal-title fw-bold text-dark mb-0" id="ownerBookingDetailLabel">Detail Booking</h6>
+                    <small class="text-wb-orange fw-semibold" id="detailModalCode">-</small>
+                </div>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
+            </div>
+            <div class="modal-body small">
+                <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom">
+                    <div>
+                        <div class="fw-bold text-dark" id="detailModalCustomer">-</div>
+                        <div class="text-muted fs-xs" id="detailModalPhone">-</div>
+                    </div>
+                    <span class="badge rounded-pill bg-wb-green-soft px-3 py-2" id="detailModalStatus">-</span>
+                </div>
+
+                <div class="mb-3">
+                    <div class="text-muted fs-xs">Jadwal</div>
+                    <div class="fw-semibold text-dark" id="detailModalSchedule">-</div>
+                </div>
+
+                <div class="mb-3">
+                    <div class="text-muted fs-xs mb-1">Item Alat</div>
+                    <div id="detailModalItems" class="border rounded-3 p-2 bg-light"></div>
+                </div>
+
+                <div id="detailModalPenaltiesWrap" class="mb-3 d-none">
+                    <div class="text-wb-orange fs-xs fw-semibold mb-1">Denda</div>
+                    <div id="detailModalPenalties" class="border border-warning-subtle rounded-3 p-2 bg-warning-subtle"></div>
+                </div>
+
+                <div class="border-top pt-2">
+                    <div class="d-flex justify-content-between mb-1">
+                        <span class="text-muted">Biaya Sewa</span>
+                        <span class="fw-semibold text-dark" id="detailModalRental">Rp 0</span>
+                    </div>
+                    <div class="d-flex justify-content-between mb-1">
+                        <span class="text-muted">Denda</span>
+                        <span class="fw-semibold text-wb-orange" id="detailModalPenaltyTotal">Rp 0</span>
+                    </div>
+                    <div class="d-flex justify-content-between mb-1">
+                        <span class="text-muted">Terverifikasi</span>
+                        <span class="fw-semibold text-wb-green" id="detailModalPaid">Rp 0</span>
+                    </div>
+                    <div class="d-flex justify-content-between pt-2 mt-1 border-top">
+                        <span class="fw-bold text-dark">Total</span>
+                        <span class="fw-bold text-dark" id="detailModalGrand">Rp 0</span>
+                    </div>
+                </div>
             </div>
         </div>
+    </div>
+</div>
+
+{{-- Blok Pengesahan Cetak --}}
+<div class="d-none d-print-block pt-3">
+    <div class="row">
+        <div class="col-7"></div>
         <div class="col-5 text-center small">
             <div>Subang, {{ now()->translatedFormat('d F Y') }}</div>
-            <div class="fw-semibold">Mengetahui, Owner WB Adventure</div>
+            <div class="fw-semibold">Owner {{ $operationalInfo['nama_toko'] }}</div>
             <div class="owner-signature-space"></div>
             <div class="fw-bold text-decoration-underline">{{ Auth::user()->name }}</div>
         </div>

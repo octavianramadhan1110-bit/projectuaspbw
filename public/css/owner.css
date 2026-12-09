@@ -8,7 +8,7 @@ body {
     color: #1F2937;
 }
 
-/* Sidebar & Navigasi (Seragam dengan Panel Admin & Kasir) */
+/* Sidebar & Navigasi */
 .owner-sidebar {
     width: 260px;
     min-height: 100vh;
@@ -50,14 +50,15 @@ body {
 }
 
 .sidebar-link:hover {
-    background-color: #F3F4F6;
-    color: var(--wb-green);
+    background-color: #FFF7ED;
+    color: var(--wb-orange);
 }
 
 .sidebar-link.active {
     background-color: var(--wb-green);
     color: #FFFFFF;
     font-weight: 600;
+    border-left: 4px solid var(--wb-orange);
     box-shadow: 0 4px 12px rgba(27, 67, 50, 0.2);
 }
 
@@ -74,7 +75,6 @@ body {
     font-size: 0.78rem;
 }
 
-/* Header Action Pill */
 .owner-period-pill {
     background-color: #FFFFFF;
     border: 1px solid var(--wb-border);
@@ -85,7 +85,7 @@ body {
     color: #374151;
 }
 
-/* Kartu & KPI Owner */
+/* Kartu & Proporsi Tipografi KPI */
 .card-clean {
     background: #FFFFFF;
     border: 1px solid var(--wb-border);
@@ -93,17 +93,35 @@ body {
 }
 
 .owner-stat-card {
-    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
 }
 
 .owner-stat-card:hover {
     transform: translateY(-2px);
+    border-color: rgba(242, 101, 34, 0.35);
     box-shadow: 0 12px 24px rgba(15, 23, 42, 0.05);
 }
 
-/* Hero Card KPI 1 (Dark Forest Green Theme) */
+.owner-kpi-value {
+    font-size: 1.38rem;
+    font-weight: 700;
+    line-height: 1.25;
+    letter-spacing: -0.02em;
+    font-variant-numeric: tabular-nums;
+}
+
+.owner-metric-value {
+    font-size: 1.25rem;
+    font-weight: 700;
+    line-height: 1.25;
+    letter-spacing: -0.015em;
+    font-variant-numeric: tabular-nums;
+}
+
+/* Hero Card KPI 1 (Forest Green + Aksen Oranye) */
 .owner-hero-card {
     background: linear-gradient(145deg, var(--wb-green-dark) 0%, var(--wb-green) 100%);
+    border-bottom: 3px solid var(--wb-orange);
     border-radius: 16px;
     color: #FFFFFF;
     box-shadow: 0 10px 22px rgba(21, 41, 27, 0.16);
@@ -119,7 +137,7 @@ body {
     width: 36px;
     height: 36px;
     border-radius: 10px;
-    background-color: rgba(242, 101, 34, 0.18);
+    background-color: rgba(242, 101, 34, 0.22);
     color: var(--wb-orange-light);
     display: inline-flex;
     align-items: center;
@@ -128,15 +146,15 @@ body {
 }
 
 .owner-hero-badge {
-    background-color: rgba(255, 255, 255, 0.14);
-    color: #E5E7EB;
-    font-weight: 500;
-    font-size: 0.7rem;
+    background-color: var(--wb-orange);
+    color: #FFFFFF;
+    font-weight: 600;
+    font-size: 0.68rem;
 }
 
 .owner-hero-label {
     color: rgba(255, 255, 255, 0.78);
-    font-size: 0.75rem;
+    font-size: 0.74rem;
     font-weight: 500;
 }
 
@@ -155,24 +173,13 @@ body {
     flex-shrink: 0;
 }
 
-.owner-mini-icon {
-    width: 30px;
-    height: 30px;
-    border-radius: 8px;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 0.9rem;
-    flex-shrink: 0;
-}
-
 .owner-sparkline-box {
-    width: 78px;
-    height: 30px;
+    width: 76px;
+    height: 28px;
     flex-shrink: 0;
 }
 
-/* Switch, Preset Pills & Range Controls */
+/* Switch & Filter Pills dengan Aksen Oranye */
 .owner-pill-switch {
     display: inline-flex;
     background-color: #F3F4F6;
@@ -192,16 +199,21 @@ body {
     transition: all 0.15s ease;
 }
 
+.owner-switch-btn:hover {
+    color: var(--wb-orange);
+}
+
 .owner-switch-btn.active {
-    background-color: var(--wb-green);
+    background-color: var(--wb-orange);
     color: #FFFFFF;
+    box-shadow: 0 2px 8px rgba(242, 101, 34, 0.28);
 }
 
 .owner-preset-btn {
     border: 1px solid var(--wb-border);
     background-color: #FFFFFF;
     color: #4B5563;
-    font-size: 0.75rem;
+    font-size: 0.74rem;
     font-weight: 600;
     padding: 0.25rem 0.75rem;
     border-radius: 999px;
@@ -209,17 +221,18 @@ body {
 }
 
 .owner-preset-btn:hover {
-    border-color: var(--wb-green);
-    color: var(--wb-green);
+    border-color: var(--wb-orange);
+    color: var(--wb-orange);
 }
 
 .owner-preset-btn.active {
-    background-color: var(--wb-green-soft);
-    border-color: var(--wb-green);
-    color: var(--wb-green);
+    background-color: var(--wb-orange);
+    border-color: var(--wb-orange);
+    color: #FFFFFF;
 }
 
-.owner-range-select {
+.owner-range-select,
+.owner-toolbar-select {
     width: auto;
     border-radius: 999px;
     font-size: 0.78rem;
@@ -228,8 +241,13 @@ body {
     padding-right: 1.9rem;
 }
 
+.owner-date-input {
+    width: auto;
+    font-size: 0.78rem;
+}
+
 .owner-search-box {
-    width: 260px;
+    width: 240px;
     max-width: 100%;
 }
 
@@ -239,7 +257,7 @@ body {
     width: 100%;
 }
 
-/* Donut Chart & Legenda Vertikal Minimalis */
+/* Donut Chart & Kategori */
 .owner-donut-wrap {
     position: relative;
     width: 124px;
@@ -290,7 +308,13 @@ body {
     font-variant-numeric: tabular-nums;
 }
 
-/* Tabel Modern Tanpa Garis Vertikal */
+@media (min-width: 768px) {
+    .owner-metric-col {
+        border-right: 1px solid var(--wb-border);
+    }
+}
+
+/* Tabel Minimalis */
 .owner-table {
     border-collapse: separate;
     border-spacing: 0;
@@ -299,18 +323,18 @@ body {
 .owner-table thead th {
     background-color: #F9FAFB;
     color: #6B7280;
-    font-size: 0.71rem;
+    font-size: 0.7rem;
     font-weight: 700;
     letter-spacing: 0.04em;
     text-transform: uppercase;
     border-top: 1px solid var(--wb-border);
     border-bottom: 1px solid var(--wb-border);
-    padding: 0.7rem 0.75rem;
+    padding: 0.65rem 0.75rem;
     white-space: nowrap;
 }
 
 .owner-table tbody td {
-    padding: 0.75rem;
+    padding: 0.7rem 0.75rem;
     border-bottom: 1px solid #F3F4F6;
     vertical-align: middle;
 }
@@ -320,11 +344,46 @@ body {
 }
 
 .owner-table tfoot td {
-    background-color: #F8FAFC;
+    background-color: #FFFBF7;
     font-weight: 700;
-    padding: 0.75rem;
-    border-top: 2px solid var(--wb-border);
+    padding: 0.7rem 0.75rem;
+    border-top: 2px solid rgba(242, 101, 34, 0.25);
     border-bottom: 0;
+}
+
+.owner-detail-btn {
+    background-color: var(--wb-orange-soft);
+    color: var(--wb-orange);
+    border: 0;
+}
+
+.owner-detail-btn:hover {
+    background-color: var(--wb-orange);
+    color: #FFFFFF;
+}
+
+.owner-item-summary {
+    max-width: 280px;
+}
+
+.owner-stock-meter-cell {
+    min-width: 145px;
+}
+
+.owner-progress-thin {
+    height: 6px;
+    border-radius: 999px;
+    background-color: #E5E7EB;
+}
+
+.owner-progress-bar-wb {
+    background-color: var(--wb-green);
+    border-radius: 999px;
+}
+
+.owner-progress-bar-warn {
+    background-color: var(--wb-orange);
+    border-radius: 999px;
 }
 
 /* Thumbnail Alat & Avatar Pelanggan */
@@ -362,7 +421,7 @@ body {
     flex-shrink: 0;
 }
 
-/* Elemen Dokumen Cetak Resmi */
+/* Dokumen Cetak */
 .owner-print-letterhead {
     border-bottom: 2px solid #111827;
 }
@@ -386,11 +445,6 @@ body {
     height: 58px;
 }
 
-.col-no {
-    width: 44px;
-}
-
-/* Aturan Cetak Laporan (Print / Save as PDF) */
 @media print {
     @page {
         size: A4 portrait;
