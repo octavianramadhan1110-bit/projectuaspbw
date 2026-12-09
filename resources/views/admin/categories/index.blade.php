@@ -40,14 +40,14 @@
                             <button type="button" class="btn btn-sm btn-outline-primary" data-bs-toggle="modal" data-bs-target="#editCategoryModal{{ $cat->id }}">
                                 <i class="bi bi-pencil"></i>
                             </button>
-                            <form action="{{ route('admin.categories.destroy', $cat->id) }}" method="POST" class="d-inline"
-                                  onsubmit="return confirm('Hapus kategori {{ $cat->name }}?')">
-                                @csrf
-                                @method('DELETE')
-                                <button type="submit" class="btn btn-sm btn-outline-danger">
-                                    <i class="bi bi-trash"></i>
-                                </button>
-                            </form>
+                            <button type="button"
+                                    class="btn btn-sm btn-outline-danger"
+                                    data-bs-toggle="modal"
+                                    data-bs-target="#adminConfirmDeleteModal"
+                                    data-action="{{ route('admin.categories.destroy', $cat->id) }}"
+                                    data-label="kategori {{ $cat->name }}">
+                                <i class="bi bi-trash"></i>
+                            </button>
                         </td>
                     </tr>
                 @empty
@@ -60,11 +60,11 @@
     </div>
 </div>
 
-{{-- Modal Edit Kategori (di luar tabel agar struktur HTML valid) --}}
+{{-- Modal Edit Kategori --}}
 @foreach ($categories as $cat)
     <div class="modal fade" id="editCategoryModal{{ $cat->id }}" tabindex="-1" aria-hidden="true">
         <div class="modal-dialog modal-dialog-centered">
-            <form action="{{ route('admin.categories.update', $cat->id) }}" method="POST" class="modal-content border-0 shadow">
+            <form action="{{ route('admin.categories.update', $cat->id) }}" method="POST" class="modal-content border-0 shadow rounded-4">
                 @csrf
                 @method('PUT')
                 <div class="modal-header">

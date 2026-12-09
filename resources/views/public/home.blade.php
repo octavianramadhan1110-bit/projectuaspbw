@@ -12,19 +12,7 @@
         };
     }
 
-    $produkKatalog = [
-        ['kat' => 'tenda',      'label' => 'Tenda',           'nama' => 'Tenda Kapasitas 4 Orang', 'desc' => 'Double layer tahan hujan, frame kokoh, kapasitas 4 orang.',          'harga' => 35000, 'stok' => 5,  'tipe' => 'sewa', 'foto' => 'images/category/tenda.jpg'],
-        ['kat' => 'tenda',      'label' => 'Tenda',           'nama' => 'Tenda Kapasitas 2 Orang', 'desc' => 'Ringan dan ringkas untuk solo atau berdua, full seam seal.',         'harga' => 25000, 'stok' => 7,  'tipe' => 'sewa', 'foto' => 'images/category/tenda.jpg'],
-        ['kat' => 'carrier',    'label' => 'Tas & Carrier',   'nama' => 'Carrier 60L',             'desc' => 'Backsystem empuk rangka aluminium, sudah termasuk raincover.',       'harga' => 25000, 'stok' => 8,  'tipe' => 'sewa', 'foto' => 'images/category/carrier.jpg'],
-        ['kat' => 'masak',      'label' => 'Alat Masak',      'nama' => 'Kompor Kotak + Nesting',  'desc' => 'Kompor windproof portable lengkap dengan set panci nesting.',        'harga' => 20000, 'stok' => 10, 'tipe' => 'sewa', 'foto' => 'images/category/alat-masak.jpg'],
-        ['kat' => 'tidur',      'label' => 'Alat Tidur',      'nama' => 'Sleeping Bag Polar',      'desc' => 'Lapisan polar tebal dan hangat, sudah dicuci wangi siap pakai.',     'harga' => 10000, 'stok' => 12, 'tipe' => 'sewa', 'foto' => 'images/category/alat-tidur.jpg'],
-        ['kat' => 'penerangan', 'label' => 'Penerangan',      'nama' => 'Headlamp LED',            'desc' => 'Cahaya terang jarak jauh untuk summit, mode redup & SOS.',           'harga' => 10000, 'stok' => 15, 'tipe' => 'sewa', 'foto' => 'images/category/penerangan.jpg'],
-        ['kat' => 'camp-gear',  'label' => 'Camp Gear',       'nama' => 'Kursi & Meja Lipat',      'desc' => 'Rangka kokoh ringan dibawa camping ceria atau campervan.',           'harga' => 25000, 'stok' => 6,  'tipe' => 'sewa', 'foto' => 'images/category/camp-gear.jpg'],
-        ['kat' => 'beli',       'label' => 'Logistik & Beli', 'nama' => 'Hand Warmer',             'desc' => 'Penghangat tangan instan sekali pakai, tahan hingga 8–10 jam.',      'harga' => 10000, 'stok' => 20, 'tipe' => 'beli', 'foto' => 'images/category/logistik.jpg'],
-        ['kat' => 'beli',       'label' => 'Logistik & Beli', 'nama' => 'Emergency Blanket',       'desc' => 'Selimut thermal foil penahan panas tubuh darurat saat mendaki.',     'harga' => 15000, 'stok' => 15, 'tipe' => 'beli', 'foto' => 'images/category/logistik.jpg'],
-    ];
-
-    $keranjang           = session('keranjang', []);
+    $keranjang           = $cart ?? session('keranjang', []);
     $totalItemKeranjang  = collect($keranjang)->sum('qty');
     $totalHargaKeranjang = collect($keranjang)->sum(fn ($item) => $item['harga'] * $item['qty']);
 @endphp
@@ -64,125 +52,22 @@
         </div>
 
         <div class="row g-2 g-md-3 justify-content-center">
-            <div class="col-6 col-md-4 col-lg-3">
-                <a href="#katalog" class="text-decoration-none pilih-kategori" data-target="tenda">
-                    <div class="kartu-kategori">
-                        <img src="{{ asset('images/category/tenda.jpg') }}" alt="Tenda">
-                        <div class="konten-kategori">
-                            <div>
-                                <h6>Tenda</h6>
-                                <small>Kap. 2 - 6 Orang</small>
+            @foreach ($categories as $category)
+                <div class="col-6 col-md-4 col-lg-3">
+                    <a href="#katalog" class="text-decoration-none pilih-kategori" data-target="{{ $category->slug }}">
+                        <div class="kartu-kategori">
+                            <img src="{{ asset($category->image) }}" alt="{{ $category->name }}">
+                            <div class="konten-kategori">
+                                <div>
+                                    <h6>{{ $category->name }}</h6>
+                                    <small>{{ $category->subtitle }}</small>
+                                </div>
+                                <span class="panah-kategori">&rarr;</span>
                             </div>
-                            <span class="panah-kategori">→</span>
                         </div>
-                    </div>
-                </a>
-            </div>
-
-            <div class="col-6 col-md-4 col-lg-3">
-                <a href="#katalog" class="text-decoration-none pilih-kategori" data-target="carrier">
-                    <div class="kartu-kategori">
-                        <img src="{{ asset('images/category/carrier.jpg') }}" alt="Tas & Carrier">
-                        <div class="konten-kategori">
-                            <div>
-                                <h6>Tas & Carrier</h6>
-                                <small>Carrier & Daypack</small>
-                            </div>
-                            <span class="panah-kategori">→</span>
-                        </div>
-                    </div>
-                </a>
-            </div>
-
-            <div class="col-6 col-md-4 col-lg-3">
-                <a href="#katalog" class="text-decoration-none pilih-kategori" data-target="masak">
-                    <div class="kartu-kategori">
-                        <img src="{{ asset('images/category/alat-masak.jpg') }}" alt="Alat Masak">
-                        <div class="konten-kategori">
-                            <div>
-                                <h6>Alat Masak</h6>
-                                <small>Kompor, Nesting, Gas</small>
-                            </div>
-                            <span class="panah-kategori">→</span>
-                        </div>
-                    </div>
-                </a>
-            </div>
-
-            <div class="col-6 col-md-4 col-lg-3">
-                <a href="#katalog" class="text-decoration-none pilih-kategori" data-target="tidur">
-                    <div class="kartu-kategori">
-                        <img src="{{ asset('images/category/alat-tidur.jpg') }}" alt="Alat Tidur">
-                        <div class="konten-kategori">
-                            <div>
-                                <h6>Alat Tidur</h6>
-                                <small>Sleeping Bag & Matras</small>
-                            </div>
-                            <span class="panah-kategori">→</span>
-                        </div>
-                    </div>
-                </a>
-            </div>
-
-            <div class="col-6 col-md-4 col-lg-3">
-                <a href="#katalog" class="text-decoration-none pilih-kategori" data-target="penerangan">
-                    <div class="kartu-kategori">
-                        <img src="{{ asset('images/category/penerangan.jpg') }}" alt="Penerangan">
-                        <div class="konten-kategori">
-                            <div>
-                                <h6>Penerangan</h6>
-                                <small>Headlamp & Lentera</small>
-                            </div>
-                            <span class="panah-kategori">→</span>
-                        </div>
-                    </div>
-                </a>
-            </div>
-
-            <div class="col-6 col-md-4 col-lg-3">
-                <a href="#katalog" class="text-decoration-none pilih-kategori" data-target="camp-gear">
-                    <div class="kartu-kategori">
-                        <img src="{{ asset('images/category/camp-gear.jpg') }}" alt="Camp Gear">
-                        <div class="konten-kategori">
-                            <div>
-                                <h6>Camp Gear</h6>
-                                <small>Kursi, Meja, Flysheet</small>
-                            </div>
-                            <span class="panah-kategori">→</span>
-                        </div>
-                    </div>
-                </a>
-            </div>
-
-            <div class="col-6 col-md-4 col-lg-3">
-                <a href="#katalog" class="text-decoration-none pilih-kategori" data-target="pakaian">
-                    <div class="kartu-kategori">
-                        <img src="{{ asset('images/category/pakaian-sepatu.jpg') }}" alt="Pakaian & Sepatu">
-                        <div class="konten-kategori">
-                            <div>
-                                <h6>Pakaian & Sepatu</h6>
-                                <small>Jaket, Sepatu, Ponco</small>
-                            </div>
-                            <span class="panah-kategori">→</span>
-                        </div>
-                    </div>
-                </a>
-            </div>
-
-            <div class="col-6 col-md-4 col-lg-3">
-                <a href="#katalog" class="text-decoration-none pilih-kategori" data-target="beli">
-                    <div class="kartu-kategori">
-                        <img src="{{ asset('images/category/logistik.jpg') }}" alt="Logistik & Beli">
-                        <div class="konten-kategori">
-                            <div>
-                                <h6>Logistik & Beli</h6>
-                                <small>Hand Warmer, Emergency Blanket</small>
-                            </div>
-                            <span class="panah-kategori">→</span>
-                        </div>
-                    </div>
-                </a>
-            </div>
+                    </a>
+                </div>
+            @endforeach
         </div>
     </div>
 </section>
@@ -272,78 +157,108 @@
 
         <div class="d-flex flex-wrap gap-2 mb-4" id="filter-katalog">
             <button type="button" class="btn btn-sm px-3 btn-filter active" data-filter="all">Semua</button>
-            <button type="button" class="btn btn-sm px-3 btn-filter" data-filter="tenda">Tenda</button>
-            <button type="button" class="btn btn-sm px-3 btn-filter" data-filter="carrier">Tas & Carrier</button>
-            <button type="button" class="btn btn-sm px-3 btn-filter" data-filter="masak">Alat Masak</button>
-            <button type="button" class="btn btn-sm px-3 btn-filter" data-filter="tidur">Alat Tidur</button>
-            <button type="button" class="btn btn-sm px-3 btn-filter" data-filter="penerangan">Penerangan</button>
-            <button type="button" class="btn btn-sm px-3 btn-filter" data-filter="camp-gear">Camp Gear</button>
-            <button type="button" class="btn btn-sm px-3 btn-filter" data-filter="pakaian">Pakaian & Sepatu</button>
-            <button type="button" class="btn btn-sm px-3 btn-filter" data-filter="beli">Logistik & Beli</button>
+            @foreach ($filterCategories ?? $categories as $category)
+                <button type="button" class="btn btn-sm px-3 btn-filter" data-filter="{{ $category->slug }}">
+                    {{ $category->name }}
+                </button>
+            @endforeach
         </div>
 
         <div class="row g-3 g-md-4">
-            @foreach ($produkKatalog as $p)
+            @forelse ($equipments as $equipment)
                 @php
-                    $key = \Illuminate\Support\Str::slug($p['nama']);
+                    $key            = \Illuminate\Support\Str::slug($equipment->name);
                     $qtyDiKeranjang = $keranjang[$key]['qty'] ?? 0;
+                    $categorySlug   = $equipment->filter_key ?? ($equipment->category?->slug ?? 'lainnya');
+                    $categoryName   = $equipment->category?->name ?? 'Perlengkapan';
+                    $rawPhoto       = $equipment->display_photo ?? $equipment->photo ?? 'images/category/tenda.jpg';
+
+                    if (\Illuminate\Support\Str::startsWith($rawPhoto, ['http://', 'https://'])) {
+                        $photoUrl = $rawPhoto;
+                        $cartFoto = $rawPhoto;
+                    } elseif (\Illuminate\Support\Str::startsWith($rawPhoto, ['images/', 'storage/'])) {
+                        $photoUrl = asset($rawPhoto);
+                        $cartFoto = $rawPhoto;
+                    } else {
+                        $cartFoto = 'storage/' . ltrim($rawPhoto, '/');
+                        $photoUrl = asset($cartFoto);
+                    }
                 @endphp
-                <div class="col-6 col-md-4 col-lg-3 item-katalog" data-kategori="{{ $p['kat'] }}">
+                <div class="col-6 col-md-4 col-lg-3 item-katalog" data-kategori="{{ $categorySlug }}" data-category="{{ $categorySlug }}">
                     <div class="kartu-produk h-100 d-flex flex-column">
                         <div class="foto-produk-wrap">
-                            <img src="{{ asset($p['foto']) }}" alt="{{ $p['nama'] }}">
-                            <span class="badge-stok">Stok: {{ $p['stok'] }}</span>
+                            <img src="{{ $photoUrl }}" alt="{{ $equipment->name }}">
+                            <span class="badge-stok">Stok: {{ $equipment->available_stock }}</span>
                         </div>
                         <div class="p-3 d-flex flex-column flex-grow-1">
-                            <span class="label-kategori mb-1">{{ $p['label'] }}</span>
-                            <h6 class="fw-bold mb-1 text-dark">{{ $p['nama'] }}</h6>
-                            <p class="text-muted small mb-3 produk-desc">{{ $p['desc'] }}</p>
+                            <span class="label-kategori mb-1">{{ $categoryName }}</span>
+                            <h6 class="fw-bold mb-1 text-dark">{{ $equipment->name }}</h6>
+                            <p class="text-muted small mb-3 produk-desc">{{ $equipment->description ?: 'Perlengkapan outdoor siap pakai.' }}</p>
 
                             <div class="mt-auto pt-2 border-top">
                                 <div class="mb-2">
                                     <span class="fw-bold text-wb-orange">
-                                        Rp {{ number_format($p['harga'], 0, ',', '.') }}
+                                        Rp {{ number_format($equipment->price_per_day, 0, ',', '.') }}
                                     </span>
                                     <small class="text-muted fs-xs">
-                                        /{{ $p['tipe'] === 'beli' ? 'pcs' : '24j' }}
+                                        /24j
                                     </small>
                                 </div>
 
                                 @if (auth()->check() && auth()->user()->role === 'pelanggan')
                                     <div class="cart-control"
                                          data-key="{{ $key }}"
-                                         data-alat="{{ $p['nama'] }}"
-                                         data-harga="{{ $p['harga'] }}"
-                                         data-tipe="{{ $p['tipe'] }}"
-                                         data-foto="{{ $p['foto'] }}"
-                                         data-stok="{{ $p['stok'] }}"
+                                         data-alat="{{ $equipment->name }}"
+                                         data-harga="{{ $equipment->price_per_day }}"
+                                         data-tipe="sewa"
+                                         data-foto="{{ $cartFoto }}"
+                                         data-stok="{{ $equipment->available_stock }}"
                                          data-qty="{{ $qtyDiKeranjang }}">
 
-                                        <button type="button"
-                                                class="btn btn-utama btn-sm w-100 btn-add-first {{ $qtyDiKeranjang > 0 ? 'd-none' : '' }}">
-                                            + {{ $p['tipe'] === 'beli' ? 'Beli' : 'Sewa' }}
-                                        </button>
+                                        @if ($equipment->available_stock > 0 || $qtyDiKeranjang > 0)
+                                            <button type="button"
+                                                    class="btn btn-utama btn-sm w-100 btn-add-first {{ $qtyDiKeranjang > 0 ? 'd-none' : '' }}">
+                                                + Sewa
+                                            </button>
 
-                                        <div class="d-flex align-items-center justify-content-between gap-1 qty-stepper {{ $qtyDiKeranjang > 0 ? '' : 'd-none' }}">
-                                            <button type="button" class="btn btn-outline-success btn-sm px-2 btn-minus">
-                                                <i class="bi bi-dash"></i>
+                                            <div class="d-flex align-items-center justify-content-between gap-1 qty-stepper {{ $qtyDiKeranjang > 0 ? '' : 'd-none' }}">
+                                                <button type="button" class="btn btn-outline-success btn-sm px-2 btn-minus">
+                                                    <i class="bi bi-dash"></i>
+                                                </button>
+                                                <span class="fw-bold small qty-display">{{ $qtyDiKeranjang }}</span>
+                                                <button type="button" class="btn btn-wb btn-sm px-2 btn-plus">
+                                                    <i class="bi bi-plus"></i>
+                                                </button>
+                                            </div>
+                                        @else
+                                            <button type="button" class="btn btn-secondary btn-sm w-100" disabled>
+                                                Stok Habis
                                             </button>
-                                            <span class="fw-bold small qty-display">{{ $qtyDiKeranjang }}</span>
-                                            <button type="button" class="btn btn-wb btn-sm px-2 btn-plus">
-                                                <i class="bi bi-plus"></i>
-                                            </button>
-                                        </div>
+                                        @endif
                                     </div>
                                 @else
                                     <a href="{{ $tujuanSewa }}" class="btn btn-utama btn-sm w-100">
-                                        {{ $p['tipe'] === 'beli' ? 'Beli' : 'Sewa' }}
+                                        Sewa
                                     </a>
                                 @endif
                             </div>
                         </div>
                     </div>
                 </div>
-            @endforeach
+            @empty
+                <div class="col-12 text-center py-5 text-muted small">
+                    Belum ada alat outdoor yang tersedia di katalog saat ini.
+                </div>
+            @endforelse
+
+            <div id="katalog-empty-state" class="col-12 text-center py-5 d-none">
+                <div class="text-muted mb-2"><i class="bi bi-compass fs-2"></i></div>
+                <h6 class="fw-bold text-dark mb-1">Belum ada alat pada kategori ini</h6>
+                <p class="text-muted small mb-3">Silakan pilih kategori lain atau tampilkan semua perlengkapan yang tersedia.</p>
+                <button type="button" id="katalog-reset-filter" class="btn btn-outline-wb btn-sm rounded-pill px-4 fw-semibold">
+                    Tampilkan Semua Alat
+                </button>
+            </div>
         </div>
     </div>
 </section>

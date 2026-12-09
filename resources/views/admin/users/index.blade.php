@@ -78,64 +78,17 @@
                                 <i class="bi bi-pencil"></i>
                             </button>
                             @if ($u->id !== auth()->id())
-                                <form action="{{ route('admin.users.destroy', $u->id) }}" method="POST" class="d-inline"
-                                      onsubmit="return confirm('Hapus akun {{ $u->name }}?')">
-                                    @csrf
-                                    @method('DELETE')
-                                    <button type="submit" class="btn btn-sm btn-outline-danger">
-                                        <i class="bi bi-trash"></i>
-                                    </button>
-                                </form>
+                                <button type="button"
+                                        class="btn btn-sm btn-outline-danger"
+                                        data-bs-toggle="modal"
+                                        data-bs-target="#adminConfirmDeleteModal"
+                                        data-action="{{ route('admin.users.destroy', $u->id) }}"
+                                        data-label="akun {{ $u->name }}">
+                                    <i class="bi bi-trash"></i>
+                                </button>
                             @endif
                         </td>
                     </tr>
-
-                    {{-- Modal Edit User --}}
-                    <div class="modal fade" id="editUserModal{{ $u->id }}" tabindex="-1" aria-hidden="true">
-                        <div class="modal-dialog modal-dialog-centered">
-                            <form action="{{ route('admin.users.update', $u->id) }}" method="POST" class="modal-content border-0 shadow">
-                                @csrf
-                                @method('PUT')
-                                <div class="modal-header">
-                                    <h6 class="modal-title fw-bold">Edit Akun: {{ $u->name }}</h6>
-                                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-                                </div>
-                                <div class="modal-body">
-                                    <div class="mb-3">
-                                        <label class="form-label small fw-semibold">Nama Lengkap</label>
-                                        <input type="text" name="name" class="form-control" value="{{ $u->name }}" required>
-                                    </div>
-                                    <div class="mb-3">
-                                        <label class="form-label small fw-semibold">Email</label>
-                                        <input type="email" name="email" class="form-control" value="{{ $u->email }}" required>
-                                    </div>
-                                    <div class="row g-2 mb-3">
-                                        <div class="col-6">
-                                            <label class="form-label small fw-semibold">No. HP / WhatsApp</label>
-                                            <input type="text" name="no_hp" class="form-control" value="{{ $u->no_hp }}">
-                                        </div>
-                                        <div class="col-6">
-                                            <label class="form-label small fw-semibold">Role Akses</label>
-                                            <select name="role" class="form-select" required>
-                                                <option value="pelanggan" {{ $u->role === 'pelanggan' ? 'selected' : '' }}>Pelanggan</option>
-                                                <option value="kasir" {{ $u->role === 'kasir' ? 'selected' : '' }}>Kasir</option>
-                                                <option value="admin" {{ $u->role === 'admin' ? 'selected' : '' }}>Admin</option>
-                                                <option value="owner" {{ $u->role === 'owner' ? 'selected' : '' }}>Owner</option>
-                                            </select>
-                                        </div>
-                                    </div>
-                                    <div>
-                                        <label class="form-label small fw-semibold">Password Baru <span class="text-muted fw-normal">(kosongkan jika tidak diubah)</span></label>
-                                        <input type="password" name="password" class="form-control" placeholder="Minimal 6 karakter">
-                                    </div>
-                                </div>
-                                <div class="modal-footer">
-                                    <button type="button" class="btn btn-light btn-sm" data-bs-dismiss="modal">Batal</button>
-                                    <button type="submit" class="btn btn-sm btn-wb">Simpan Perubahan</button>
-                                </div>
-                            </form>
-                        </div>
-                    </div>
                 @empty
                     <tr>
                         <td colspan="6" class="text-center text-muted py-4">Data pengguna tidak ditemukan.</td>
@@ -145,6 +98,55 @@
         </table>
     </div>
 </div>
+
+{{-- Modal Edit User --}}
+@foreach ($users as $u)
+    <div class="modal fade" id="editUserModal{{ $u->id }}" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <form action="{{ route('admin.users.update', $u->id) }}" method="POST" class="modal-content border-0 shadow rounded-4">
+                @csrf
+                @method('PUT')
+                <div class="modal-header">
+                    <h6 class="modal-title fw-bold">Edit Akun: {{ $u->name }}</h6>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold">Nama Lengkap</label>
+                        <input type="text" name="name" class="form-control" value="{{ $u->name }}" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold">Email</label>
+                        <input type="email" name="email" class="form-control" value="{{ $u->email }}" required>
+                    </div>
+                    <div class="row g-2 mb-3">
+                        <div class="col-6">
+                            <label class="form-label small fw-semibold">No. HP / WhatsApp</label>
+                            <input type="text" name="no_hp" class="form-control" value="{{ $u->no_hp }}">
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label small fw-semibold">Role Akses</label>
+                            <select name="role" class="form-select" required>
+                                <option value="pelanggan" {{ $u->role === 'pelanggan' ? 'selected' : '' }}>Pelanggan</option>
+                                <option value="kasir" {{ $u->role === 'kasir' ? 'selected' : '' }}>Kasir</option>
+                                <option value="admin" {{ $u->role === 'admin' ? 'selected' : '' }}>Admin</option>
+                                <option value="owner" {{ $u->role === 'owner' ? 'selected' : '' }}>Owner</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="form-label small fw-semibold">Password Baru <span class="text-muted fw-normal">(kosongkan jika tidak diubah)</span></label>
+                        <input type="password" name="password" class="form-control" placeholder="Minimal 6 karakter">
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-light btn-sm" data-bs-dismiss="modal">Batal</button>
+                    <button type="submit" class="btn btn-sm btn-wb">Simpan Perubahan</button>
+                </div>
+            </form>
+        </div>
+    </div>
+@endforeach
 
 {{-- Modal Tambah User --}}
 <div class="modal fade" id="addUserModal" tabindex="-1" aria-hidden="true">

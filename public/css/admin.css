@@ -48,6 +48,147 @@ body {
     background-color: var(--wb-green);
     color: #FFFFFF;
     font-weight: 600;
+    box-shadow: 0 4px 12px rgba(27, 67, 50, 0.2);
+}
+
+.sidebar-logout-btn {
+    color: #DC2626;
+}
+
+.sidebar-logout-btn:hover {
+    background-color: #FEF2F2;
+    color: #B91C1C;
+}
+
+.admin-topbar-sub {
+    font-size: 0.74rem;
+}
+
+.admin-stat-card {
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.admin-stat-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 24px rgba(15, 23, 42, 0.06);
+}
+
+.admin-kpi-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1rem;
+    flex-shrink: 0;
+}
+
+.admin-progress-thin {
+    height: 5px;
+    border-radius: 999px;
+    background-color: #E5E7EB;
+}
+
+.admin-progress-bar-wb {
+    background-color: var(--wb-green);
+    border-radius: 999px;
+}
+
+.admin-low-stock-alert {
+    background-color: #FFFBEB;
+    border: 1px solid #FDE68A;
+    border-left: 4px solid var(--wb-orange);
+    border-radius: 12px;
+}
+
+.admin-item-thumb {
+    width: 38px;
+    height: 38px;
+    border-radius: 9px;
+    object-fit: cover;
+    flex-shrink: 0;
+}
+
+.admin-item-thumb-placeholder {
+    width: 38px;
+    height: 38px;
+    border-radius: 9px;
+    background-color: #F3F4F6;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.admin-topbar-date {
+    font-size: 0.78rem;
+}
+
+/* Pengaturan Multi-Rekening & QRIS */
+.account-row-card {
+    background-color: #F9FAFB;
+    border: 1px solid var(--wb-border);
+    border-radius: 12px;
+}
+
+.qris-preview-box {
+    width: 180px;
+    height: 180px;
+    border: 1px dashed #CBD5E1;
+    border-radius: 12px;
+    background-color: #F8FAFC;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+}
+
+.qris-preview-img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    padding: 6px;
+}
+
+/* Tab Minimalis Pengaturan Admin (Opsi 1) */
+.admin-settings-tabs .nav-link {
+    color: #4B5563;
+    background-color: #FFFFFF;
+    border: 1px solid var(--wb-border);
+    border-radius: 999px;
+    padding: 0.5rem 1.15rem;
+    font-size: 0.85rem;
+    font-weight: 600;
+    transition: all 0.15s ease;
+}
+
+.admin-settings-tabs .nav-link:hover {
+    border-color: var(--wb-green);
+    color: var(--wb-green);
+}
+
+.admin-settings-tabs .nav-link.active {
+    background-color: var(--wb-green);
+    border-color: var(--wb-green);
+    color: #FFFFFF;
+}
+
+@media (min-width: 992px) {
+    .admin-settings-divider-lg {
+        border-right: 1px solid var(--wb-border);
+        padding-right: 1.5rem;
+    }
+
+    .admin-settings-right-lg {
+        padding-left: 1.5rem;
+    }
+}
+
+.qris-preview-box-sm {
+    width: 140px;
+    height: 140px;
+    flex-shrink: 0;
 }
 
 .sidebar-label {

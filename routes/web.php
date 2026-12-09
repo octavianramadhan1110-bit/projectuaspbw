@@ -2,6 +2,7 @@
 
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\HomeController;
 use App\Http\Controllers\CustomerDashboardController;
 use App\Http\Controllers\OwnerDashboardController;
 use App\Http\Controllers\KasirDashboardController;
@@ -11,9 +12,7 @@ use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Admin\SettingController;
 use App\Http\Controllers\AdminDashboardController;
 
-Route::get('/', function () {
-    return view('public.home');
-})->name('home');
+Route::get('/', [HomeController::class, 'index'])->name('home');
 
 // Auth (Guest)
 Route::middleware('guest')->group(function () {
