@@ -56,9 +56,30 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
 });
 
 // Kasir
-Route::middleware(['auth', 'role:kasir'])->prefix('kasir')->name('kasir.')->group(function () {
-    Route::get('/dashboard', [KasirDashboardController::class, 'index'])->name('dashboard');
-});
+Route::middleware(['auth', 'role:kasir'])
+    ->prefix('kasir')
+    ->name('kasir.')
+    ->controller(KasirDashboardController::class)
+    ->group(function () {
+        Route::get('/dashboard', 'index')->name('dashboard');
+        Route::get('/transaksi', 'transactions')->name('transactions.index');
+        Route::get('/transaksi/buat', 'createBooking')->name('transactions.create');
+        Route::post('/transaksi/buat', 'storeBooking')->name('transactions.store');
+        Route::get('/transaksi/{id}', 'showTransaction')->whereNumber('id')->name('transactions.show');
+        Route::get('/transaksi/{id}/edit', 'editTransaction')->whereNumber('id')->name('transactions.edit');
+        Route::put('/transaksi/{id}', 'updateTransaction')->whereNumber('id')->name('transactions.update');
+        Route::post('/transaksi/{id}/pembayaran/{paymentId}/verifikasi', 'verifyPayment')
+            ->whereNumber(['id', 'paymentId'])
+            ->name('payments.verify');
+        Route::post('/transaksi/{id}/pembayaran/catat', 'recordManualPayment')
+            ->whereNumber('id')
+            ->name('payments.record');
+        Route::post('/transaksi/{id}/serah-terima', 'handoverBooking')->whereNumber('id')->name('transactions.handover');
+        Route::post('/transaksi/{id}/batal', 'cancelBooking')->whereNumber('id')->name('transactions.cancel');
+        Route::get('/pengembalian', 'returns')->name('returns.index');
+        Route::post('/transaksi/{id}/kembali', 'processReturn')->whereNumber('id')->name('transactions.return');
+        Route::get('/transaksi/{id}/struk', 'receipt')->whereNumber('id')->name('transactions.receipt');
+    });
 
 // Pelanggan
 Route::middleware(['auth', 'role:pelanggan'])

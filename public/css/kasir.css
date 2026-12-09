@@ -1,12 +1,147 @@
 /* ==========================================================================
    WB Adventure - Kasir Module Stylesheet
-   Scope: resources/views/layouts/kasir.blade.php & resources/views/kasir/**
-   Memanfaatkan variabel & komponen utama dari public/css/theme.css
+   Menyelaraskan tampilan Panel Kasir dengan Design System Admin (theme.css)
    ========================================================================== */
 
 body {
     background-color: var(--wb-bg-soft);
-    color: var(--wb-text);
+    color: #1F2937;
 }
 
-/* Tambahkan style khusus halaman Kasir (POS, Verifikasi Booking, Pengembalian) di bawah ini */
+/* Sidebar & Navigasi */
+.kasir-sidebar {
+    width: 260px;
+    min-height: 100vh;
+    height: 100vh;
+    background-color: #FFFFFF;
+    border-right: 1px solid var(--wb-border);
+}
+
+.kasir-offcanvas {
+    width: 260px;
+}
+
+.kasir-logo {
+    height: 38px;
+    object-fit: contain;
+}
+
+.sidebar-label {
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #9CA3AF;
+    padding: 0 0.95rem;
+    margin: 1.1rem 0 0.4rem;
+}
+
+.sidebar-link {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.65rem 0.95rem;
+    border-radius: 10px;
+    color: #4B5563;
+    font-weight: 500;
+    font-size: 0.9rem;
+    text-decoration: none;
+    transition: all 0.15s ease;
+}
+
+.sidebar-link:hover {
+    background-color: #F3F4F6;
+    color: var(--wb-green);
+}
+
+.sidebar-link.active {
+    background-color: var(--wb-green);
+    color: #FFFFFF;
+    font-weight: 600;
+    box-shadow: 0 4px 12px rgba(27, 67, 50, 0.2);
+}
+
+.sidebar-logout-btn {
+    color: #DC2626;
+}
+
+.sidebar-logout-btn:hover {
+    background-color: #FEF2F2;
+    color: #B91C1C;
+}
+
+.kasir-topbar-date {
+    font-size: 0.78rem;
+}
+
+/* Kartu & KPI Minimalis */
+.card-clean {
+    background: #FFFFFF;
+    border: 1px solid var(--wb-border);
+    border-radius: 14px;
+}
+
+.kasir-stat-card {
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.kasir-stat-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 24px rgba(15, 23, 42, 0.06);
+}
+
+.kasir-kpi-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1rem;
+    flex-shrink: 0;
+}
+
+.kasir-priority-alert {
+    background-color: #FFFBEB;
+    border: 1px solid #FDE68A;
+    border-left: 4px solid var(--wb-orange);
+    border-radius: 12px;
+}
+
+.kasir-qty-input {
+    width: 82px;
+}
+
+/* Bukti Bayar & Struk */
+.payment-proof-thumb {
+    max-height: 280px;
+    object-fit: contain;
+}
+
+.receipt-paper {
+    max-width: 720px;
+}
+
+.receipt-meta-box {
+    background-color: #F8FAFC;
+    border: 1px solid #E2E8F0;
+    border-radius: 10px;
+}
+
+@media print {
+    body {
+        background-color: #FFFFFF !important;
+    }
+
+    .kasir-sidebar,
+    .kasir-topbar,
+    .no-print {
+        display: none !important;
+    }
+
+    .receipt-paper {
+        max-width: 100% !important;
+        box-shadow: none !important;
+        border: 1px solid #DEE2E6 !important;
+    }
+}
