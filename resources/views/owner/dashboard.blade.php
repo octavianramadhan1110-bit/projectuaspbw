@@ -199,28 +199,29 @@
                 <span class="badge rounded-pill bg-wb-green-soft px-3 py-2">Kategori</span>
             </div>
 
-            <div class="row align-items-center g-3 my-auto">
-                <div class="col-6">
-                    <div class="owner-donut-wrap position-relative mx-auto">
-                        <canvas id="ownerCategoryChart" data-category-series='@json($categoryChart)'></canvas>
-                        <div class="owner-donut-center text-center">
-                            <div class="fs-4 fw-bold text-dark lh-1">{{ $categoryChart['totalUnits'] }}</div>
-                            <small class="text-muted fs-xs">Total Unit</small>
-                        </div>
+            <div class="my-auto">
+                <div class="owner-donut-wrap position-relative mx-auto mb-3">
+                    <canvas id="ownerCategoryChart" data-category-series='@json($categoryChart)'></canvas>
+                    <div class="owner-donut-center text-center">
+                        <div class="fs-4 fw-bold text-dark lh-1">{{ $categoryChart['totalUnits'] }}</div>
+                        <small class="text-muted fs-xs">Total Unit</small>
                     </div>
                 </div>
 
-                <div class="col-6">
+                <div class="owner-category-legend">
                     @forelse ($categoryChart['items'] as $cat)
-                        <div class="d-flex align-items-center justify-content-between gap-2 mb-2 pb-1">
+                        <div class="d-flex align-items-center justify-content-between gap-2 py-1">
                             <div class="d-flex align-items-center gap-2 min-w-0">
                                 <span class="owner-legend-dot owner-dot-{{ $cat['dot_index'] }}"></span>
                                 <span class="small text-dark text-truncate">{{ $cat['name'] }}</span>
                             </div>
-                            <span class="small fw-bold text-dark">{{ $cat['percent'] }}%</span>
+                            <div class="d-flex align-items-center gap-2 flex-shrink-0">
+                                <span class="text-muted fs-xs">{{ $cat['units'] }} unit</span>
+                                <span class="small fw-bold text-dark owner-cat-pct">{{ $cat['percent'] }}%</span>
+                            </div>
                         </div>
                     @empty
-                        <div class="small text-muted">Belum ada data kategori.</div>
+                        <div class="small text-muted text-center">Belum ada data kategori.</div>
                     @endforelse
                 </div>
             </div>

@@ -204,8 +204,8 @@ body {
 /* Donut Chart & Legend */
 .owner-donut-wrap {
     position: relative;
-    width: 155px;
-    height: 155px;
+    width: 146px;
+    height: 146px;
 }
 
 .owner-donut-center {
@@ -322,3 +322,4 @@ body {
         background: transparent !important;
     }
 }
+.owner-cat-pct { min-width: 36px; text-align: right; }
