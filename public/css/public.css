@@ -803,3 +803,14 @@ h6,
     color: #b91c1c;
 }
 
+.qris-customer-img {
+    max-width: 190px;
+    max-height: 190px;
+    object-fit: contain;
+    background-color: #ffffff;
+}
+
+.edit-qty-input {
+    width: 82px;
+}
+

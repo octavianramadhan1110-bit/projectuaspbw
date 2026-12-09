@@ -215,6 +215,31 @@
                             </div>
                         </div>
 
+                        {{-- ALERT OTOMATIS BELUM LUNAS --}}
+                        @php
+                            $unpaidBookings = $riwayatSewa->filter(function ($b) {
+                                $isCancelledRow = in_array($b->status, ['cancelled', 'dibatalkan'], true);
+                                $needsPayAlert  = ($b->paid_amount ?? 0) > 0 || in_array($b->status, ['confirmed', 'dikonfirmasi', 'ongoing', 'diambil', 'completed', 'selesai'], true);
+                                return !$isCancelledRow && ($b->remaining_amount ?? 0) > 0 && $needsPayAlert;
+                            });
+                        @endphp
+
+                        @if ($unpaidBookings->isNotEmpty())
+                            <div class="alert alert-warning border-0 shadow-sm rounded-4 p-3 mb-4 small d-flex flex-wrap justify-content-between align-items-center gap-2">
+                                <div>
+                                    <i class="bi bi-exclamation-triangle-fill text-wb-orange me-2"></i>
+                                    <strong>Tagihan Belum Lunas:</strong> Kamu memiliki <strong>{{ $unpaidBookings->count() }}</strong> pesanan dengan sisa tagihan
+                                    <strong>Rp {{ number_format($unpaidBookings->sum('remaining_amount'), 0, ',', '.') }}</strong>.
+                                    Pelunasan dapat dilakukan via <strong>Transfer / QRIS</strong> (di halaman Detail) atau <strong>Cash (Tunai)</strong> di basecamp saat ambil/kembali alat.
+                                </div>
+                                @if ($unpaidBookings->count() === 1)
+                                    <a href="{{ route('customer.booking.show', $unpaidBookings->first()->id) }}" class="btn btn-sm btn-wb rounded-pill px-3 fw-semibold">
+                                        Lihat &amp; Lunasi
+                                    </a>
+                                @endif
+                            </div>
+                        @endif
+
                         {{-- DAFTAR PESANAN --}}
                         <div class="card border-0 shadow-sm rounded-4 bg-white">
                             <div class="card-header bg-white border-bottom py-3 px-4 d-flex flex-wrap justify-content-between align-items-center gap-3">
@@ -271,9 +296,10 @@
                                                 $startFormatted = $item->start_date ? \Carbon\Carbon::parse($item->start_date)->format('d M Y') : '-';
                                                 $endFormatted   = $item->end_date ? \Carbon\Carbon::parse($item->end_date)->format('d M Y') : '-';
                                                 $createdText    = $item->created_at ? \Carbon\Carbon::parse($item->created_at)->format('d M Y, H:i') : '-';
-                                                $isPending      = in_array($item->status, $pendingStatuses, true);
-                                                $isConfirmed    = in_array($item->status, $confirmedStatuses, true);
-                                                $isCancelled    = in_array($item->status, ['cancelled', 'dibatalkan'], true);
+                                                $isPending       = in_array($item->status, $pendingStatuses, true);
+                                                $isConfirmed     = in_array($item->status, $confirmedStatuses, true);
+                                                $isCancelled     = in_array($item->status, ['cancelled', 'dibatalkan'], true);
+                                                $hasPaymentProof = in_array($item->payment_status, ['pending', 'menunggu', 'valid', 'verified'], true);
                                                 $statusGroup    = match ($item->status) {
                                                     'pending', 'menunggu_pembayaran', 'menunggu_verifikasi' => 'pending',
                                                     'confirmed', 'dikonfirmasi' => 'confirmed',
@@ -296,9 +322,19 @@
                                                         </span>
                                                         @if (!$isCancelled)
                                                             <span class="text-muted fs-xs">&bull;</span>
-                                                            <span class="fs-xs fw-semibold {{ $payInfo['class'] }}">
-                                                                <i class="bi bi-wallet2 me-1"></i>{{ $payInfo['label'] }}
-                                                            </span>
+                                                            @if (($item->paid_amount ?? 0) > 0 && ($item->remaining_amount ?? 0) === 0)
+                                                                <span class="fs-xs fw-semibold text-success">
+                                                                    <i class="bi bi-wallet2 me-1"></i>Lunas
+                                                                </span>
+                                                            @elseif (($item->paid_amount ?? 0) > 0 && ($item->remaining_amount ?? 0) > 0)
+                                                                <span class="fs-xs fw-semibold text-wb-orange">
+                                                                    <i class="bi bi-wallet2 me-1"></i>DP Terverifikasi &bull; Sisa Rp {{ number_format($item->remaining_amount, 0, ',', '.') }}
+                                                                </span>
+                                                            @else
+                                                                <span class="fs-xs fw-semibold {{ $payInfo['class'] }}">
+                                                                    <i class="bi bi-wallet2 me-1"></i>{{ $payInfo['label'] }}
+                                                                </span>
+                                                            @endif
                                                         @endif
                                                     </div>
                                                     <span class="badge rounded-pill px-3 py-1 {{ $badge['class'] }}">
@@ -340,7 +376,11 @@
                                                             <i class="bi bi-eye me-1"></i> Detail
                                                         </a>
 
-                                                        @if ($isPending)
+                                                        @if ($isPending && !$hasPaymentProof)
+                                                            <a href="{{ route('customer.booking.edit', $item->id) }}"
+                                                               class="btn btn-outline-wb btn-sm rounded-pill px-3 fw-semibold">
+                                                                <i class="bi bi-pencil-square me-1"></i> Edit
+                                                            </a>
                                                             <button type="button"
                                                                     class="btn btn-outline-danger btn-sm rounded-pill px-3 fw-semibold"
                                                                     data-bs-toggle="modal"
@@ -349,7 +389,7 @@
                                                                     data-code="{{ $item->code }}">
                                                                 <i class="bi bi-x-circle me-1"></i> Batalkan
                                                             </button>
-                                                        @elseif ($isConfirmed)
+                                                        @elseif ($isConfirmed || ($isPending && $hasPaymentProof))
                                                             <button type="button"
                                                                     class="btn btn-outline-warning btn-sm rounded-pill px-3 fw-semibold text-dark"
                                                                     data-bs-toggle="modal"

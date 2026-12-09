@@ -28,10 +28,15 @@
         'pending'  => ['label' => 'MENUNGGU', 'class' => 'bg-warning text-dark'],
     ];
 
-    $isPending   = in_array($booking->status, ['pending', 'menunggu_pembayaran', 'menunggu_verifikasi'], true);
-    $isConfirmed = in_array($booking->status, ['confirmed', 'dikonfirmasi'], true);
-    $isCancelled = in_array($booking->status, ['cancelled', 'dibatalkan'], true);
-    $isClosed    = in_array($booking->status, ['cancelled', 'dibatalkan', 'completed', 'selesai'], true);
+    $isPending       = in_array($booking->status, ['pending', 'menunggu_pembayaran', 'menunggu_verifikasi'], true);
+    $isConfirmed     = in_array($booking->status, ['confirmed', 'dikonfirmasi'], true);
+    $isCancelled     = in_array($booking->status, ['cancelled', 'dibatalkan'], true);
+    $isClosed        = in_array($booking->status, ['cancelled', 'dibatalkan', 'completed', 'selesai'], true);
+    $hasPaymentProof = $payments->contains(fn ($p) => in_array($p->status, ['pending', 'menunggu', 'valid', 'verified'], true));
+
+    if ($isPending && !$hasPaymentProof) {
+        $badge['label'] = 'Menunggu Pembayaran';
+    }
 
     $currentStep = match (true) {
         in_array($booking->status, ['completed', 'selesai'], true) => 5,
@@ -49,13 +54,21 @@
         5 => ['label' => 'Selesai', 'icon' => 'bi-flag'],
     ];
 
-    $dpMinimal = (int) ceil($booking->total_price * 0.5);
-    $waText = urlencode(
-        "Halo Admin/Kasir WB Adventure, saya ingin konfirmasi booking:\n" .
-        "Kode Booking: {$booking->code}\n" .
+    $dpPersen  = (int) ($operational['dp_minimal_persen'] ?? 50);
+    $dpMinimal = (int) ceil($booking->total_price * ($dpPersen / 100));
+    $itemSummaryText = $items->map(fn ($i) => "{$i->equipment_name} ({$i->qty}x)")->implode(', ');
+    $waText = rawurlencode(
+        "Halo Admin/Kasir WB Adventure, saya ingin konfirmasi pembayaran pesanan:\n" .
+        "ID / Kode Booking: #{$booking->id} / {$booking->code}\n" .
         "Nama: {$user->name}\n" .
+        "Alat: " . ($itemSummaryText ?: '-') . "\n" .
         "Jadwal: {$booking->start_date} s/d {$booking->end_date} ({$booking->total_days} hari)\n" .
-        "Total: Rp " . number_format($booking->total_price, 0, ',', '.')
+        "Total Tagihan: Rp " . number_format($grandTotal, 0, ',', '.') . "\n" .
+        "Terverifikasi: Rp " . number_format($totalPaid, 0, ',', '.') . "\n" .
+        ($pendingPaid > 0 ? "Bukti Diunggah (Menunggu Verifikasi): Rp " . number_format($pendingPaid, 0, ',', '.') . "\n" : '') .
+        ($pendingPaid > 0
+            ? "Estimasi Sisa Setelah Verifikasi: " . ($estimatedAfterPending > 0 ? 'Rp ' . number_format($estimatedAfterPending, 0, ',', '.') : 'Lunas')
+            : "Sisa Pembayaran: " . ($remainingAmount > 0 ? 'Rp ' . number_format($remainingAmount, 0, ',', '.') : 'Lunas'))
     );
 @endphp
 
@@ -71,7 +84,11 @@
                     Status: {{ $badge['label'] }}
                 </span>
 
-                @if ($isPending)
+                @if ($isPending && !$hasPaymentProof)
+                    <a href="{{ route('customer.booking.edit', $booking->id) }}"
+                       class="btn btn-outline-wb btn-sm rounded-pill px-3 fw-semibold">
+                        <i class="bi bi-pencil-square me-1"></i> Edit Pesanan
+                    </a>
                     <button type="button"
                             class="btn btn-outline-danger btn-sm rounded-pill px-3 fw-semibold"
                             data-bs-toggle="modal"
@@ -80,7 +97,7 @@
                             data-code="{{ $booking->code }}">
                         Batalkan Pesanan
                     </button>
-                @elseif ($isConfirmed)
+                @elseif ($isConfirmed || ($isPending && $hasPaymentProof))
                     <button type="button"
                             class="btn btn-outline-warning btn-sm rounded-pill px-3 fw-semibold text-dark"
                             data-bs-toggle="modal"
@@ -147,6 +164,47 @@
             </div>
         </div>
 
+        {{-- ALERT OTOMATIS BELUM LUNAS + PANDUAN PELUNASAN CASH / TRANSFER --}}
+        @if (!$isCancelled && $remainingAmount > 0 && ($totalPaid > 0 || $isConfirmed || in_array($booking->status, ['ongoing', 'diambil', 'completed', 'selesai'], true)))
+            <div class="alert alert-warning border-0 shadow-sm rounded-4 p-3 p-md-4 mb-4">
+                <div class="d-flex align-items-start gap-3">
+                    <i class="bi bi-exclamation-triangle-fill text-wb-orange fs-4 mt-1"></i>
+                    <div class="flex-grow-1 small">
+                        <div class="fw-bold text-dark fs-6 mb-1">
+                            Tagihan Belum Lunas &mdash; Sisa Pembayaran: <span class="text-wb-orange">Rp {{ number_format($remainingAmount, 0, ',', '.') }}</span>
+                        </div>
+                        @if ($pendingPaid > 0)
+                            <div class="text-muted mb-2">
+                                Terdapat bukti pembayaran sebesar <strong>Rp {{ number_format($pendingPaid, 0, ',', '.') }}</strong> yang sedang menunggu verifikasi Kasir.
+                            </div>
+                        @endif
+                        <div class="row g-2 mt-1">
+                            <div class="col-md-6">
+                                <button type="button"
+                                        class="btn btn-light bg-white rounded-3 p-2 px-3 border h-100 w-100 text-start"
+                                        data-select-pay-tab="transfer">
+                                    <div class="fw-semibold text-dark"><i class="bi bi-bank me-1 text-wb-green"></i> Opsi 1: Pelunasan Transfer / QRIS</div>
+                                    <div class="text-muted fs-xs mt-1">
+                                        Klik untuk transfer sisa tagihan lalu unggah buktinya melalui form di sebelah kanan.
+                                    </div>
+                                </button>
+                            </div>
+                            <div class="col-md-6">
+                                <button type="button"
+                                        class="btn btn-light bg-white rounded-3 p-2 px-3 border h-100 w-100 text-start"
+                                        data-select-pay-tab="cash">
+                                    <div class="fw-semibold text-dark"><i class="bi bi-cash-coin me-1 text-wb-green"></i> Opsi 2: Pelunasan Cash (Tunai)</div>
+                                    <div class="text-muted fs-xs mt-1">
+                                        Klik untuk pilih bayar tunai langsung ke Kasir saat ambil/kembali di {{ $operational['alamat_basecamp'] ?? 'basecamp' }}.
+                                    </div>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        @endif
+
         <div class="row g-4">
             {{-- KIRI: Informasi Booking & Daftar Alat --}}
             <div class="col-lg-7">
@@ -210,9 +268,44 @@
                                 </tbody>
                                 <tfoot class="border-top">
                                     <tr>
-                                        <td colspan="3" class="fw-bold text-dark pt-3">Total Biaya Akhir</td>
-                                        <td class="text-end fw-bold fs-6 pt-3 text-wb-green">
+                                        <td colspan="3" class="text-muted pt-3">Subtotal Sewa ({{ $booking->total_days }} hari)</td>
+                                        <td class="text-end fw-semibold pt-3">
                                             Rp {{ number_format($booking->total_price, 0, ',', '.') }}
+                                        </td>
+                                    </tr>
+                                    @if ($totalPenalty > 0)
+                                        <tr>
+                                            <td colspan="3" class="text-danger">Total Denda Pengembalian</td>
+                                            <td class="text-end fw-semibold text-danger">
+                                                Rp {{ number_format($totalPenalty, 0, ',', '.') }}
+                                            </td>
+                                        </tr>
+                                    @endif
+                                    <tr>
+                                        <td colspan="3" class="text-muted">Sudah Dibayar (Terverifikasi)</td>
+                                        <td class="text-end fw-semibold text-wb-green">
+                                            Rp {{ number_format($totalPaid, 0, ',', '.') }}
+                                        </td>
+                                    </tr>
+                                    @if ($pendingPaid > 0)
+                                        <tr>
+                                            <td colspan="3" class="text-warning-emphasis">Menunggu Verifikasi Kasir</td>
+                                            <td class="text-end fw-semibold text-warning-emphasis">
+                                                Rp {{ number_format($pendingPaid, 0, ',', '.') }}
+                                            </td>
+                                        </tr>
+                                    @endif
+                                    <tr>
+                                        <td colspan="3" class="fw-bold text-dark">
+                                            {{ $remainingAmount > 0 ? 'Sisa Pembayaran' : 'Status Tagihan' }}
+                                        </td>
+                                        <td class="text-end fw-bold fs-6 {{ $remainingAmount > 0 ? 'text-wb-orange' : 'text-wb-green' }}">
+                                            {{ $remainingAmount > 0 ? 'Rp ' . number_format($remainingAmount, 0, ',', '.') : 'Lunas' }}
+                                            @if ($pendingPaid > 0 && $remainingAmount > 0)
+                                                <div class="fs-xs fw-normal text-muted">
+                                                    Estimasi sisa jika bukti diterima: {{ $estimatedAfterPending > 0 ? 'Rp ' . number_format($estimatedAfterPending, 0, ',', '.') : 'Lunas' }}
+                                                </div>
+                                            @endif
                                         </td>
                                     </tr>
                                 </tfoot>
@@ -261,61 +354,179 @@
                         @endif
                     </div>
                 </div>
+
+                @if ($penalties->isNotEmpty())
+                    <div class="card border-0 shadow-sm rounded-4 mt-4">
+                        <div class="card-header bg-white border-bottom py-3 px-4">
+                            <h6 class="fw-bold mb-0 text-danger">Catatan Denda Pengembalian</h6>
+                        </div>
+                        <div class="card-body p-4">
+                            <div class="d-flex flex-column gap-2 small">
+                                @foreach ($penalties as $pen)
+                                    <div class="d-flex justify-content-between align-items-center border rounded-3 p-3">
+                                        <div>
+                                            <span class="badge bg-danger bg-opacity-10 text-danger text-uppercase me-1">{{ $pen->type }}</span>
+                                            <span class="text-dark">{{ $pen->note ?: 'Denda pengembalian alat' }}</span>
+                                        </div>
+                                        <span class="fw-bold text-danger">Rp {{ number_format($pen->amount, 0, ',', '.') }}</span>
+                                    </div>
+                                @endforeach
+                            </div>
+                        </div>
+                    </div>
+                @endif
             </div>
 
-            {{-- KANAN: Form Upload Bukti Pembayaran --}}
-            <div class="col-lg-5">
+            {{-- KANAN: Pilihan Metode Pembayaran / Pelunasan (Transfer vs Cash) --}}
+            @php
+                $hasChosenCash = str_contains((string) ($booking->notes ?? ''), 'Cash (Tunai) di Basecamp');
+            @endphp
+            <div class="col-lg-5" id="customerPaymentPanel">
                 <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
                     <div class="card-header p-4 border-0 booking-header-wb">
-                        <div class="fs-5 fw-bold text-white mb-1">Upload Bukti Pembayaran</div>
-                        <div class="small booking-subtext-light">Transfer DP minimal 50% atau Lunas agar pesanan segera dikunci Kasir.</div>
+                        <div class="fs-5 fw-bold text-white mb-1">
+                            {{ $totalPaid > 0 ? 'Pelunasan Sisa Tagihan' : 'Pembayaran Pesanan' }}
+                        </div>
+                        <div class="small booking-subtext-light">
+                            Pilih metode pembayaran via <strong>Transfer / QRIS</strong> atau <strong>Cash (Tunai)</strong> di basecamp.
+                        </div>
                     </div>
                     <div class="card-body p-4">
-                        <div class="p-3 rounded-3 mb-4 small booking-rekening-box">
-                            <div class="fw-bold text-dark mb-1">Rekening Tujuan Transfer</div>
-                            <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 text-dark">
-                                <span>BCA: <strong>1234567890</strong> a.n. <strong>WB Adventure</strong></span>
-                                <button type="button"
-                                        class="btn btn-outline-wb btn-sm rounded-pill px-3 py-1 btn-copy-text"
-                                        data-copy-text="1234567890">
-                                    <i class="bi bi-copy me-1"></i> <span class="copy-label">Salin</span>
-                                </button>
-                            </div>
-                            <div class="text-muted mt-1">Minimal DP (50%): <strong class="text-wb-orange">Rp {{ number_format($dpMinimal, 0, ',', '.') }}</strong></div>
-                        </div>
-
-                        @if ($isClosed)
+                        @if ($isCancelled)
                             <div class="alert alert-secondary small mb-0">
                                 Transaksi ini sudah berstatus <strong>{{ $badge['label'] }}</strong>.
                             </div>
+                        @elseif ($remainingAmount === 0)
+                            <div class="alert alert-success small mb-0">
+                                <i class="bi bi-check-circle-fill me-1"></i>
+                                Pembayaran untuk transaksi ini sudah <strong>Lunas</strong> (Rp {{ number_format($totalPaid, 0, ',', '.') }}). Tidak perlu mengunggah bukti bayar tambahan.
+                            </div>
                         @else
-                            <form action="{{ route('customer.booking.pay', $booking->id) }}" method="POST" enctype="multipart/form-data">
-                                @csrf
-                                <div class="mb-3">
-                                    <label class="form-label small fw-semibold text-dark">Nominal Transfer (Rp)</label>
-                                    <input type="number" name="amount" class="form-control" min="1000"
-                                           value="{{ old('amount', $booking->total_price) }}" required>
-                                    <div class="form-text">Isi <strong>{{ $dpMinimal }}</strong> untuk DP 50% atau <strong>{{ $booking->total_price }}</strong> untuk Lunas.</div>
-                                </div>
+                            <div class="btn-group w-100 mb-4" role="group" aria-label="Pilih Metode Pembayaran">
+                                <button type="button"
+                                        id="btnChooseTransfer"
+                                        data-select-pay-tab="transfer"
+                                        class="btn btn-sm fw-semibold {{ !$hasChosenCash ? 'btn-wb' : 'btn-outline-wb' }}">
+                                    <i class="bi bi-bank me-1"></i> Transfer / QRIS
+                                </button>
+                                <button type="button"
+                                        id="btnChooseCash"
+                                        data-select-pay-tab="cash"
+                                        class="btn btn-sm fw-semibold {{ $hasChosenCash ? 'btn-wb' : 'btn-outline-wb' }}">
+                                    <i class="bi bi-cash-coin me-1"></i> Cash di Basecamp
+                                </button>
+                            </div>
 
-                                <div class="mb-3">
-                                    <label class="form-label small fw-semibold text-dark">Foto Bukti Transfer</label>
-                                    <input type="file" id="paymentProofInput" name="proof" class="form-control" accept="image/*" required>
-                                    <div id="paymentProofPreviewWrap" class="mt-2 d-none">
-                                        <div class="small text-muted mb-1">Pratinjau Bukti Transfer:</div>
-                                        <img id="paymentProofPreview" src="" alt="Pratinjau Bukti Transfer" class="rounded-3 border payment-preview-img">
+                            {{-- PANE 1: TRANSFER / QRIS --}}
+                            <div id="transferPaymentPane" class="{{ $hasChosenCash ? 'd-none' : '' }}">
+                                <div class="p-3 rounded-3 mb-4 small booking-rekening-box">
+                                    <div class="fw-bold text-dark mb-2">Rekening Tujuan Transfer</div>
+                                    <div class="d-flex flex-column gap-2">
+                                        @foreach ($accounts as $acc)
+                                            <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 bg-white rounded-3 p-2 border">
+                                                <div>
+                                                    <div class="fw-bold text-dark">{{ $acc['bank'] }}: {{ $acc['nomor'] }}</div>
+                                                    <div class="text-muted fs-xs">a.n. {{ $acc['atas_nama'] }}</div>
+                                                </div>
+                                                <button type="button"
+                                                        class="btn btn-outline-wb btn-sm rounded-pill px-3 py-1 btn-copy-text"
+                                                        data-copy-text="{{ $acc['nomor'] }}">
+                                                    <i class="bi bi-copy me-1"></i> <span class="copy-label">Salin</span>
+                                                </button>
+                                            </div>
+                                        @endforeach
+                                    </div>
+
+                                    @if (!empty($qris['enabled']) && !empty($qris['image']))
+                                        <div class="mt-3 pt-3 border-top text-center">
+                                            <div class="fw-bold text-dark mb-1">{{ $qris['label'] }}</div>
+                                            <img src="{{ asset('storage/' . ltrim($qris['image'], '/')) }}"
+                                                 alt="QRIS Pembayaran WB Adventure"
+                                                 class="rounded-3 border p-1 qris-customer-img">
+                                        </div>
+                                    @endif
+
+                                    <div class="text-muted mt-3">
+                                        @if ($totalPaid > 0 && $remainingAmount > 0)
+                                            Sudah terverifikasi <strong class="text-wb-green">Rp {{ number_format($totalPaid, 0, ',', '.') }}</strong>.
+                                            Sisa pelunasan: <strong class="text-wb-orange">Rp {{ number_format($remainingAmount, 0, ',', '.') }}</strong>
+                                        @elseif ($pendingPaid > 0)
+                                            Bukti pembayaran <strong class="text-warning-emphasis">Rp {{ number_format($pendingPaid, 0, ',', '.') }}</strong> sedang menunggu verifikasi Kasir.
+                                            @if ($estimatedAfterPending > 0)
+                                                Estimasi sisa pelunasan: <strong class="text-wb-orange">Rp {{ number_format($estimatedAfterPending, 0, ',', '.') }}</strong>
+                                            @endif
+                                        @else
+                                            Minimal DP ({{ $dpPersen }}%): <strong class="text-wb-orange">Rp {{ number_format($dpMinimal, 0, ',', '.') }}</strong>
+                                        @endif
                                     </div>
                                 </div>
 
-                                <div class="mb-4">
-                                    <label class="form-label small fw-semibold text-dark">Catatan Pembayaran (Opsional)</label>
-                                    <input type="text" name="note" class="form-control" placeholder="Contoh: Transfer DP via BCA a.n. Budi" value="{{ old('note') }}">
+                                <form action="{{ route('customer.booking.pay', $booking->id) }}" method="POST" enctype="multipart/form-data">
+                                    @csrf
+                                    <div class="mb-3">
+                                        <label class="form-label small fw-semibold text-dark">Nominal Transfer (Rp)</label>
+                                        <input type="number" name="amount" class="form-control" min="1000"
+                                               value="{{ old('amount', ($totalPaid > 0 || $pendingPaid > 0) && $estimatedAfterPending > 0 ? $estimatedAfterPending : $booking->total_price) }}" required>
+                                        <div class="form-text">
+                                            @if ($totalPaid > 0)
+                                                Sisa pelunasan saat ini adalah <strong>Rp {{ number_format($remainingAmount, 0, ',', '.') }}</strong>.
+                                            @elseif ($pendingPaid > 0 && $estimatedAfterPending > 0)
+                                                Sudah ada unggahan menunggu verifikasi Rp {{ number_format($pendingPaid, 0, ',', '.') }}. Estimasi sisa pelunasan: <strong>Rp {{ number_format($estimatedAfterPending, 0, ',', '.') }}</strong>.
+                                            @else
+                                                Isi <strong>{{ $dpMinimal }}</strong> untuk DP {{ $dpPersen }}% atau <strong>{{ $booking->total_price }}</strong> untuk Lunas.
+                                            @endif
+                                        </div>
+                                    </div>
+
+                                    <div class="mb-3">
+                                        <label class="form-label small fw-semibold text-dark">Foto Bukti Transfer</label>
+                                        <input type="file" id="paymentProofInput" name="proof" class="form-control" accept="image/*" required>
+                                        <div id="paymentProofPreviewWrap" class="mt-2 d-none">
+                                            <div class="small text-muted mb-1">Pratinjau Bukti Transfer:</div>
+                                            <img id="paymentProofPreview" src="" alt="Pratinjau Bukti Transfer" class="rounded-3 border payment-preview-img">
+                                        </div>
+                                    </div>
+
+                                    <div class="mb-4">
+                                        <label class="form-label small fw-semibold text-dark">Catatan Pembayaran (Opsional)</label>
+                                        <input type="text" name="note" class="form-control" placeholder="Contoh: Transfer DP via BCA a.n. Budi" value="{{ old('note') }}">
+                                    </div>
+
+                                    <button type="submit" class="btn btn-wb w-100 fw-semibold py-2 rounded-3">
+                                        Kirim Bukti Pembayaran
+                                    </button>
+                                </form>
+                            </div>
+
+                            {{-- PANE 2: CASH / TUNAI DI BASECAMP --}}
+                            <div id="cashPaymentPane" class="{{ $hasChosenCash ? '' : 'd-none' }}">
+                                @if ($hasChosenCash)
+                                    <div class="alert alert-success small mb-3">
+                                        <i class="bi bi-check-circle-fill me-1"></i>
+                                        Pilihan aktif: <strong>Bayar Cash (Tunai) di Basecamp</strong> sudah dicatat untuk Kasir. Kamu tetap bisa pindah ke tab Transfer / QRIS kapan saja jika berubah pikiran.
+                                    </div>
+                                @endif
+
+                                <div class="p-3 rounded-3 bg-light border small mb-3">
+                                    <div class="text-muted fs-xs">Nominal Pembayaran Tunai</div>
+                                    <div class="fs-5 fw-bold text-wb-orange mb-2">Rp {{ number_format($remainingAmount, 0, ',', '.') }}</div>
+                                    <div class="text-dark fw-semibold mb-1">Lokasi Basecamp:</div>
+                                    <div class="text-muted mb-2">{{ $operational['alamat_basecamp'] ?? 'Basecamp WB Adventure' }}</div>
+                                    <div class="text-dark fw-semibold mb-1">Jam Operasional:</div>
+                                    <div class="text-muted">{{ $operational['jam_operasional'] ?? '08.00 - 21.00 WIB' }}</div>
                                 </div>
 
-                                <button type="submit" class="btn btn-wb w-100 fw-semibold py-2 rounded-3">
-                                    Kirim Bukti Pembayaran
-                                </button>
-                            </form>
+                                <p class="text-muted fs-xs mb-3">
+                                    Siapkan uang tunai pas sesuai nominal di atas untuk diserahkan kepada Kasir saat pengambilan atau pengembalian alat.
+                                </p>
+
+                                <form action="{{ route('customer.booking.choose-cash', $booking->id) }}" method="POST">
+                                    @csrf
+                                    <button type="submit" class="btn btn-wb w-100 fw-semibold py-2 rounded-3">
+                                        <i class="bi bi-cash-coin me-1"></i> {{ $hasChosenCash ? 'Perbarui Konfirmasi Bayar Cash' : 'Konfirmasi Bayar Cash di Basecamp' }}
+                                    </button>
+                                </form>
+                            </div>
                         @endif
                     </div>
                 </div>

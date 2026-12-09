@@ -42,12 +42,27 @@ class CustomerDashboardController extends Controller
                 ->get()
                 ->groupBy('booking_id');
 
-        $riwayatSewa = $bookings->map(function ($b) use ($itemsByBooking, $paymentsByBooking) {
-            $items = $itemsByBooking->get($b->id, collect());
-            $latestPayment = $paymentsByBooking->get($b->id, collect())->first();
+        $penaltiesByBooking = empty($bookingIds)
+            ? collect()
+            : DB::table('penalties')
+                ->whereIn('booking_id', $bookingIds)
+                ->selectRaw('booking_id, SUM(amount) as total')
+                ->groupBy('booking_id')
+                ->pluck('total', 'booking_id');
 
-            $b->ringkasan_alat = $items->map(fn ($i) => $i->name . ' (' . $i->qty . 'x)')->implode(', ');
-            $b->payment_status = $latestPayment->status ?? null;
+        $riwayatSewa = $bookings->map(function ($b) use ($itemsByBooking, $paymentsByBooking, $penaltiesByBooking) {
+            $items       = $itemsByBooking->get($b->id, collect());
+            $payList     = $paymentsByBooking->get($b->id, collect());
+            $latestPayment = $payList->first();
+            $paidAmount  = (int) $payList->whereIn('status', ['valid', 'verified'])->sum('amount');
+            $penaltySum  = (int) ($penaltiesByBooking[$b->id] ?? 0);
+            $grandTotal  = (int) $b->total_price + $penaltySum;
+
+            $b->ringkasan_alat   = $items->map(fn ($i) => $i->name . ' (' . $i->qty . 'x)')->implode(', ');
+            $b->payment_status   = $latestPayment->status ?? null;
+            $b->paid_amount      = $paidAmount;
+            $b->penalty_total    = $penaltySum;
+            $b->remaining_amount = max(0, $grandTotal - $paidAmount);
             return $b;
         });
 
@@ -116,10 +131,11 @@ class CustomerDashboardController extends Controller
             return redirect()->route('customer.booking')->with('success', $nama . ' ditambahkan ke keranjang.');
         }
 
-        $user      = Auth::user();
-        $keranjang = session()->get('keranjang', []);
+        $user        = Auth::user();
+        $keranjang   = session()->get('keranjang', []);
+        $operational = Setting::operationalInfo();
 
-        return view('customer.booking', compact('user', 'keranjang'));
+        return view('customer.booking', compact('user', 'keranjang', 'operational'));
     }
 
     public function syncKeranjang(Request $request)
@@ -249,6 +265,31 @@ class CustomerDashboardController extends Controller
 
         $user = Auth::user();
 
+        $activePendingCount = DB::table('bookings')
+            ->where('user_id', $user->id)
+            ->whereIn('status', ['pending', 'menunggu_pembayaran', 'menunggu_verifikasi'])
+            ->count();
+
+        if ($activePendingCount >= 2) {
+            return back()->withInput()->with(
+                'error',
+                'Anda masih memiliki 2 pesanan yang menunggu pembayaran/verifikasi. Selesaikan atau batalkan pesanan sebelumnya terlebih dahulu.'
+            );
+        }
+
+        $cancelledTodayCount = DB::table('bookings')
+            ->where('user_id', $user->id)
+            ->whereIn('status', ['cancelled', 'dibatalkan'])
+            ->where('updated_at', '>=', now()->startOfDay())
+            ->count();
+
+        if ($cancelledTodayCount >= 3) {
+            return back()->withInput()->with(
+                'error',
+                "Akun Anda sementara dibatasi karena sudah membatalkan pesanan {$cancelledTodayCount} kali hari ini. Silakan hubungi Admin/Kasir via WhatsApp untuk pemesanan lebih lanjut."
+            );
+        }
+
         $bookingId = DB::transaction(function () use ($keranjang, $user, $startDate, $endDate, $totalDays, $jaminan, $request) {
             $preparedItems = [];
             $totalPrice    = 0;
@@ -367,16 +408,41 @@ class CustomerDashboardController extends Controller
             ->orderByDesc('id')
             ->get();
 
-        $paymentSummary = $this->resolvePaymentSummary($payments, (string) $booking->status);
+        $penalties = DB::table('penalties')
+            ->where('booking_id', $booking->id)
+            ->orderBy('id')
+            ->get();
+
+        $totalPaid        = (int) $payments->whereIn('status', ['valid', 'verified'])->sum('amount');
+        $pendingPaid      = (int) $payments->whereIn('status', ['pending', 'menunggu'])->sum('amount');
+        $totalPenalty     = (int) $penalties->sum('amount');
+        $grandTotal       = (int) $booking->total_price + $totalPenalty;
+        $remainingAmount  = max(0, $grandTotal - $totalPaid);
+        $estimatedAfterPending = max(0, $remainingAmount - $pendingPaid);
+
+        $paymentSummary = $this->resolvePaymentSummary($payments, (string) $booking->status, $grandTotal);
         $waBaseUrl      = $this->getAdminWhatsappUrl();
+        $accounts       = Setting::paymentAccounts();
+        $qris           = Setting::qrisInfo();
+        $operational    = Setting::operationalInfo();
 
         return view('customer.booking-detail', compact(
             'user',
             'booking',
             'items',
             'payments',
+            'penalties',
             'paymentSummary',
-            'waBaseUrl'
+            'totalPaid',
+            'pendingPaid',
+            'totalPenalty',
+            'grandTotal',
+            'remainingAmount',
+            'estimatedAfterPending',
+            'waBaseUrl',
+            'accounts',
+            'qris',
+            'operational'
         ));
     }
 
@@ -384,8 +450,8 @@ class CustomerDashboardController extends Controller
     {
         $booking = $this->findOwnedBookingOrFail($id);
 
-        if (in_array($booking->status, ['cancelled', 'dibatalkan', 'completed', 'selesai'], true)) {
-            return back()->with('error', 'Pesanan ini sudah selesai atau dibatalkan sehingga tidak dapat menerima bukti pembayaran.');
+        if (in_array($booking->status, ['cancelled', 'dibatalkan'], true)) {
+            return back()->with('error', 'Pesanan ini sudah dibatalkan sehingga tidak dapat menerima bukti pembayaran.');
         }
 
         $request->validate([
@@ -421,9 +487,15 @@ class CustomerDashboardController extends Controller
 
         $pendingStatuses   = ['pending', 'menunggu_pembayaran', 'menunggu_verifikasi'];
         $confirmedStatuses = ['confirmed', 'dikonfirmasi'];
+        $activePayStatuses = ['pending', 'menunggu', 'valid', 'verified'];
 
-        if (in_array($booking->status, $confirmedStatuses, true)) {
-            return back()->with('error', 'Pesanan yang sudah dikonfirmasi tidak dapat dibatalkan sepihak. Silakan gunakan tombol Ajukan Batal / Hubungi Admin.');
+        $hasActivePayment = DB::table('payments')
+            ->where('booking_id', $booking->id)
+            ->whereIn('status', $activePayStatuses)
+            ->exists();
+
+        if (in_array($booking->status, $confirmedStatuses, true) || $hasActivePayment) {
+            return back()->with('error', 'Pesanan yang sudah memiliki bukti pembayaran atau sudah dikonfirmasi tidak dapat dibatalkan sepihak. Silakan gunakan tombol Ajukan Batal / Hubungi Admin.');
         }
 
         if (!in_array($booking->status, $pendingStatuses, true)) {
@@ -438,13 +510,18 @@ class CustomerDashboardController extends Controller
 
         $alasan = trim((string) ($validated['alasan'] ?? ''));
 
-        $cancelled = DB::transaction(function () use ($booking, $pendingStatuses, $alasan) {
+        $cancelled = DB::transaction(function () use ($booking, $pendingStatuses, $activePayStatuses, $alasan) {
             $locked = DB::table('bookings')
                 ->where('id', $booking->id)
                 ->lockForUpdate()
                 ->first();
 
-            if (!$locked || !in_array($locked->status, $pendingStatuses, true)) {
+            $paymentUploaded = DB::table('payments')
+                ->where('booking_id', $booking->id)
+                ->whereIn('status', $activePayStatuses)
+                ->exists();
+
+            if (!$locked || !in_array($locked->status, $pendingStatuses, true) || $paymentUploaded) {
                 return false;
             }
 
@@ -469,6 +546,26 @@ class CustomerDashboardController extends Controller
             return back()->with('error', 'Status pesanan berubah dan tidak lagi dapat dibatalkan.');
         }
 
+        $cancelledTodayCount = DB::table('bookings')
+            ->where('user_id', $booking->user_id)
+            ->whereIn('status', ['cancelled', 'dibatalkan'])
+            ->where('updated_at', '>=', now()->startOfDay())
+            ->count();
+
+        if ($cancelledTodayCount >= 3) {
+            return back()->with(
+                'error',
+                "Pesanan {$booking->code} dibatalkan. Peringatan: Anda sudah membatalkan {$cancelledTodayCount} kali hari ini sehingga pemesanan mandiri dibatasi sementara hingga besok. Hubungi Admin/Kasir jika butuh bantuan."
+            );
+        }
+
+        if ($cancelledTodayCount === 2) {
+            return back()->with(
+                'success',
+                "Pesanan {$booking->code} berhasil dibatalkan. Perhatian: Anda sudah 2 kali membatalkan pesanan hari ini (batas maksimal 3 kali/hari)."
+            );
+        }
+
         return back()->with('success', "Pesanan {$booking->code} berhasil dibatalkan dan kuota stok alat telah dikembalikan.");
     }
 
@@ -476,8 +573,12 @@ class CustomerDashboardController extends Controller
     {
         $booking = $this->findOwnedBookingOrFail($id);
 
-        if (!in_array($booking->status, ['confirmed', 'dikonfirmasi'], true)) {
-            return back()->with('error', 'Pengajuan pembatalan resmi hanya berlaku untuk pesanan yang sudah terkonfirmasi.');
+        $isConfirmed = in_array($booking->status, ['confirmed', 'dikonfirmasi'], true);
+        $isPending   = in_array($booking->status, ['pending', 'menunggu_pembayaran', 'menunggu_verifikasi'], true);
+        $hasPayment  = $this->hasActivePayment($booking->id);
+
+        if (!$isConfirmed && !($isPending && $hasPayment)) {
+            return back()->with('error', 'Pengajuan pembatalan resmi hanya berlaku untuk pesanan yang sudah mengunggah bukti bayar atau sudah terkonfirmasi.');
         }
 
         $validated = $request->validate([
@@ -501,6 +602,199 @@ class CustomerDashboardController extends Controller
         return back()->with('success', "Pengajuan pembatalan untuk pesanan {$booking->code} telah dikirim. Silakan hubungi Admin/Kasir via WhatsApp untuk proses refund resmi.");
     }
 
+    public function chooseCashSettlement(int $id)
+    {
+        $booking = $this->findOwnedBookingOrFail($id);
+
+        if (in_array($booking->status, ['cancelled', 'dibatalkan'], true)) {
+            return back()->with('error', 'Pesanan ini sudah dibatalkan.');
+        }
+
+        $paid = (int) DB::table('payments')
+            ->where('booking_id', $booking->id)
+            ->whereIn('status', ['valid', 'verified'])
+            ->sum('amount');
+        $penalties = (int) DB::table('penalties')
+            ->where('booking_id', $booking->id)
+            ->sum('amount');
+        $remaining = max(0, ((int) $booking->total_price + $penalties) - $paid);
+
+        if ($remaining === 0) {
+            return back()->with('success', "Tagihan pesanan {$booking->code} sudah Lunas.");
+        }
+
+        $cleanParts = array_values(array_filter(
+            array_map('trim', explode('|', (string) ($booking->notes ?? ''))),
+            fn ($p) => $p !== '' && !Str::startsWith($p, '[Pilihan Pelanggan')
+        ));
+        $cleanParts[] = '[Pilihan Pelanggan - ' . now()->format('d/m/Y H:i') . ']: Pelunasan Rp '
+            . number_format($remaining, 0, ',', '.') . ' secara Cash (Tunai) di Basecamp';
+
+        DB::table('bookings')
+            ->where('id', $booking->id)
+            ->update([
+                'notes'      => implode(' | ', $cleanParts),
+                'updated_at' => now(),
+            ]);
+
+        return back()->with(
+            'success',
+            'Pilihan pelunasan Cash (Tunai) sebesar Rp ' . number_format($remaining, 0, ',', '.') . ' di basecamp telah dicatat untuk Kasir.'
+        );
+    }
+
+    public function editBooking(int $id)
+    {
+        $user    = Auth::user();
+        $booking = $this->findOwnedBookingOrFail($id);
+
+        if (!$this->canSelfEditBooking($booking)) {
+            return redirect()->route('customer.booking.show', $booking->id)
+                ->with('error', 'Pesanan yang sudah mengunggah bukti bayar atau sudah diproses tidak dapat diubah langsung.');
+        }
+
+        $currentQtyMap = DB::table('booking_items')
+            ->where('booking_id', $booking->id)
+            ->pluck('qty', 'equipment_id')
+            ->map(fn ($qty) => (int) $qty)
+            ->all();
+
+        $bookedMap = Equipment::activeBookedQuantities($booking->start_date, $booking->end_date);
+
+        $equipments = Equipment::with('category')
+            ->where('is_active', true)
+            ->orderBy('name')
+            ->get()
+            ->map(function (Equipment $eq) use ($bookedMap, $currentQtyMap) {
+                $bookedOthers = max(0, (int) ($bookedMap[$eq->id] ?? 0) - (int) ($currentQtyMap[$eq->id] ?? 0));
+                $eq->available_stock = max(0, (int) $eq->stock_total - $bookedOthers);
+                return $eq;
+            });
+
+        [$jaminanValue, $catatanValue] = $this->parseBookingNotes((string) ($booking->notes ?? ''));
+        $operational = Setting::operationalInfo();
+
+        return view('customer.booking-edit', compact(
+            'user',
+            'booking',
+            'equipments',
+            'currentQtyMap',
+            'jaminanValue',
+            'catatanValue',
+            'operational'
+        ));
+    }
+
+    public function updateBooking(Request $request, int $id)
+    {
+        $booking = $this->findOwnedBookingOrFail($id);
+
+        if (!$this->canSelfEditBooking($booking)) {
+            return redirect()->route('customer.booking.show', $booking->id)
+                ->with('error', 'Pesanan yang sudah mengunggah bukti bayar atau sudah diproses tidak dapat diubah langsung.');
+        }
+
+        $validated = $request->validate([
+            'tanggal_sewa'    => ['required', 'date', 'after_or_equal:today'],
+            'tanggal_kembali' => ['required', 'date', 'after:tanggal_sewa'],
+            'jaminan'         => ['required', 'string', 'max:100'],
+            'catatan'         => ['nullable', 'string', 'max:500'],
+            'items'           => ['required', 'array'],
+            'items.*'         => ['nullable', 'integer', 'min:0'],
+        ], [
+            'tanggal_sewa.after_or_equal' => 'Tanggal ambil tidak boleh sebelum hari ini.',
+            'tanggal_kembali.after'       => 'Tanggal kembali minimal 1 hari setelah tanggal ambil.',
+        ]);
+
+        $selectedItems = collect($validated['items'])
+            ->map(fn ($qty) => (int) $qty)
+            ->filter(fn ($qty) => $qty > 0);
+
+        if ($selectedItems->isEmpty()) {
+            return back()->withInput()->with('error', 'Pilih minimal 1 unit alat untuk menyimpan perubahan pesanan.');
+        }
+
+        $startDate = Carbon::parse($validated['tanggal_sewa'])->toDateString();
+        $endDate   = Carbon::parse($validated['tanggal_kembali'])->toDateString();
+        $totalDays = max(1, Carbon::parse($startDate)->diffInDays(Carbon::parse($endDate)));
+
+        $notes = 'Jaminan: ' . trim($validated['jaminan']);
+        if (!empty($validated['catatan'])) {
+            $notes .= ' | Catatan: ' . trim($validated['catatan']);
+        }
+
+        DB::transaction(function () use ($booking, $selectedItems, $startDate, $endDate, $totalDays, $notes) {
+            $locked = DB::table('bookings')->where('id', $booking->id)->lockForUpdate()->first();
+            if (!$locked || !$this->canSelfEditBooking($locked)) {
+                throw ValidationException::withMessages([
+                    'items' => 'Status pesanan berubah sehingga tidak lagi dapat diedit.',
+                ]);
+            }
+
+            $preparedItems = [];
+            $totalPrice    = 0;
+
+            foreach ($selectedItems as $equipmentId => $qty) {
+                $equipment = Equipment::where('is_active', true)->findOrFail($equipmentId);
+
+                $bookedQty = DB::table('booking_items')
+                    ->join('bookings', 'booking_items.booking_id', '=', 'bookings.id')
+                    ->where('booking_items.equipment_id', $equipment->id)
+                    ->where('bookings.id', '!=', $booking->id)
+                    ->whereIn('bookings.status', Equipment::ACTIVE_BOOKING_STATUSES)
+                    ->where('bookings.start_date', '<', $endDate)
+                    ->where('bookings.end_date', '>', $startDate)
+                    ->sum('booking_items.qty');
+
+                $sisaStok = max(0, (int) $equipment->stock_total - (int) $bookedQty);
+
+                if ($qty > $sisaStok) {
+                    throw ValidationException::withMessages([
+                        'items' => "Stok {$equipment->name} pada jadwal tersebut hanya tersisa {$sisaStok} unit.",
+                    ]);
+                }
+
+                $subtotal    = (int) $equipment->price_per_day * $qty * $totalDays;
+                $totalPrice += $subtotal;
+
+                $preparedItems[] = [
+                    'equipment_id'  => $equipment->id,
+                    'qty'           => $qty,
+                    'price_per_day' => (int) $equipment->price_per_day,
+                    'subtotal'      => $subtotal,
+                ];
+            }
+
+            DB::table('booking_items')->where('booking_id', $booking->id)->delete();
+
+            foreach ($preparedItems as $row) {
+                DB::table('booking_items')->insert([
+                    'booking_id'    => $booking->id,
+                    'equipment_id'  => $row['equipment_id'],
+                    'qty'           => $row['qty'],
+                    'price_per_day' => $row['price_per_day'],
+                    'subtotal'      => $row['subtotal'],
+                    'created_at'    => now(),
+                    'updated_at'    => now(),
+                ]);
+            }
+
+            DB::table('bookings')
+                ->where('id', $booking->id)
+                ->update([
+                    'start_date'  => $startDate,
+                    'end_date'    => $endDate,
+                    'total_days'  => $totalDays,
+                    'total_price' => $totalPrice,
+                    'notes'       => $notes,
+                    'updated_at'  => now(),
+                ]);
+        });
+
+        return redirect()->route('customer.booking.show', $booking->id)
+            ->with('success', "Pesanan {$booking->code} berhasil diperbarui tanpa memengaruhi batas pembatalan harian.");
+    }
+
     private function findOwnedBookingOrFail(int $id): object
     {
         $booking = DB::table('bookings')->where('id', $id)->first();
@@ -510,16 +804,69 @@ class CustomerDashboardController extends Controller
         return $booking;
     }
 
-    private function resolvePaymentSummary($payments, string $bookingStatus = ''): array
+    private function hasActivePayment(int $bookingId): bool
     {
-        if ($payments->contains(fn ($p) => in_array($p->status, ['valid', 'verified'], true))) {
+        return DB::table('payments')
+            ->where('booking_id', $bookingId)
+            ->whereIn('status', ['pending', 'menunggu', 'valid', 'verified'])
+            ->exists();
+    }
+
+    private function canSelfEditBooking(object $booking): bool
+    {
+        $pendingStatuses = ['pending', 'menunggu_pembayaran', 'menunggu_verifikasi'];
+
+        return in_array($booking->status, $pendingStatuses, true)
+            && !$this->hasActivePayment((int) $booking->id);
+    }
+
+    private function parseBookingNotes(string $notes): array
+    {
+        $jaminan = '';
+        $catatan = '';
+
+        foreach (explode('|', $notes) as $part) {
+            $trimmed = trim($part);
+            if (Str::startsWith($trimmed, 'Jaminan:')) {
+                $jaminan = trim(Str::after($trimmed, 'Jaminan:'));
+            } elseif (Str::startsWith($trimmed, 'Catatan:')) {
+                $catatan = trim(Str::after($trimmed, 'Catatan:'));
+            }
+        }
+
+        return [$jaminan ?: 'KTP Asli', $catatan];
+    }
+
+    private function resolvePaymentSummary($payments, string $bookingStatus = '', int $grandTotal = 0): array
+    {
+        $paidAmount = (int) $payments->whereIn('status', ['valid', 'verified'])->sum('amount');
+        $latest     = $payments->first();
+        $hasPendingUpload = $latest && in_array($latest->status, ['pending', 'menunggu'], true);
+
+        if ($paidAmount > 0) {
+            if ($grandTotal > 0 && $paidAmount >= $grandTotal) {
+                return [
+                    'label' => 'Lunas',
+                    'class' => 'bg-success bg-opacity-10 text-success',
+                ];
+            }
+
+            if ($hasPendingUpload) {
+                return [
+                    'label' => 'DP Terverifikasi • Menunggu Cek Pelunasan',
+                    'class' => 'bg-warning bg-opacity-10 text-warning-emphasis',
+                ];
+            }
+
+            $sisa = max(0, $grandTotal - $paidAmount);
             return [
-                'label' => 'Pembayaran Terverifikasi',
-                'class' => 'bg-success bg-opacity-10 text-success',
+                'label' => $sisa > 0
+                    ? 'DP Terverifikasi (Sisa Rp ' . number_format($sisa, 0, ',', '.') . ')'
+                    : 'Pembayaran Terverifikasi',
+                'class' => 'bg-info bg-opacity-10 text-info-emphasis',
             ];
         }
 
-        $latest = $payments->first();
         if (!$latest) {
             if (in_array($bookingStatus, ['cancelled', 'dibatalkan'], true)) {
                 return [
@@ -549,12 +896,6 @@ class CustomerDashboardController extends Controller
 
     private function getAdminWhatsappUrl(): string
     {
-        $raw = (string) Setting::get('whatsapp', '6281234567890');
-        $digits = preg_replace('/\D+/', '', $raw) ?: '6281234567890';
-        if (str_starts_with($digits, '0')) {
-            $digits = '62' . substr($digits, 1);
-        }
-
-        return 'https://wa.me/' . $digits;
+        return Setting::whatsappUrl();
     }
 }
