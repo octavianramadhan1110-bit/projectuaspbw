@@ -79,8 +79,8 @@ body {
     background-color: #FFFFFF;
     border: 1px solid var(--wb-border);
     border-radius: 999px;
-    padding: 0.45rem 0.95rem;
-    font-size: 0.82rem;
+    padding: 0.4rem 0.9rem;
+    font-size: 0.8rem;
     font-weight: 500;
     color: #374151;
 }
@@ -98,7 +98,7 @@ body {
 
 .owner-stat-card:hover {
     transform: translateY(-2px);
-    box-shadow: 0 12px 26px rgba(15, 23, 42, 0.06);
+    box-shadow: 0 12px 24px rgba(15, 23, 42, 0.05);
 }
 
 /* Hero Card KPI 1 (Dark Forest Green Theme) */
@@ -106,37 +106,37 @@ body {
     background: linear-gradient(145deg, var(--wb-green-dark) 0%, var(--wb-green) 100%);
     border-radius: 16px;
     color: #FFFFFF;
-    box-shadow: 0 12px 24px rgba(21, 41, 27, 0.18);
+    box-shadow: 0 10px 22px rgba(21, 41, 27, 0.16);
     transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
 
 .owner-hero-card:hover {
     transform: translateY(-2px);
-    box-shadow: 0 16px 30px rgba(21, 41, 27, 0.24);
+    box-shadow: 0 14px 26px rgba(21, 41, 27, 0.22);
 }
 
 .owner-hero-icon {
-    width: 40px;
-    height: 40px;
-    border-radius: 11px;
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
     background-color: rgba(242, 101, 34, 0.18);
     color: var(--wb-orange-light);
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    font-size: 1.1rem;
+    font-size: 1rem;
 }
 
 .owner-hero-badge {
-    background-color: rgba(255, 255, 255, 0.12);
+    background-color: rgba(255, 255, 255, 0.14);
     color: #E5E7EB;
     font-weight: 500;
-    font-size: 0.72rem;
+    font-size: 0.7rem;
 }
 
 .owner-hero-label {
     color: rgba(255, 255, 255, 0.78);
-    font-size: 0.85rem;
+    font-size: 0.75rem;
     font-weight: 500;
 }
 
@@ -145,23 +145,34 @@ body {
 }
 
 .owner-kpi-icon {
-    width: 40px;
-    height: 40px;
-    border-radius: 11px;
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    font-size: 1.1rem;
+    font-size: 1rem;
+    flex-shrink: 0;
+}
+
+.owner-mini-icon {
+    width: 30px;
+    height: 30px;
+    border-radius: 8px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.9rem;
     flex-shrink: 0;
 }
 
 .owner-sparkline-box {
-    width: 86px;
-    height: 36px;
+    width: 78px;
+    height: 30px;
     flex-shrink: 0;
 }
 
-/* Switch & Range Controls Grafik Utama */
+/* Switch, Preset Pills & Range Controls */
 .owner-pill-switch {
     display: inline-flex;
     background-color: #F3F4F6;
@@ -174,9 +185,9 @@ body {
     border: 0;
     background: transparent;
     color: #4B5563;
-    font-size: 0.8rem;
+    font-size: 0.78rem;
     font-weight: 600;
-    padding: 0.35rem 0.9rem;
+    padding: 0.32rem 0.85rem;
     border-radius: 999px;
     transition: all 0.15s ease;
 }
@@ -186,26 +197,53 @@ body {
     color: #FFFFFF;
 }
 
+.owner-preset-btn {
+    border: 1px solid var(--wb-border);
+    background-color: #FFFFFF;
+    color: #4B5563;
+    font-size: 0.75rem;
+    font-weight: 600;
+    padding: 0.25rem 0.75rem;
+    border-radius: 999px;
+    transition: all 0.15s ease;
+}
+
+.owner-preset-btn:hover {
+    border-color: var(--wb-green);
+    color: var(--wb-green);
+}
+
+.owner-preset-btn.active {
+    background-color: var(--wb-green-soft);
+    border-color: var(--wb-green);
+    color: var(--wb-green);
+}
+
 .owner-range-select {
     width: auto;
     border-radius: 999px;
-    font-size: 0.8rem;
+    font-size: 0.78rem;
     font-weight: 500;
-    padding-left: 0.9rem;
-    padding-right: 2rem;
+    padding-left: 0.85rem;
+    padding-right: 1.9rem;
+}
+
+.owner-search-box {
+    width: 260px;
+    max-width: 100%;
 }
 
 .owner-main-chart-wrap {
     position: relative;
-    height: 255px;
+    height: 245px;
     width: 100%;
 }
 
-/* Donut Chart & Legend */
+/* Donut Chart & Legenda Vertikal Minimalis */
 .owner-donut-wrap {
     position: relative;
-    width: 155px;
-    height: 155px;
+    width: 124px;
+    height: 124px;
 }
 
 .owner-donut-center {
@@ -219,8 +257,8 @@ body {
 }
 
 .owner-legend-dot {
-    width: 10px;
-    height: 10px;
+    width: 9px;
+    height: 9px;
     border-radius: 50%;
     flex-shrink: 0;
 }
@@ -231,10 +269,68 @@ body {
 .owner-dot-3 { background-color: #2D6A4F; }
 .owner-dot-4 { background-color: #94A3B8; }
 
+.owner-category-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+}
+
+.owner-category-row {
+    padding: 0.22rem 0;
+    border-bottom: 1px dashed #F3F4F6;
+}
+
+.owner-category-row:last-child {
+    border-bottom: 0;
+}
+
+.owner-cat-pct {
+    min-width: 36px;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+}
+
+/* Tabel Modern Tanpa Garis Vertikal */
+.owner-table {
+    border-collapse: separate;
+    border-spacing: 0;
+}
+
+.owner-table thead th {
+    background-color: #F9FAFB;
+    color: #6B7280;
+    font-size: 0.71rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    border-top: 1px solid var(--wb-border);
+    border-bottom: 1px solid var(--wb-border);
+    padding: 0.7rem 0.75rem;
+    white-space: nowrap;
+}
+
+.owner-table tbody td {
+    padding: 0.75rem;
+    border-bottom: 1px solid #F3F4F6;
+    vertical-align: middle;
+}
+
+.owner-table tbody tr:last-child td {
+    border-bottom: 0;
+}
+
+.owner-table tfoot td {
+    background-color: #F8FAFC;
+    font-weight: 700;
+    padding: 0.75rem;
+    border-top: 2px solid var(--wb-border);
+    border-bottom: 0;
+}
+
 /* Thumbnail Alat & Avatar Pelanggan */
 .owner-eq-thumb {
-    width: 40px;
-    height: 40px;
+    width: 38px;
+    height: 38px;
     border-radius: 10px;
     object-fit: cover;
     border: 1px solid var(--wb-border);
@@ -242,49 +338,69 @@ body {
 }
 
 .owner-eq-thumb-placeholder {
-    width: 40px;
-    height: 40px;
+    width: 38px;
+    height: 38px;
     border-radius: 10px;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    font-size: 1.05rem;
+    font-size: 1rem;
     flex-shrink: 0;
 }
 
 .owner-avatar-circle {
-    width: 38px;
-    height: 38px;
+    width: 36px;
+    height: 36px;
     border-radius: 50%;
     background-color: var(--wb-orange-soft);
     color: var(--wb-orange);
     font-weight: 700;
-    font-size: 0.8rem;
+    font-size: 0.78rem;
     display: inline-flex;
     align-items: center;
     justify-content: center;
     flex-shrink: 0;
 }
 
-.owner-print-header {
-    border-bottom: 2px solid var(--wb-green);
+/* Elemen Dokumen Cetak Resmi */
+.owner-print-letterhead {
+    border-bottom: 2px solid #111827;
 }
 
 .owner-print-logo {
-    height: 46px;
+    height: 48px;
     object-fit: contain;
 }
 
+.owner-print-summary-table th {
+    background-color: #F3F4F6 !important;
+    font-size: 8.5pt;
+    text-transform: uppercase;
+}
+
+.owner-print-summary-table td {
+    font-size: 10.5pt;
+}
+
+.owner-signature-space {
+    height: 58px;
+}
+
 .col-no {
-    width: 48px;
+    width: 44px;
 }
 
 /* Aturan Cetak Laporan (Print / Save as PDF) */
 @media print {
+    @page {
+        size: A4 portrait;
+        margin: 14mm 12mm;
+    }
+
     body {
         background-color: #FFFFFF !important;
-        color: #000000 !important;
-        font-size: 11pt;
+        color: #111827 !important;
+        font-size: 10pt;
     }
 
     .no-print,
@@ -293,6 +409,14 @@ body {
     .offcanvas,
     .alert {
         display: none !important;
+    }
+
+    .owner-report-section {
+        display: block !important;
+        border: 0 !important;
+        border-radius: 0 !important;
+        padding: 0 !important;
+        margin-bottom: 18px !important;
     }
 
     .owner-main-wrap {
@@ -305,20 +429,23 @@ body {
         padding: 0 !important;
     }
 
-    .card-clean {
-        border: 1px solid #D1D5DB !important;
-        border-radius: 6px !important;
-        box-shadow: none !important;
-        break-inside: avoid;
+    .owner-table {
+        border-collapse: collapse !important;
+        font-size: 8.8pt;
     }
 
-    .table {
-        font-size: 9.5pt;
+    .owner-table thead th,
+    .owner-table tbody td,
+    .owner-table tfoot td {
+        border: 1px solid #9CA3AF !important;
+        padding: 5px 6px !important;
     }
 
     .badge {
-        border: 1px solid #9CA3AF !important;
+        border: 0 !important;
+        padding: 0 !important;
         color: #111827 !important;
         background: transparent !important;
+        font-weight: 600;
     }
 }
