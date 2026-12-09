@@ -15,11 +15,13 @@ class Setting extends Model
         return static::where('key', $key)->value('value') ?? $default;
     }
 
-    /** Ambil nomor WhatsApp Admin dalam format digit internasional (awalan 62). */
-    public static function whatsappDigits(string $default = '6282151986621'): string
+    /** Normalisasi nomor HP/WA lokal (08...) menjadi digit internasional awalan 62. */
+    public static function formatWhatsappDigits(?string $raw, string $default = ''): string
     {
-        $raw = (string) (static::get('no_wa') ?: static::get('whatsapp') ?: $default);
-        $digits = preg_replace('/\D+/', '', $raw) ?: $default;
+        $digits = preg_replace('/\D+/', '', (string) $raw);
+        if ($digits === '') {
+            return $default;
+        }
 
         if (str_starts_with($digits, '0')) {
             $digits = '62' . substr($digits, 1);
@@ -28,10 +30,31 @@ class Setting extends Model
         return $digits;
     }
 
+    /** Ambil nomor WhatsApp Admin dalam format digit internasional (awalan 62). */
+    public static function whatsappDigits(string $default = '6282151986621'): string
+    {
+        $raw = (string) (static::get('no_wa') ?: static::get('whatsapp') ?: $default);
+
+        return static::formatWhatsappDigits($raw, $default);
+    }
+
     /** URL wa.me Admin untuk konfirmasi dan bantuan pelanggan. */
     public static function whatsappUrl(string $default = '6282151986621'): string
     {
         return 'https://wa.me/' . static::whatsappDigits($default);
+    }
+
+    /** Bentuk tautan wa.me ke nomor tertentu lengkap dengan teks pesan otomatis (opsional). */
+    public static function whatsappUrlFor(?string $phone, string $message = ''): ?string
+    {
+        $digits = static::formatWhatsappDigits($phone);
+        if (strlen($digits) < 9) {
+            return null;
+        }
+
+        $url = 'https://wa.me/' . $digits;
+
+        return $message !== '' ? $url . '?text=' . rawurlencode($message) : $url;
     }
 
     /** Format tampilan nomor WhatsApp lokal (08xx-xxxx-xxxx) untuk footer publik. */
