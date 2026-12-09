@@ -62,7 +62,10 @@
                         </div>
                     @endif
                     <span class="badge position-absolute top-0 start-0 m-2 badge-stok-admin">
-                        Stok: {{ $item->stock_total }}
+                        Siap: {{ $item->available_stock ?? $item->stock_total }} / {{ $item->stock_total }}
+                        @if (($item->booked_stock ?? 0) > 0)
+                            &bull; {{ $item->booked_stock }} disewa
+                        @endif
                     </span>
                     <span class="badge position-absolute top-0 end-0 m-2 {{ $item->is_active ? 'bg-success' : 'bg-secondary' }}">
                         {{ $item->is_active ? 'Aktif' : 'Nonaktif' }}

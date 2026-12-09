@@ -53,6 +53,7 @@
                     <th>Email</th>
                     <th>No. HP / WA</th>
                     <th>Role</th>
+                    <th>Aktivitas</th>
                     <th>Terdaftar</th>
                     <th class="text-end col-actions">Aksi</th>
                 </tr>
@@ -72,6 +73,18 @@
                         <td>{{ $u->email }}</td>
                         <td>{{ $u->no_hp ?: '-' }}</td>
                         <td><span class="badge text-uppercase {{ $badgeColor }}">{{ $u->role }}</span></td>
+                        <td>
+                            @if ($u->role === 'pelanggan')
+                                <span class="text-muted">{{ $u->booking_count ?? 0 }} booking</span>
+                                @if (($u->cancel_count ?? 0) >= 3)
+                                    <span class="badge bg-danger-subtle text-danger-emphasis ms-1">
+                                        Sering Batal ({{ $u->cancel_count }}x)
+                                    </span>
+                                @endif
+                            @else
+                                <span class="text-muted">Akun Staf</span>
+                            @endif
+                        </td>
                         <td class="text-muted">{{ $u->created_at?->format('d M Y') }}</td>
                         <td class="text-end">
                             <button type="button" class="btn btn-sm btn-outline-primary" data-bs-toggle="modal" data-bs-target="#editUserModal{{ $u->id }}">
@@ -91,7 +104,7 @@
                     </tr>
                 @empty
                     <tr>
-                        <td colspan="6" class="text-center text-muted py-4">Data pengguna tidak ditemukan.</td>
+                        <td colspan="7" class="text-center text-muted py-4">Data pengguna tidak ditemukan.</td>
                     </tr>
                 @endforelse
             </tbody>

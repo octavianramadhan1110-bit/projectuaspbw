@@ -8,11 +8,18 @@ use App\Models\Equipment;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 
+/**
+ * Mengelola data inventaris alat, harga sewa, stok gudang, dan status aktif katalog.
+ */
 class EquipmentController extends Controller
 {
+    /**
+     * Tampilkan daftar inventaris alat beserta filter kategori dan stok siap sewa real-time.
+     */
     public function index(Request $request)
     {
-        $categories = Category::orderBy('name')->get();
+        $categories       = Category::orderBy('name')->get();
+        $bookedQuantities = Equipment::activeBookedQuantities();
 
         $query = Equipment::with('category')->latest();
 
@@ -21,14 +28,23 @@ class EquipmentController extends Controller
         }
 
         if ($request->filled('q')) {
-            $query->where('name', 'like', '%' . $request->q . '%');
+            $query->where('name', 'like', '%' . trim((string) $request->q) . '%');
         }
 
-        $equipment = $query->get();
+        $equipment = $query->get()->map(function (Equipment $item) use ($bookedQuantities) {
+            $booked                = (int) ($bookedQuantities[$item->id] ?? 0);
+            $item->booked_stock    = $booked;
+            $item->available_stock = max(0, (int) $item->stock_total - $booked);
+
+            return $item;
+        });
 
         return view('admin.equipment.index', compact('equipment', 'categories'));
     }
 
+    /**
+     * Simpan data alat baru beserta upload foto opsional ke storage publik.
+     */
     public function store(Request $request)
     {
         $validated = $request->validate([
@@ -41,14 +57,13 @@ class EquipmentController extends Controller
             'is_active'     => 'nullable|boolean',
         ]);
 
-        $photoPath = null;
-        if ($request->hasFile('photo')) {
-            $photoPath = $request->file('photo')->store('equipment', 'public');
-        }
+        $photoPath = $request->hasFile('photo')
+            ? $request->file('photo')->store('equipment', 'public')
+            : null;
 
         Equipment::create([
             'category_id'   => $validated['category_id'],
-            'name'          => $validated['name'],
+            'name'          => trim($validated['name']),
             'description'   => $validated['description'] ?? null,
             'price_per_day' => $validated['price_per_day'],
             'stock_total'   => $validated['stock_total'],
@@ -59,6 +74,9 @@ class EquipmentController extends Controller
         return back()->with('success', 'Alat baru berhasil ditambahkan ke inventaris.');
     }
 
+    /**
+     * Perbarui data alat dan ganti foto lama di storage jika diunggah ulang.
+     */
     public function update(Request $request, Equipment $equipment)
     {
         $validated = $request->validate([
@@ -80,7 +98,7 @@ class EquipmentController extends Controller
 
         $equipment->update([
             'category_id'   => $validated['category_id'],
-            'name'          => $validated['name'],
+            'name'          => trim($validated['name']),
             'description'   => $validated['description'] ?? null,
             'price_per_day' => $validated['price_per_day'],
             'stock_total'   => $validated['stock_total'],
@@ -91,6 +109,9 @@ class EquipmentController extends Controller
         return back()->with('success', 'Data alat berhasil diperbarui.');
     }
 
+    /**
+     * Hapus data alat jika belum memiliki riwayat transaksi penyewaan.
+     */
     public function destroy(Equipment $equipment)
     {
         if ($equipment->bookingItems()->exists()) {

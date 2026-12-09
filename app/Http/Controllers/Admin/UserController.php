@@ -9,8 +9,14 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rule;
 
+/**
+ * Mengelola akun pengguna sistem (Owner, Admin, Kasir, dan Pelanggan).
+ */
 class UserController extends Controller
 {
+    /**
+     * Tampilkan daftar pengguna beserta filter role, pencarian, dan ringkasan aktivitas booking.
+     */
     public function index(Request $request)
     {
         $query = User::latest();
@@ -20,7 +26,7 @@ class UserController extends Controller
         }
 
         if ($request->filled('q')) {
-            $search = $request->q;
+            $search = trim((string) $request->q);
             $query->where(function ($q) use ($search) {
                 $q->where('name', 'like', "%{$search}%")
                   ->orWhere('email', 'like', "%{$search}%")
@@ -29,6 +35,31 @@ class UserController extends Controller
         }
 
         $users = $query->get();
+
+        $userIds = $users->pluck('id')->all();
+        $bookingCounts = empty($userIds)
+            ? collect()
+            : DB::table('bookings')
+                ->whereIn('user_id', $userIds)
+                ->selectRaw('user_id, COUNT(*) as total')
+                ->groupBy('user_id')
+                ->pluck('total', 'user_id');
+
+        $cancelCounts = empty($userIds)
+            ? collect()
+            : DB::table('bookings')
+                ->whereIn('user_id', $userIds)
+                ->whereIn('status', ['cancelled', 'dibatalkan'])
+                ->selectRaw('user_id, COUNT(*) as total')
+                ->groupBy('user_id')
+                ->pluck('total', 'user_id');
+
+        $users = $users->map(function (User $user) use ($bookingCounts, $cancelCounts) {
+            $user->booking_count = (int) ($bookingCounts[$user->id] ?? 0);
+            $user->cancel_count  = (int) ($cancelCounts[$user->id] ?? 0);
+
+            return $user;
+        });
 
         $roleCounts = [
             'all'       => User::count(),
@@ -41,6 +72,9 @@ class UserController extends Controller
         return view('admin.users.index', compact('users', 'roleCounts'));
     }
 
+    /**
+     * Simpan akun pengguna atau staf baru.
+     */
     public function store(Request $request)
     {
         $validated = $request->validate([
@@ -55,8 +89,8 @@ class UserController extends Controller
         ]);
 
         User::create([
-            'name'     => $validated['name'],
-            'email'    => $validated['email'],
+            'name'     => trim($validated['name']),
+            'email'    => trim($validated['email']),
             'no_hp'    => $validated['no_hp'] ?? null,
             'role'     => $validated['role'],
             'password' => Hash::make($validated['password']),
@@ -65,6 +99,9 @@ class UserController extends Controller
         return back()->with('success', 'Akun pengguna baru berhasil ditambahkan.');
     }
 
+    /**
+     * Perbarui profil, role akses, atau password pengguna.
+     */
     public function update(Request $request, User $user)
     {
         $validated = $request->validate([
@@ -79,8 +116,8 @@ class UserController extends Controller
         ]);
 
         $data = [
-            'name'  => $validated['name'],
-            'email' => $validated['email'],
+            'name'  => trim($validated['name']),
+            'email' => trim($validated['email']),
             'no_hp' => $validated['no_hp'] ?? null,
             'role'  => $validated['role'],
         ];
@@ -94,6 +131,9 @@ class UserController extends Controller
         return back()->with('success', 'Data pengguna berhasil diperbarui.');
     }
 
+    /**
+     * Hapus akun jika bukan akun yang sedang login dan tidak terkait jejak transaksi.
+     */
     public function destroy(User $user)
     {
         if ($user->id === auth()->id()) {
@@ -101,10 +141,11 @@ class UserController extends Controller
         }
 
         $hasTransactions = DB::table('bookings')->where('user_id', $user->id)->exists()
-            || DB::table('payments')->where('verified_by', $user->id)->exists();
+            || DB::table('payments')->where('verified_by', $user->id)->exists()
+            || DB::table('penalties')->where('created_by', $user->id)->exists();
 
         if ($hasTransactions) {
-            return back()->with('error', 'Akun tidak dapat dihapus karena masih terkait riwayat transaksi booking.');
+            return back()->with('error', 'Akun tidak dapat dihapus karena masih terkait riwayat transaksi atau verifikasi.');
         }
 
         $user->delete();
