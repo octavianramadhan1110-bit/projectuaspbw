@@ -30,6 +30,8 @@ Route::middleware('auth')->group(function () {
 // Owner
 Route::middleware(['auth', 'role:owner'])->prefix('owner')->name('owner.')->group(function () {
     Route::get('/dashboard', [OwnerDashboardController::class, 'index'])->name('dashboard');
+    Route::get('/laporan', [OwnerDashboardController::class, 'report'])->name('report');
+    Route::get('/laporan/export-csv', [OwnerDashboardController::class, 'exportCsv'])->name('report.export-csv');
 });
 
 // Admin (Dashboard, Inventaris Alat, Kategori, Manajemen User, Pengaturan)
