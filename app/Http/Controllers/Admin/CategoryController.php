@@ -7,8 +7,14 @@ use App\Models\Category;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 
+/**
+ * Mengelola data master kategori perlengkapan outdoor.
+ */
 class CategoryController extends Controller
 {
+    /**
+     * Tampilkan seluruh kategori beserta jumlah jenis alat dan total unit stoknya.
+     */
     public function index()
     {
         $categories = Category::withCount('equipment')
@@ -19,9 +25,12 @@ class CategoryController extends Controller
         return view('admin.categories.index', compact('categories'));
     }
 
+    /**
+     * Simpan kategori baru ke database.
+     */
     public function store(Request $request)
     {
-        $validated =$request->validate([
+        $validated = $request->validate([
             'name' => 'required|string|max:100|unique:categories,name',
         ], [
             'name.required' => 'Nama kategori wajib diisi.',
@@ -29,16 +38,19 @@ class CategoryController extends Controller
         ]);
 
         Category::create([
-            'name' => $validated['name'],
+            'name' => trim($validated['name']),
             'slug' => Str::slug($validated['name']),
         ]);
 
         return back()->with('success', 'Kategori baru berhasil ditambahkan.');
     }
 
-    public function update(Request $request, Category$category)
+    /**
+     * Perbarui nama dan slug kategori yang sudah ada.
+     */
+    public function update(Request $request, Category $category)
     {
-        $validated =$request->validate([
+        $validated = $request->validate([
             'name' => 'required|string|max:100|unique:categories,name,' . $category->id,
         ], [
             'name.required' => 'Nama kategori wajib diisi.',
@@ -46,13 +58,16 @@ class CategoryController extends Controller
         ]);
 
         $category->update([
-            'name' => $validated['name'],
+            'name' => trim($validated['name']),
             'slug' => Str::slug($validated['name']),
         ]);
 
         return back()->with('success', 'Kategori berhasil diperbarui.');
     }
 
+    /**
+     * Hapus kategori jika belum memiliki data alat terkait.
+     */
     public function destroy(Category $category)
     {
         if ($category->equipment()->exists()) {
