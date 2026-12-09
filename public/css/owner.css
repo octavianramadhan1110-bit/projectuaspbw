@@ -1,12 +1,324 @@
 /* ==========================================================================
    WB Adventure - Owner Module Stylesheet
    Scope: resources/views/layouts/owner.blade.php & resources/views/owner/**
-   Memanfaatkan variabel & komponen utama dari public/css/theme.css
    ========================================================================== */
 
 body {
     background-color: var(--wb-bg-soft);
-    color: var(--wb-text);
+    color: #1F2937;
 }
 
-/* Tambahkan style khusus halaman Owner (Laporan Pendapatan, Grafik, Ringkasan Bisnis) di bawah ini */
+/* Sidebar & Navigasi (Seragam dengan Panel Admin & Kasir) */
+.owner-sidebar {
+    width: 260px;
+    min-height: 100vh;
+    height: 100vh;
+    background-color: #FFFFFF;
+    border-right: 1px solid var(--wb-border);
+}
+
+.owner-offcanvas {
+    width: 260px;
+}
+
+.owner-logo {
+    height: 38px;
+    object-fit: contain;
+}
+
+.sidebar-label {
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #9CA3AF;
+    padding: 0 0.95rem;
+    margin: 1.1rem 0 0.4rem;
+}
+
+.sidebar-link {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.65rem 0.95rem;
+    border-radius: 10px;
+    color: #4B5563;
+    font-weight: 500;
+    font-size: 0.9rem;
+    text-decoration: none;
+    transition: all 0.15s ease;
+}
+
+.sidebar-link:hover {
+    background-color: #F3F4F6;
+    color: var(--wb-green);
+}
+
+.sidebar-link.active {
+    background-color: var(--wb-green);
+    color: #FFFFFF;
+    font-weight: 600;
+    box-shadow: 0 4px 12px rgba(27, 67, 50, 0.2);
+}
+
+.sidebar-logout-btn {
+    color: #DC2626;
+}
+
+.sidebar-logout-btn:hover {
+    background-color: #FEF2F2;
+    color: #B91C1C;
+}
+
+.owner-topbar-date {
+    font-size: 0.78rem;
+}
+
+/* Header Action Pill */
+.owner-period-pill {
+    background-color: #FFFFFF;
+    border: 1px solid var(--wb-border);
+    border-radius: 999px;
+    padding: 0.45rem 0.95rem;
+    font-size: 0.82rem;
+    font-weight: 500;
+    color: #374151;
+}
+
+/* Kartu & KPI Owner */
+.card-clean {
+    background: #FFFFFF;
+    border: 1px solid var(--wb-border);
+    border-radius: 16px;
+}
+
+.owner-stat-card {
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.owner-stat-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 26px rgba(15, 23, 42, 0.06);
+}
+
+/* Hero Card KPI 1 (Dark Forest Green Theme) */
+.owner-hero-card {
+    background: linear-gradient(145deg, var(--wb-green-dark) 0%, var(--wb-green) 100%);
+    border-radius: 16px;
+    color: #FFFFFF;
+    box-shadow: 0 12px 24px rgba(21, 41, 27, 0.18);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.owner-hero-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 16px 30px rgba(21, 41, 27, 0.24);
+}
+
+.owner-hero-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 11px;
+    background-color: rgba(242, 101, 34, 0.18);
+    color: var(--wb-orange-light);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.1rem;
+}
+
+.owner-hero-badge {
+    background-color: rgba(255, 255, 255, 0.12);
+    color: #E5E7EB;
+    font-weight: 500;
+    font-size: 0.72rem;
+}
+
+.owner-hero-label {
+    color: rgba(255, 255, 255, 0.78);
+    font-size: 0.85rem;
+    font-weight: 500;
+}
+
+.owner-hero-sub {
+    color: rgba(255, 255, 255, 0.75);
+}
+
+.owner-kpi-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 11px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.1rem;
+    flex-shrink: 0;
+}
+
+.owner-sparkline-box {
+    width: 86px;
+    height: 36px;
+    flex-shrink: 0;
+}
+
+/* Switch & Range Controls Grafik Utama */
+.owner-pill-switch {
+    display: inline-flex;
+    background-color: #F3F4F6;
+    padding: 3px;
+    border-radius: 999px;
+    border: 1px solid var(--wb-border);
+}
+
+.owner-switch-btn {
+    border: 0;
+    background: transparent;
+    color: #4B5563;
+    font-size: 0.8rem;
+    font-weight: 600;
+    padding: 0.35rem 0.9rem;
+    border-radius: 999px;
+    transition: all 0.15s ease;
+}
+
+.owner-switch-btn.active {
+    background-color: var(--wb-green);
+    color: #FFFFFF;
+}
+
+.owner-range-select {
+    width: auto;
+    border-radius: 999px;
+    font-size: 0.8rem;
+    font-weight: 500;
+    padding-left: 0.9rem;
+    padding-right: 2rem;
+}
+
+.owner-main-chart-wrap {
+    position: relative;
+    height: 255px;
+    width: 100%;
+}
+
+/* Donut Chart & Legend */
+.owner-donut-wrap {
+    position: relative;
+    width: 155px;
+    height: 155px;
+}
+
+.owner-donut-center {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+}
+
+.owner-legend-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    flex-shrink: 0;
+}
+
+.owner-dot-0 { background-color: #F26522; }
+.owner-dot-1 { background-color: #1B4332; }
+.owner-dot-2 { background-color: #F59E0B; }
+.owner-dot-3 { background-color: #2D6A4F; }
+.owner-dot-4 { background-color: #94A3B8; }
+
+/* Thumbnail Alat & Avatar Pelanggan */
+.owner-eq-thumb {
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    object-fit: cover;
+    border: 1px solid var(--wb-border);
+    flex-shrink: 0;
+}
+
+.owner-eq-thumb-placeholder {
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.05rem;
+    flex-shrink: 0;
+}
+
+.owner-avatar-circle {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    background-color: var(--wb-orange-soft);
+    color: var(--wb-orange);
+    font-weight: 700;
+    font-size: 0.8rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.owner-print-header {
+    border-bottom: 2px solid var(--wb-green);
+}
+
+.owner-print-logo {
+    height: 46px;
+    object-fit: contain;
+}
+
+.col-no {
+    width: 48px;
+}
+
+/* Aturan Cetak Laporan (Print / Save as PDF) */
+@media print {
+    body {
+        background-color: #FFFFFF !important;
+        color: #000000 !important;
+        font-size: 11pt;
+    }
+
+    .no-print,
+    .owner-sidebar,
+    .owner-topbar,
+    .offcanvas,
+    .alert {
+        display: none !important;
+    }
+
+    .owner-main-wrap {
+        width: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+    }
+
+    .owner-content-body {
+        padding: 0 !important;
+    }
+
+    .card-clean {
+        border: 1px solid #D1D5DB !important;
+        border-radius: 6px !important;
+        box-shadow: none !important;
+        break-inside: avoid;
+    }
+
+    .table {
+        font-size: 9.5pt;
+    }
+
+    .badge {
+        border: 1px solid #9CA3AF !important;
+        color: #111827 !important;
+        background: transparent !important;
+    }
+}
