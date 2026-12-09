@@ -8,6 +8,7 @@ document.addEventListener('DOMContentLoaded', function () {
     initHomeCatalog();
     initCustomerBookingActions();
     initCustomerCartPage();
+    initCustomerEditBookingPage();
     initCustomerDashboardFilters();
     initBookingDetailHelpers();
 });
@@ -452,4 +453,85 @@ function initBookingDetailHelpers() {
             reader.readAsDataURL(file);
         });
     }
+
+    const transferPane = document.getElementById('transferPaymentPane');
+    const cashPane = document.getElementById('cashPaymentPane');
+    const btnTransfer = document.getElementById('btnChooseTransfer');
+    const btnCash = document.getElementById('btnChooseCash');
+    const paymentPanel = document.getElementById('customerPaymentPanel');
+
+    if (transferPane && cashPane && btnTransfer && btnCash) {
+        function switchPayTab(mode, shouldScroll = false) {
+            const isCash = mode === 'cash';
+            transferPane.classList.toggle('d-none', isCash);
+            cashPane.classList.toggle('d-none', !isCash);
+
+            btnTransfer.classList.toggle('btn-wb', !isCash);
+            btnTransfer.classList.toggle('btn-outline-wb', isCash);
+            btnCash.classList.toggle('btn-wb', isCash);
+            btnCash.classList.toggle('btn-outline-wb', !isCash);
+
+            if (shouldScroll && paymentPanel) {
+                paymentPanel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            }
+        }
+
+        document.querySelectorAll('[data-select-pay-tab]').forEach((el) => {
+            el.addEventListener('click', function () {
+                const target = this.dataset.selectPayTab || 'transfer';
+                const fromAlert = !this.closest('#customerPaymentPanel');
+                switchPayTab(target, fromAlert);
+            });
+        });
+    }
+}
+
+/**
+ * Menghitung estimasi durasi, total sewa, dan minimal DP pada halaman Edit Pesanan pelanggan.
+ */
+function initCustomerEditBookingPage() {
+    const editForm = document.getElementById('customerEditBookingForm');
+    if (!editForm) return;
+
+    const startInput = editForm.querySelector('input[name="tanggal_sewa"]');
+    const endInput = editForm.querySelector('input[name="tanggal_kembali"]');
+    const qtyInputs = editForm.querySelectorAll('.edit-booking-qty');
+    const daysEl = document.getElementById('editSummaryDays');
+    const totalEl = document.getElementById('editSummaryTotal');
+    const dpEl = document.getElementById('editSummaryMinDp');
+    const dpPercent = Number(editForm.dataset.dpPercent || 50);
+
+    function formatRupiah(angka) {
+        return 'Rp ' + Number(angka || 0).toLocaleString('id-ID');
+    }
+
+    function recalcEditSummary() {
+        let days = 1;
+        if (startInput && endInput && startInput.value && endInput.value) {
+            const start = new Date(startInput.value + 'T00:00:00');
+            const end = new Date(endInput.value + 'T00:00:00');
+            const diff = Math.round((end - start) / 86400000);
+            days = Math.max(1, diff > 0 ? diff : 1);
+        }
+
+        let dailyTotal = 0;
+        qtyInputs.forEach((input) => {
+            const qty = Math.max(0, parseInt(input.value || '0', 10));
+            const price = Number(input.dataset.price || 0);
+            dailyTotal += qty * price;
+        });
+
+        const total = dailyTotal * days;
+        const minDp = Math.ceil((total * dpPercent) / 100);
+
+        if (daysEl) daysEl.textContent = days + ' hari';
+        if (totalEl) totalEl.textContent = formatRupiah(total);
+        if (dpEl) dpEl.textContent = formatRupiah(minDp);
+    }
+
+    if (startInput) startInput.addEventListener('change', recalcEditSummary);
+    if (endInput) endInput.addEventListener('change', recalcEditSummary);
+    qtyInputs.forEach((input) => input.addEventListener('input', recalcEditSummary));
+
+    recalcEditSummary();
 }

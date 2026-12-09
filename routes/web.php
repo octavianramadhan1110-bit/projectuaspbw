@@ -73,7 +73,10 @@ Route::middleware(['auth', 'role:pelanggan'])
         Route::delete('/booking/hapus/{key}', 'hapusKeranjang')->name('cart.remove');
         Route::post('/booking/konfirmasi', 'storeBooking')->name('booking.store');
         Route::get('/booking/{id}', 'showBooking')->whereNumber('id')->name('booking.show');
+        Route::get('/booking/{id}/edit', 'editBooking')->whereNumber('id')->name('booking.edit');
+        Route::put('/booking/{id}', 'updateBooking')->whereNumber('id')->name('booking.update');
         Route::post('/booking/{id}/bayar', 'uploadPayment')->whereNumber('id')->name('booking.pay');
+        Route::post('/booking/{id}/pelunasan-cash', 'chooseCashSettlement')->whereNumber('id')->name('booking.choose-cash');
         Route::post('/booking/{id}/batalkan', 'cancelBooking')->whereNumber('id')->name('booking.cancel');
         Route::post('/booking/{id}/ajukan-batal', 'requestCancellation')->whereNumber('id')->name('booking.request-cancel');
     });

@@ -26,6 +26,12 @@
             </div>
         @endif
 
+        @if (session('error'))
+            <div class="alert alert-danger border-0 shadow-sm rounded-3 small mb-4">
+                <i class="bi bi-exclamation-triangle-fill me-2"></i>{{ session('error') }}
+            </div>
+        @endif
+
         @if ($errors->any())
             <div class="alert alert-danger border-0 shadow-sm rounded-3 small mb-4">
                 <ul class="mb-0 ps-3">
@@ -138,11 +144,17 @@
                             </div>
                             <div class="col-md-4">
                                 <div class="fw-semibold text-dark">Identitas Jaminan</div>
-                                <div>Wajib membawa KTP / SIM / KTM asli saat serah terima.</div>
+                                <div>{{ $operational['syarat_jaminan'] ?? 'Wajib membawa KTP / SIM / KTM asli saat serah terima.' }}</div>
                             </div>
                             <div class="col-md-4">
                                 <div class="fw-semibold text-dark">Pengembalian</div>
-                                <div>Keterlambatan pengembalian dikenakan biaya per jam.</div>
+                                <div>
+                                    @if (($operational['denda_tipe'] ?? 'persentase') === 'persentase')
+                                        Toleransi di tanggal yang sama; lewat hari dikenakan denda {{ $operational['denda_persen'] ?? 50 }}% tarif/hari.
+                                    @else
+                                        Toleransi di tanggal yang sama; lewat hari dikenakan denda Rp {{ number_format($operational['denda_telat_per_hari'] ?? 15000, 0, ',', '.') }}/hari.
+                                    @endif
+                                </div>
                             </div>
                         </div>
                     </div>

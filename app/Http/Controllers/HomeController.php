@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Category;
 use App\Models\Equipment;
+use App\Models\Setting;
 use Illuminate\Support\Str;
 
 class HomeController extends Controller
@@ -105,9 +106,11 @@ class HomeController extends Controller
                 return $equipment;
             });
 
-        $cart = session('keranjang', []);
+        $cart      = session('keranjang', []);
+        $storeInfo = Setting::operationalInfo();
+        $waUrl     = Setting::whatsappUrl();
 
-        return view('public.home', compact('categories', 'filterCategories', 'equipments', 'cart'));
+        return view('public.home', compact('categories', 'filterCategories', 'equipments', 'cart', 'storeInfo', 'waUrl'));
     }
 
     /**

@@ -295,17 +295,23 @@
                         <span class="text-white-50">Hitungan Sewa</span>
                         <span class="fw-semibold text-white">Per 24 Jam</span>
                     </div>
-                    <div class="d-flex justify-content-between py-2 border-bottom border-white border-opacity-10 small">
+                    <div class="d-flex justify-content-between py-2 border-bottom border-white border-opacity-10 small gap-3">
                         <span class="text-white-50">Syarat Ambil Unit</span>
-                        <span class="fw-semibold text-white">Titip KTP / SIM Asli</span>
+                        <span class="fw-semibold text-white text-end">{{ $storeInfo['syarat_jaminan'] ?? 'KTP / SIM Asli' }}</span>
                     </div>
                     <div class="d-flex justify-content-between py-2 border-bottom border-white border-opacity-10 small">
                         <span class="text-white-50">Pembayaran</span>
-                        <span class="fw-semibold text-white">Transfer / Bayar di Kasir</span>
+                        <span class="fw-semibold text-white">Transfer / QRIS / Kasir (DP min. {{ $storeInfo['dp_minimal_persen'] ?? 50 }}%)</span>
                     </div>
                     <div class="d-flex justify-content-between py-2 small">
                         <span class="text-white-50">Telat Kembali</span>
-                        <span class="fw-semibold text-wb-orange-light">Denda per jam</span>
+                        <span class="fw-semibold text-wb-orange-light">
+                            @if (($storeInfo['denda_tipe'] ?? 'persentase') === 'persentase')
+                                {{ $storeInfo['denda_persen'] ?? 50 }}% tarif/hari (jika lewat hari)
+                            @else
+                                Rp {{ number_format($storeInfo['denda_telat_per_hari'] ?? 15000, 0, ',', '.') }}/hari (jika lewat hari)
+                            @endif
+                        </span>
                     </div>
                 </div>
             </div>
@@ -363,13 +369,13 @@
                 </p>
 
                 <div class="mb-4 small">
-                    <div class="fw-bold text-dark mb-1">WB Adventure Outdoor Rental</div>
-                    <div class="text-muted">Cijambe, Kabupaten Subang, Jawa Barat</div>
-                    <div class="text-muted mt-1">Buka setiap hari: <strong>08.00 – 21.00 WIB</strong></div>
+                    <div class="fw-bold text-dark mb-1">{{ $storeInfo['nama_toko'] ?? 'WB Adventure Outdoor Rental' }}</div>
+                    <div class="text-muted">{{ $storeInfo['alamat_basecamp'] ?? 'Cijambe, Kabupaten Subang, Jawa Barat' }}</div>
+                    <div class="text-muted mt-1">Buka setiap hari: <strong>{{ $storeInfo['jam_operasional'] ?? '08.00 – 21.00 WIB' }}</strong></div>
                 </div>
 
                 <div class="d-flex flex-wrap gap-2">
-                    <a href="https://wa.me/6282151986621?text=Halo%20WB%20Adventure%2C%20saya%20mau%20tanya%20soal%20sewa%20alat." target="_blank" class="btn btn-wa px-4 py-2">
+                    <a href="{{ $waUrl ?? 'https://wa.me/6282151986621' }}?text=Halo%20WB%20Adventure%2C%20saya%20mau%20tanya%20soal%20sewa%20alat." target="_blank" rel="noopener" class="btn btn-wa px-4 py-2">
                         <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
                             <path d="M13.601 2.326A7.85 7.85 0 0 0 7.994 0C3.627 0 .068 3.558.064 7.926c0 1.399.366 2.76 1.057 3.965L0 16l4.204-1.102a7.9 7.9 0 0 0 3.79.965h.004c4.368 0 7.926-3.558 7.93-7.93A7.9 7.9 0 0 0 13.6 2.326zM7.994 14.521a6.6 6.6 0 0 1-3.356-.92l-.24-.144-2.494.654.666-2.433-.156-.251a6.56 6.56 0 0 1-1.007-3.505c0-3.626 2.957-6.584 6.591-6.584a6.56 6.56 0 0 1 4.66 1.931 6.56 6.56 0 0 1 1.928 4.66c-.004 3.639-2.961 6.592-6.592 6.592m3.615-4.934c-.197-.099-1.17-.578-1.353-.646-.182-.065-.315-.099-.445.099-.133.197-.513.646-.627.775-.114.133-.232.148-.43.05-.197-.1-.836-.308-1.592-.985-.59-.525-.985-1.175-1.103-1.372-.114-.198-.011-.304.088-.403.087-.088.197-.232.296-.346.1-.114.133-.198.198-.33.065-.134.034-.248-.015-.347-.05-.099-.445-1.076-.612-1.47-.16-.389-.323-.335-.445-.34h-.38c-.133 0-.346.05-.529.247s-.691.676-.691 1.647.707 1.913.806 2.042c.1.133 1.39 2.123 3.368 2.976.47.202.838.323 1.124.414.472.15.901.129 1.24.078.378-.056 1.17-.478 1.335-.94.165-.462.165-.858.114-.94-.05-.085-.182-.133-.38-.232"/>
                         </svg>

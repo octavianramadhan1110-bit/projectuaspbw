@@ -112,21 +112,25 @@
         @yield('content')
     </main>
 
+    @php
+        $footerInfo = \App\Models\Setting::operationalInfo();
+        $footerWa   = \App\Models\Setting::whatsappDisplay();
+    @endphp
     <footer class="footer-wb text-white pt-5 pb-4 mt-5">
         <div class="container">
             <div class="row g-4">
                 <div class="col-md-4">
                     <h5 class="font-display text-white">WB ADVENTURE</h5>
-                    <p class="small text-white-50">Penyewaan perlengkapan camping, hiking, dan outdoor terpercaya di Subang.</p>
+                    <p class="small text-white-50">{{ $footerInfo['nama_toko'] }} &mdash; Penyewaan perlengkapan camping, hiking, dan outdoor terpercaya di Subang.</p>
                 </div>
                 <div class="col-md-4">
                     <h6 class="font-display text-white">JAM OPERASIONAL</h6>
-                    <p class="small text-white-50 mb-1">Senin - Minggu: 08.00 - 21.00 WIB</p>
-                    <p class="small text-white-50">Basecamp: Subang, Jawa Barat</p>
+                    <p class="small text-white-50 mb-1">Senin - Minggu: {{ $footerInfo['jam_operasional'] }}</p>
+                    <p class="small text-white-50">{{ $footerInfo['alamat_basecamp'] }}</p>
                 </div>
                 <div class="col-md-4">
                     <h6 class="font-display text-white">HUBUNGI KAMI</h6>
-                    <p class="small text-white-50 mb-1"><i class="bi bi-whatsapp me-2"></i>0812-3456-7890</p>
+                    <p class="small text-white-50 mb-1"><i class="bi bi-whatsapp me-2"></i>{{ $footerWa }}</p>
                     <p class="small text-white-50"><i class="bi bi-instagram me-2"></i>@wbadventure.subang</p>
                 </div>
             </div>
