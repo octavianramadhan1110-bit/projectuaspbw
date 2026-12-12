@@ -29,26 +29,23 @@
             <div class="collapse navbar-collapse" id="navMenu">
                 <ul class="navbar-nav mx-auto gap-lg-3">
                     <li class="nav-item">
-                        <a class="nav-link" href="{{ request()->routeIs('home') ? '#beranda' : url('/#beranda') }}">Beranda</a>
+                        <a class="nav-link {{ request()->routeIs('home') ? 'active' : '' }}" data-nav-section="beranda" href="{{ request()->routeIs('home') ? '#beranda' : url('/#beranda') }}">Beranda</a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link" href="{{ request()->routeIs('home') ? '#katalog' : url('/#katalog') }}">Katalog Alat</a>
+                        <a class="nav-link" data-nav-section="katalog" href="{{ request()->routeIs('home') ? '#katalog' : url('/#katalog') }}">Katalog Alat</a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link" href="{{ request()->routeIs('home') ? '#cara-sewa' : url('/#cara-sewa') }}">Cara Sewa</a>
+                        <a class="nav-link" data-nav-section="cara-sewa" href="{{ request()->routeIs('home') ? '#cara-sewa' : url('/#cara-sewa') }}">Cara Sewa</a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link" href="{{ request()->routeIs('home') ? '#kontak' : url('/#kontak') }}">Kontak</a>
+                        <a class="nav-link" data-nav-section="kontak" href="{{ request()->routeIs('home') ? '#kontak' : url('/#kontak') }}">Kontak</a>
                     </li>
                 </ul>
 
                 <div class="d-flex align-items-center gap-2">
                     @guest
-                        <a href="{{ route('login') }}" class="btn btn-outline-wb btn-sm rounded-pill px-3 fw-semibold">
-                            Masuk
-                        </a>
-                        <a href="{{ route('register') }}" class="btn btn-wb btn-sm rounded-pill px-3 py-2 fw-semibold">
-                            Daftar
+                        <a href="{{ route('login') }}" class="btn btn-wb btn-nav-login rounded-pill fw-semibold">
+                            Masuk / Daftar
                         </a>
                     @else
                         @php
@@ -116,26 +113,31 @@
         $footerInfo = \App\Models\Setting::operationalInfo();
         $footerWa   = \App\Models\Setting::whatsappDisplay();
     @endphp
-    <footer class="footer-wb text-white pt-5 pb-4 mt-5">
+    <footer class="footer-wb text-white pt-5 pb-4 mt-0">
         <div class="container">
             <div class="row g-4">
                 <div class="col-md-4">
-                    <h5 class="font-display text-white">WB ADVENTURE</h5>
-                    <p class="small text-white-50">{{ $footerInfo['nama_toko'] }} &mdash; Penyewaan perlengkapan camping, hiking, dan outdoor terpercaya di Subang.</p>
+                    <h5 class="font-display text-white mb-2">WB ADVENTURE</h5>
+                    <p class="small text-white-50 mb-1">{{ $footerInfo['alamat_basecamp'] }}</p>
+                    <p class="small text-white-50 mb-0">Buka: {{ $footerInfo['jam_operasional'] }}</p>
                 </div>
                 <div class="col-md-4">
-                    <h6 class="font-display text-white">JAM OPERASIONAL</h6>
-                    <p class="small text-white-50 mb-1">Senin - Minggu: {{ $footerInfo['jam_operasional'] }}</p>
-                    <p class="small text-white-50">{{ $footerInfo['alamat_basecamp'] }}</p>
+                    <h6 class="fw-bold text-white small text-uppercase mb-2 footer-heading">Menu</h6>
+                    <div class="row row-cols-2 g-1 small">
+                        <div><a href="{{ request()->routeIs('home') ? '#beranda' : url('/#beranda') }}" class="footer-link">Beranda</a></div>
+                        <div><a href="{{ request()->routeIs('home') ? '#cara-sewa' : url('/#cara-sewa') }}" class="footer-link">Cara Sewa</a></div>
+                        <div><a href="{{ request()->routeIs('home') ? '#katalog' : url('/#katalog') }}" class="footer-link">Katalog Alat</a></div>
+                        <div><a href="{{ request()->routeIs('home') ? '#kontak' : url('/#kontak') }}" class="footer-link">Kontak</a></div>
+                    </div>
                 </div>
                 <div class="col-md-4">
-                    <h6 class="font-display text-white">HUBUNGI KAMI</h6>
+                    <h6 class="fw-bold text-white small text-uppercase mb-2 footer-heading">Hubungi Kami</h6>
                     <p class="small text-white-50 mb-1"><i class="bi bi-whatsapp me-2"></i>{{ $footerWa }}</p>
-                    <p class="small text-white-50"><i class="bi bi-instagram me-2"></i>@wbadventure.subang</p>
+                    <p class="small text-white-50 mb-0"><i class="bi bi-instagram me-2"></i>@wbadventure.subang</p>
                 </div>
             </div>
-            <hr class="border-secondary my-4">
-            <p class="text-center small text-white-50 mb-0">© 2026 WB Adventure. All rights reserved.</p>
+            <hr class="border-white border-opacity-10 my-4">
+            <p class="small text-white-50 mb-0">© 2026 WB Adventure. All rights reserved.</p>
         </div>
     </footer>
 

@@ -5,6 +5,7 @@
 
 document.addEventListener('DOMContentLoaded', function () {
     initPublicNavbarScroll();
+    initAuthPasswordToggle();
     initHomeCatalog();
     initCustomerBookingActions();
     initCustomerCartPage();
@@ -14,30 +15,67 @@ document.addEventListener('DOMContentLoaded', function () {
 });
 
 /**
+ * Mengatur tombol lihat/sembunyikan password pada halaman login dan register.
+ */
+function initAuthPasswordToggle() {
+    document.querySelectorAll('.btn-toggle-password').forEach((btn) => {
+        btn.addEventListener('click', function () {
+            const inputGroup = this.closest('.input-group');
+            const input = inputGroup ? inputGroup.querySelector('input[type="password"], input[type="text"]') : null;
+            const icon = this.querySelector('i');
+            if (!input) return;
+
+            const isPassword = input.type === 'password';
+            input.type = isPassword ? 'text' : 'password';
+
+            if (icon) {
+                icon.classList.toggle('bi-eye', !isPassword);
+                icon.classList.toggle('bi-eye-slash', isPassword);
+            }
+        });
+    });
+}
+
+/**
  * Mengatur smooth scroll ke section dan menutup menu navbar mobile otomatis.
  */
 function initPublicNavbarScroll() {
     const navbar = document.querySelector('.navbar-wb');
     const navCollapse = document.getElementById('navMenu');
 
+    function syncNavbarHeight() {
+        if (!navbar) return 0;
+        const height = Math.round(navbar.getBoundingClientRect().height);
+        document.documentElement.style.setProperty('--navbar-height', `${height}px`);
+        return height;
+    }
+
+    syncNavbarHeight();
+    window.addEventListener('resize', syncNavbarHeight);
+
     function scrollToSection(hash, smooth = true) {
         if (!hash || hash === '#') return false;
         const target = document.querySelector(hash);
         if (!target) return false;
 
+        const doScroll = () => {
+            const navHeight = syncNavbarHeight();
+            const targetTop = hash === '#beranda'
+                ? 0
+                : Math.round(target.getBoundingClientRect().top + window.scrollY - navHeight);
+
+            window.scrollTo({
+                top: Math.max(0, targetTop),
+                behavior: smooth ? 'smooth' : 'auto',
+            });
+        };
+
         if (navCollapse && navCollapse.classList.contains('show') && typeof bootstrap !== 'undefined') {
             bootstrap.Collapse.getOrCreateInstance(navCollapse).hide();
+            setTimeout(doScroll, 220);
+        } else {
+            doScroll();
         }
-
-        const navHeight = navbar ? navbar.getBoundingClientRect().height : 0;
-        // Masuk +16px ke dalam padding putih section agar celah judul pas dan bagian atas tidak bocor
-        const extraTrim = hash === '#beranda' ? 0 : 16;
-        const targetTop = target.getBoundingClientRect().top + window.scrollY - navHeight + extraTrim;
-
-        window.scrollTo({
-            top: Math.max(0, targetTop),
-            behavior: smooth ? 'smooth' : 'auto',
-        });
         return true;
     }
 
@@ -54,8 +92,48 @@ function initPublicNavbarScroll() {
     });
 
     if (window.location.hash) {
-        setTimeout(() => scrollToSection(window.location.hash, false), 80);
+        setTimeout(() => scrollToSection(window.location.hash, false), 100);
     }
+
+    // Shadow halus saat scroll & highlight menu navbar aktif (scroll-spy)
+    const navLinks = Array.from(document.querySelectorAll('.navbar-wb .nav-link[data-nav-section]'));
+    const observedSections = navLinks
+        .map((link) => {
+            const id = link.getAttribute('data-nav-section');
+            const el = id ? document.getElementById(id) : null;
+            return el ? { id, el, link } : null;
+        })
+        .filter(Boolean);
+
+    function updateNavbarState() {
+        if (navbar) {
+            navbar.classList.toggle('is-scrolled', window.scrollY > 12);
+        }
+
+        if (!observedSections.length) return;
+
+        const navHeight = syncNavbarHeight();
+        const scrollMarker = window.scrollY + navHeight + 80;
+        let currentId = observedSections[0].id;
+
+        observedSections.forEach(({ id, el }) => {
+            if (el.offsetTop <= scrollMarker) {
+                currentId = id;
+            }
+        });
+
+        // Jika sudah mencapai paling bawah halaman, aktifkan section terakhir (Kontak)
+        if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 24) {
+            currentId = observedSections[observedSections.length - 1].id;
+        }
+
+        navLinks.forEach((link) => {
+            link.classList.toggle('active', link.getAttribute('data-nav-section') === currentId);
+        });
+    }
+
+    updateNavbarState();
+    window.addEventListener('scroll', updateNavbarState, { passive: true });
 }
 
 /**
