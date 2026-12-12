@@ -56,8 +56,10 @@ h6,
 
 .navbar-logo {
     width: auto;
-    height: 48px;
+    height: 52px;
     object-fit: contain;
+    transform: scale(1.35, 1.18);
+    transform-origin: left center;
     display: block;
 }
 
