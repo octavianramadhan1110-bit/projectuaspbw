@@ -16,17 +16,6 @@
     $totalItemKeranjang  = collect($keranjang)->sum('qty');
     $totalHargaKeranjang = collect($keranjang)->sum(fn ($item) => $item['harga'] * $item['qty']);
 
-    $categoryIcons = [
-        'tenda'      => 'bi-house-door',
-        'carrier'    => 'bi-backpack',
-        'masak'      => 'bi-fire',
-        'tidur'      => 'bi-moon-stars',
-        'penerangan' => 'bi-lamp',
-        'camp-gear'  => 'bi-compass',
-        'pakaian'    => 'bi-shield-check',
-        'beli'       => 'bi-bag-check',
-    ];
-
     $dendaTipe   = $storeInfo['denda_tipe'] ?? 'persentase';
     $dendaLabel  = $dendaTipe === 'persentase'
         ? ($storeInfo['denda_persen'] ?? 50) . '% tarif/hari'
@@ -38,11 +27,6 @@
     <div class="container hero-wb-inner">
         <div class="row align-items-center">
             <div class="col-lg-7 col-xl-6">
-                <div class="hero-eyebrow-dark mb-3">
-                    <span class="hero-eyebrow-dot"></span>
-                    Penyewaan Alat Outdoor Terpercaya di Subang
-                </div>
-
                 <h1 class="hero-title-bold mb-3">
                     Siapkan Petualanganmu,<br>Tanpa Ribet Beli Alat
                 </h1>
@@ -106,34 +90,6 @@
                     </div>
                 </div>
             </div>
-        </div>
-    </div>
-</section>
-
-<!-- KATEGORI -->
-<section id="kategori" class="section-kategori-clean">
-    <div class="container">
-        <div class="section-eyebrow-label mb-3">Kategori Perlengkapan</div>
-
-        <div class="row g-2 g-md-3">
-            @foreach ($categories as $category)
-                @php
-                    $iconClass = $categoryIcons[$category->slug] ?? 'bi-grid';
-                @endphp
-                <div class="col-6 col-sm-4 col-lg-3">
-                    <a href="#katalog" class="text-decoration-none pilih-kategori d-block h-100" data-target="{{ $category->slug }}">
-                        <div class="kartu-kategori-clean h-100">
-                            <div class="kategori-icon-wrap">
-                                <i class="bi {{ $iconClass }}"></i>
-                            </div>
-                            <div class="kategori-text-wrap">
-                                <div class="kategori-clean-name">{{ $category->name }}</div>
-                                <div class="kategori-clean-sub">{{ $category->subtitle }}</div>
-                            </div>
-                        </div>
-                    </a>
-                </div>
-            @endforeach
         </div>
     </div>
 </section>
@@ -286,71 +242,73 @@
 @endif
 
 <!-- CARA SEWA -->
-<section id="cara-sewa" class="section-cara-sewa-clean">
+<section id="cara-sewa" class="section-cara-sewa-card-wrap">
     <div class="container">
-        <div class="row g-4 g-lg-5 align-items-start">
-            <div class="col-lg-5">
-                <h2 class="section-title-clean mb-2">Cara Sewa di Website</h2>
-                <div class="garis-judul mb-3"></div>
-                <p class="section-subtitle-clean mb-4 text-body-relaxed">
-                    Semua pemesanan dilakukan langsung lewat sistem web untuk mengunci stok secara real-time. Disarankan booking minimal H-1 sebelum berangkat.
-                </p>
+        <div class="cara-sewa-card-green">
+            <div class="row g-4 g-lg-5 align-items-start">
+                <div class="col-lg-5">
+                    <h2 class="section-title-clean text-white mb-2">Cara Sewa di Website</h2>
+                    <div class="garis-judul mb-3"></div>
+                    <p class="cara-sewa-sub-dark mb-4 text-body-relaxed">
+                        Semua pemesanan dilakukan langsung lewat sistem web untuk mengunci stok secara real-time. Disarankan booking minimal H-1 sebelum berangkat.
+                    </p>
 
-                <div class="aturan-sewa-clean-box">
-                    <div class="aturan-sewa-clean-row">
-                        <span class="text-muted">Hitungan Sewa</span>
-                        <span class="fw-semibold text-dark">Per 24 Jam</span>
-                    </div>
-                    <div class="aturan-sewa-clean-row gap-3">
-                        <span class="text-muted">Syarat Ambil Unit</span>
-                        <span class="fw-semibold text-dark text-end">{{ $storeInfo['syarat_jaminan'] ?? 'KTP / SIM Asli' }}</span>
-                    </div>
-                    <div class="aturan-sewa-clean-row gap-3">
-                        <span class="text-muted">Pembayaran</span>
-                        <span class="fw-semibold text-dark text-end">Transfer / QRIS / Kasir (DP min. {{ $storeInfo['dp_minimal_persen'] ?? 50 }}%)</span>
-                    </div>
-                    <div class="aturan-sewa-clean-row border-bottom-0 pb-0 gap-3">
-                        <span class="text-muted">Telat Kembali</span>
-                        <span class="fw-semibold text-wb-orange text-end">{{ $dendaLabel }} (jika lewat hari)</span>
-                    </div>
-                </div>
-            </div>
-
-            <div class="col-lg-7">
-                <div class="step-row-clean">
-                    <div class="step-num-clean">01</div>
-                    <div>
-                        <h6 class="step-card-title">Daftar atau Login Akun</h6>
-                        <p class="step-card-desc mb-0">Buat akun penyewa dulu supaya kamu bisa memantau status booking, riwayat sewa, dan bukti pesanan.</p>
-                    </div>
-                </div>
-                <div class="step-row-clean">
-                    <div class="step-num-clean">02</div>
-                    <div>
-                        <h6 class="step-card-title">Pilih Alat &amp; Atur Jumlah</h6>
-                        <p class="step-card-desc mb-0">Klik <strong>+ Sewa</strong> pada alat di katalog lalu atur jumlahnya langsung, kemudian tentukan jadwal di halaman checkout.</p>
-                    </div>
-                </div>
-                <div class="step-row-clean">
-                    <div class="step-num-clean">03</div>
-                    <div>
-                        <h6 class="step-card-title">Checkout &amp; Kunci Stok</h6>
-                        <p class="step-card-desc mb-0">Konfirmasi pesanan dan selesaikan pembayaran sesuai metode yang dipilih. Stok alat langsung terkunci atas namamu.</p>
-                    </div>
-                </div>
-                <div class="step-row-clean border-bottom-0 pb-0">
-                    <div class="step-num-clean">04</div>
-                    <div>
-                        <h6 class="step-card-title">Ambil di Basecamp</h6>
-                        <p class="step-card-desc mb-0">Datang ke basecamp Cijambe, tunjukkan bukti booking dari halaman akunmu, cek kondisi alat bareng kasir, lalu titipkan {{ $storeInfo['syarat_jaminan'] ?? 'KTP / SIM Asli' }}.</p>
+                    <div class="aturan-sewa-dark-box">
+                        <div class="aturan-sewa-dark-row">
+                            <span class="text-white-50">Hitungan Sewa</span>
+                            <span class="fw-semibold text-white">Per 24 Jam</span>
+                        </div>
+                        <div class="aturan-sewa-dark-row gap-3">
+                            <span class="text-white-50">Syarat Ambil Unit</span>
+                            <span class="fw-semibold text-white text-end">{{ $storeInfo['syarat_jaminan'] ?? 'KTP / SIM Asli' }}</span>
+                        </div>
+                        <div class="aturan-sewa-dark-row gap-3">
+                            <span class="text-white-50">Pembayaran</span>
+                            <span class="fw-semibold text-white text-end">Transfer / QRIS / Kasir (DP min. {{ $storeInfo['dp_minimal_persen'] ?? 50 }}%)</span>
+                        </div>
+                        <div class="aturan-sewa-dark-row border-bottom-0 pb-0 gap-3">
+                            <span class="text-white-50">Telat Kembali</span>
+                            <span class="fw-semibold text-wb-orange-light text-end">{{ $dendaLabel }} (jika lewat hari)</span>
+                        </div>
                     </div>
                 </div>
 
-                <div class="pt-4 d-flex flex-wrap gap-2">
-                    <a href="#katalog" class="btn btn-hero-orange btn-sm px-4 py-2">Mulai Pilih Alat</a>
-                    @guest
-                        <a href="{{ route('register') }}" class="btn btn-hero-outline btn-sm px-4 py-2">Daftar Akun</a>
-                    @endguest
+                <div class="col-lg-7">
+                    <div class="step-row-dark">
+                        <div class="step-num-clean">01</div>
+                        <div>
+                            <h6 class="step-title-dark">Daftar atau Login Akun</h6>
+                            <p class="step-desc-dark mb-0">Buat akun penyewa dulu supaya kamu bisa memantau status booking, riwayat sewa, dan bukti pesanan.</p>
+                        </div>
+                    </div>
+                    <div class="step-row-dark">
+                        <div class="step-num-clean">02</div>
+                        <div>
+                            <h6 class="step-title-dark">Pilih Alat &amp; Atur Jumlah</h6>
+                            <p class="step-desc-dark mb-0">Klik <strong class="text-white">+ Sewa</strong> pada alat di katalog lalu atur jumlahnya langsung, kemudian tentukan jadwal di halaman checkout.</p>
+                        </div>
+                    </div>
+                    <div class="step-row-dark">
+                        <div class="step-num-clean">03</div>
+                        <div>
+                            <h6 class="step-title-dark">Checkout &amp; Kunci Stok</h6>
+                            <p class="step-desc-dark mb-0">Konfirmasi pesanan dan selesaikan pembayaran sesuai metode yang dipilih. Stok alat langsung terkunci atas namamu.</p>
+                        </div>
+                    </div>
+                    <div class="step-row-dark border-bottom-0 pb-0">
+                        <div class="step-num-clean">04</div>
+                        <div>
+                            <h6 class="step-title-dark">Ambil di Basecamp</h6>
+                            <p class="step-desc-dark mb-0">Datang ke basecamp Cijambe, tunjukkan bukti booking dari halaman akunmu, cek kondisi alat bareng kasir, lalu titipkan {{ $storeInfo['syarat_jaminan'] ?? 'KTP / SIM Asli' }}.</p>
+                        </div>
+                    </div>
+
+                    <div class="pt-4 d-flex flex-wrap gap-2">
+                        <a href="#katalog" class="btn btn-hero-orange btn-sm px-4 py-2">Mulai Pilih Alat</a>
+                        @guest
+                            <a href="{{ route('register') }}" class="btn btn-hero-outline-light btn-sm px-4 py-2">Daftar Akun</a>
+                        @endguest
+                    </div>
                 </div>
             </div>
         </div>
@@ -384,7 +342,7 @@
                     </div>
 
                     <div class="d-flex flex-wrap gap-2 pt-1">
-                        <a href="{{ $waUrl ?? 'https://wa.me/6282151986621' }}?text=Halo%20WB%20Adventure%2C%20saya%20mau%20tanya%20soal%20sewa%20alat." target="_blank" rel="noopener" class="btn btn-hero-orange btn-sm px-3 py-2 d-inline-flex align-items-center gap-2">
+                        <a href="{{ $waUrl ?? 'https://wa.me/6282151986621' }}?text=Halo%20WB%20Adventure%2C%20saya%20mau%20tanya%20soal%20sewa%20alat." target="_blank" rel="noopener" class="btn btn-wa btn-sm rounded-3 px-3 py-2">
                             <i class="bi bi-whatsapp"></i> Chat WhatsApp
                         </a>
                         <a href="https://maps.app.goo.gl/2LGaqQMNpSeMzhkb9" target="_blank" rel="noopener" class="btn btn-hero-outline btn-sm px-3 py-2 d-inline-flex align-items-center gap-2">
