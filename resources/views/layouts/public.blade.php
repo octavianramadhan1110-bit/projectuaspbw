@@ -45,7 +45,7 @@
                 <div class="d-flex align-items-center gap-2">
                     @guest
                         <a href="{{ route('login') }}" class="btn btn-wb btn-nav-login rounded-pill fw-semibold">
-                            <i class="bi bi-person me-1"></i> Masuk
+                            Masuk / Daftar
                         </a>
                     @else
                         @php
