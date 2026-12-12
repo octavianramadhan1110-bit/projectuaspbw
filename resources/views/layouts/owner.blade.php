@@ -7,7 +7,7 @@
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
     <link rel="stylesheet" href="{{ asset('css/theme.css') }}?v={{ filemtime(public_path('css/theme.css')) }}">
@@ -21,19 +21,19 @@
             <img src="{{ asset('images/logo-wb.png') }}" alt="WB Adventure" class="owner-logo">
             <div>
                 <div class="font-display fw-bold text-dark lh-1">WB ADVENTURE</div>
-                <small class="text-wb-orange fw-semibold fs-xs">Panel Owner</small>
+                <small class="text-muted fs-xs">Panel Owner</small>
             </div>
         </div>
 
         <nav class="flex-grow-1 overflow-auto">
             <div class="sidebar-label mt-0">Utama</div>
             <a href="{{ route('owner.dashboard') }}" class="sidebar-link mb-1 {{ request()->routeIs('owner.dashboard') ? 'active' : '' }}">
-                <i class="bi bi-speedometer2"></i> Dashboard
+                <i class="bi bi-grid-1x2"></i> Dashboard Bisnis
             </a>
 
             <div class="sidebar-label">Laporan</div>
             <a href="{{ route('owner.report') }}" class="sidebar-link mb-1 {{ request()->routeIs('owner.report*') ? 'active' : '' }}">
-                <i class="bi bi-file-earmark-bar-graph"></i> Transaksi & Stok
+                <i class="bi bi-file-earmark-bar-graph"></i> Transaksi &amp; Stok
             </a>
         </nav>
 
@@ -56,14 +56,11 @@
                 <button class="btn btn-outline-secondary btn-sm d-lg-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#ownerMobileSidebar">
                     <i class="bi bi-list fs-5"></i>
                 </button>
-                <h5 class="fw-bold mb-0 text-dark">@yield('page-title', 'Dashboard')</h5>
+                <h5 class="fw-bold mb-0 text-dark">@yield('page-title', 'Dashboard Bisnis')</h5>
             </div>
 
-            <div class="d-flex align-items-center gap-3">
-                <span class="text-muted d-none d-sm-inline owner-topbar-date">
-                    <i class="bi bi-calendar3 text-wb-orange me-1"></i>{{ now()->format('d M Y') }}
-                </span>
-                <span class="badge rounded-pill px-3 py-2 bg-wb-orange-soft fw-semibold">
+            <div class="d-flex align-items-center">
+                <span class="badge rounded-pill px-3 py-2 bg-wb-green-soft fw-semibold">
                     <i class="bi bi-person-badge me-1"></i> {{ Auth::user()->name }}
                 </span>
             </div>
@@ -97,10 +94,13 @@
     <div class="offcanvas-body d-flex flex-column p-3">
         <div class="flex-grow-1">
             <a href="{{ route('owner.dashboard') }}" class="sidebar-link mb-1 {{ request()->routeIs('owner.dashboard') ? 'active' : '' }}">
-                <i class="bi bi-speedometer2"></i> Dashboard
+                <i class="bi bi-grid-1x2"></i> Dashboard Bisnis
             </a>
             <a href="{{ route('owner.report') }}" class="sidebar-link mb-1 {{ request()->routeIs('owner.report*') ? 'active' : '' }}">
-                <i class="bi bi-file-earmark-bar-graph"></i> Transaksi & Stok
+                <i class="bi bi-file-earmark-bar-graph"></i> Transaksi &amp; Stok
+            </a>
+            <a href="{{ url('/') }}" class="sidebar-link mb-1">
+                <i class="bi bi-box-arrow-up-right"></i> Beranda
             </a>
         </div>
         <form action="{{ route('logout') }}" method="POST" class="border-top pt-2">
