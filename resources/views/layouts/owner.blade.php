@@ -21,25 +21,25 @@
             <img src="{{ asset('images/logo-wb.png') }}" alt="WB Adventure" class="owner-logo">
             <div>
                 <div class="font-display fw-bold text-dark lh-1">WB ADVENTURE</div>
-                <small class="text-muted fs-xs">Panel Owner</small>
+                <small class="text-wb-orange fw-semibold fs-xs">Panel Owner</small>
             </div>
         </div>
 
         <nav class="flex-grow-1 overflow-auto">
-            <div class="sidebar-label mt-0">Ringkasan Eksekutif</div>
+            <div class="sidebar-label mt-0">Utama</div>
             <a href="{{ route('owner.dashboard') }}" class="sidebar-link mb-1 {{ request()->routeIs('owner.dashboard') ? 'active' : '' }}">
                 <i class="bi bi-speedometer2"></i> Dashboard
             </a>
 
-            <div class="sidebar-label">Evaluasi & Arsip</div>
+            <div class="sidebar-label">Laporan</div>
             <a href="{{ route('owner.report') }}" class="sidebar-link mb-1 {{ request()->routeIs('owner.report*') ? 'active' : '' }}">
-                <i class="bi bi-file-earmark-bar-graph"></i> Laporan Transaksi & Stok
+                <i class="bi bi-file-earmark-bar-graph"></i> Transaksi & Stok
             </a>
         </nav>
 
         <div class="pt-3 border-top">
             <a href="{{ url('/') }}" class="sidebar-link mb-1">
-                <i class="bi bi-box-arrow-up-right"></i> Lihat Beranda
+                <i class="bi bi-box-arrow-up-right"></i> Beranda
             </a>
             <form action="{{ route('logout') }}" method="POST">
                 @csrf
@@ -56,14 +56,14 @@
                 <button class="btn btn-outline-secondary btn-sm d-lg-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#ownerMobileSidebar">
                     <i class="bi bi-list fs-5"></i>
                 </button>
-                <h5 class="fw-bold mb-0 text-dark">@yield('page-title', 'Dashboard Owner')</h5>
+                <h5 class="fw-bold mb-0 text-dark">@yield('page-title', 'Dashboard')</h5>
             </div>
 
             <div class="d-flex align-items-center gap-3">
                 <span class="text-muted d-none d-sm-inline owner-topbar-date">
-                    <i class="bi bi-calendar3 me-1"></i>{{ now()->format('d M Y') }}
+                    <i class="bi bi-calendar3 text-wb-orange me-1"></i>{{ now()->format('d M Y') }}
                 </span>
-                <span class="badge rounded-pill px-3 py-2 bg-wb-green-soft">
+                <span class="badge rounded-pill px-3 py-2 bg-wb-orange-soft fw-semibold">
                     <i class="bi bi-person-badge me-1"></i> {{ Auth::user()->name }}
                 </span>
             </div>
@@ -100,7 +100,7 @@
                 <i class="bi bi-speedometer2"></i> Dashboard
             </a>
             <a href="{{ route('owner.report') }}" class="sidebar-link mb-1 {{ request()->routeIs('owner.report*') ? 'active' : '' }}">
-                <i class="bi bi-file-earmark-bar-graph"></i> Laporan Transaksi & Stok
+                <i class="bi bi-file-earmark-bar-graph"></i> Transaksi & Stok
             </a>
         </div>
         <form action="{{ route('logout') }}" method="POST" class="border-top pt-2">

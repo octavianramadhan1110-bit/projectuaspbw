@@ -11,13 +11,82 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     });
 
+    // 2. Pintasan Periode Cepat pada Halaman Laporan
+    const reportForm = document.getElementById('ownerReportFilterForm');
+    const periodModeInput = document.getElementById('period_mode');
+    const startDateInput = document.getElementById('start_date');
+    const endDateInput = document.getElementById('end_date');
+
+    document.querySelectorAll('[data-report-preset]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+            if (!reportForm || !periodModeInput) {
+                return;
+            }
+            const preset = btn.dataset.reportPreset || 'range';
+            if (preset === 'all') {
+                periodModeInput.value = 'all';
+            } else {
+                periodModeInput.value = 'range';
+                if (startDateInput && btn.dataset.start) {
+                    startDateInput.value = btn.dataset.start;
+                }
+                if (endDateInput && btn.dataset.end) {
+                    endDateInput.value = btn.dataset.end;
+                }
+            }
+            reportForm.submit();
+        });
+    });
+
+    if (startDateInput && periodModeInput) {
+        startDateInput.addEventListener('change', function () {
+            periodModeInput.value = 'range';
+        });
+    }
+    if (endDateInput && periodModeInput) {
+        endDateInput.addEventListener('change', function () {
+            periodModeInput.value = 'range';
+        });
+    }
+
+    // 3. Navigasi Tab Bagian pada Halaman Laporan
+    const txSection = document.getElementById('sectionReportTransactions');
+    const stockSection = document.getElementById('sectionReportStock');
+
+    document.querySelectorAll('[data-report-tab]').forEach(function (tabBtn) {
+        tabBtn.addEventListener('click', function () {
+            document.querySelectorAll('[data-report-tab]').forEach(b => b.classList.remove('active'));
+            tabBtn.classList.add('active');
+
+            const target = tabBtn.dataset.reportTab || 'all';
+            if (txSection) {
+                txSection.classList.toggle('d-none', target === 'stock');
+            }
+            if (stockSection) {
+                stockSection.classList.toggle('d-none', target === 'transactions');
+            }
+        });
+    });
+
+    // 4. Pencarian Cepat Baris Transaksi & Stok
+    const searchInput = document.getElementById('ownerReportSearch');
+    if (searchInput) {
+        searchInput.addEventListener('input', function () {
+            const keyword = searchInput.value.trim().toLowerCase();
+            document.querySelectorAll('[data-report-row], [data-stock-row]').forEach(function (row) {
+                const haystack = (row.dataset.search || '').toLowerCase();
+                row.classList.toggle('d-none', keyword !== '' && !haystack.includes(keyword));
+            });
+        });
+    }
+
     if (typeof Chart === 'undefined') {
         return;
     }
 
     Chart.defaults.font.family = "'Plus Jakarta Sans', sans-serif";
 
-    // 2. Mini Sparklines pada 4 Kartu KPI
+    // 5. Mini Sparklines pada 4 Kartu KPI
     document.querySelectorAll('canvas[data-sparkline]').forEach(function (canvas) {
         let values = [];
         try {
@@ -32,7 +101,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
         const strokeColor = canvas.dataset.sparklineColor || '#F26522';
         const ctx = canvas.getContext('2d');
-        const gradient = ctx.createLinearGradient(0, 0, 0, 36);
+        const gradient = ctx.createLinearGradient(0, 0, 0, 30);
         gradient.addColorStop(0, strokeColor === '#F26522' ? 'rgba(242, 101, 34, 0.28)' : 'rgba(27, 67, 50, 0.22)');
         gradient.addColorStop(1, 'rgba(255, 255, 255, 0)');
 
@@ -66,7 +135,7 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     });
 
-    // 3. Grafik Utama: Ringkasan Pertumbuhan (Pendapatan vs Transaksi)
+    // 6. Grafik Utama: Ringkasan Pertumbuhan (Pendapatan vs Transaksi)
     const overviewCanvas = document.getElementById('ownerOverviewChart');
     if (overviewCanvas && overviewCanvas.dataset.chartSeries) {
         let seriesConfig = null;
@@ -82,7 +151,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
             const ctx = overviewCanvas.getContext('2d');
             const makeGradient = function (isRevenue) {
-                const g = ctx.createLinearGradient(0, 0, 0, 250);
+                const g = ctx.createLinearGradient(0, 0, 0, 240);
                 if (isRevenue) {
                     g.addColorStop(0, 'rgba(242, 101, 34, 0.25)');
                     g.addColorStop(1, 'rgba(242, 101, 34, 0.0)');
@@ -101,8 +170,7 @@ document.addEventListener('DOMContentLoaded', function () {
                     values: isRevenue ? rangeData.revenue : rangeData.orders,
                     label: isRevenue ? (seriesConfig.revenueLabel || 'Pendapatan (Rp)') : 'Jumlah Transaksi',
                     color: isRevenue ? '#F26522' : '#1B4332',
-                    gradient: makeGradient(isRevenue),
-                    isRevenue: isRevenue
+                    gradient: makeGradient(isRevenue)
                 };
             };
 
@@ -209,7 +277,7 @@ document.addEventListener('DOMContentLoaded', function () {
         }
     }
 
-    // 4. Donut Chart Sewa per Kategori
+    // 7. Donut Chart Sewa per Kategori
     const categoryCanvas = document.getElementById('ownerCategoryChart');
     if (categoryCanvas && categoryCanvas.dataset.categorySeries) {
         let catData = null;

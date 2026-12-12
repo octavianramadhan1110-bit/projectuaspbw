@@ -204,17 +204,20 @@ class OwnerDashboardController extends Controller
      */
     public function report(Request $request)
     {
-        [$startDate, $endDate, $statusFilter, $bookings] = $this->queryFilteredReport($request);
+        [$startDate, $endDate, $statusFilter, $periodMode, $bookings] = $this->queryFilteredReport($request);
 
         $nonCancelledBookings = $bookings->reject(
             fn (Booking $b) => in_array($b->status, self::CANCELLED_STATUSES, true)
         );
 
-        $periodBookingTotal = (int) $nonCancelledBookings->sum('total_price');
-        $periodVerifiedPaid = (int) $bookings->sum('valid_paid');
-        $periodPenaltyTotal = (int) $bookings->sum('penalty_sum');
-        $periodNetIncome    = $periodVerifiedPaid + $periodPenaltyTotal;
+        $periodBookingTotal    = (int) $nonCancelledBookings->sum('total_price');
+        $periodDisplayedRental = (int) $bookings->sum('total_price');
+        $periodVerifiedPaid    = (int) $bookings->sum('valid_paid');
+        $periodPenaltyTotal    = (int) $bookings->sum('penalty_sum');
+        $periodNetIncome       = $periodVerifiedPaid + $periodPenaltyTotal;
+        $periodGrandTotal      = $periodDisplayedRental + $periodPenaltyTotal;
 
+        // Ringkasan Stok per Kategori & Alat
         $bookedTodayMap = Equipment::activeBookedQuantities();
         $categories     = Category::with(['equipment' => function ($q) {
             $q->orderBy('name');
@@ -240,6 +243,10 @@ class OwnerDashboardController extends Controller
             }
         }
 
+        $stockTotalAssets    = (int) $stockRows->sum('stock_total');
+        $stockTotalBooked    = (int) $stockRows->sum('booked_qty');
+        $stockTotalAvailable = (int) $stockRows->sum('available_qty');
+
         $operationalInfo = Setting::operationalInfo();
         $statusOptions   = $this->statusFilterOptions();
 
@@ -247,13 +254,19 @@ class OwnerDashboardController extends Controller
             'startDate',
             'endDate',
             'statusFilter',
+            'periodMode',
             'statusOptions',
             'bookings',
             'periodBookingTotal',
+            'periodDisplayedRental',
             'periodVerifiedPaid',
             'periodPenaltyTotal',
             'periodNetIncome',
+            'periodGrandTotal',
             'stockRows',
+            'stockTotalAssets',
+            'stockTotalBooked',
+            'stockTotalAvailable',
             'operationalInfo'
         ));
     }
@@ -263,16 +276,22 @@ class OwnerDashboardController extends Controller
      */
     public function exportCsv(Request $request): StreamedResponse
     {
-        [$startDate, $endDate, $statusFilter, $bookings] = $this->queryFilteredReport($request);
+        [$startDate, $endDate, $statusFilter, $periodMode, $bookings] = $this->queryFilteredReport($request);
 
-        $fileName = sprintf('laporan-wb-adventure-%s-sd-%s.csv', $startDate, $endDate);
+        $fileName = $periodMode === 'all'
+            ? sprintf('laporan-wb-adventure-semua-periode-%s.csv', now()->format('Ymd'))
+            : sprintf('laporan-wb-adventure-%s-sd-%s.csv', $startDate, $endDate);
 
-        return response()->streamDownload(function () use ($bookings, $startDate, $endDate, $statusFilter) {
+        return response()->streamDownload(function () use ($bookings, $startDate, $endDate, $statusFilter, $periodMode) {
             $handle = fopen('php://output', 'w');
             fwrite($handle, "\xEF\xBB\xBF");
 
+            $periodText = $periodMode === 'all'
+                ? 'Semua Periode Transaksi'
+                : ($startDate . ' s/d ' . $endDate);
+
             fputcsv($handle, ['LAPORAN TRANSAKSI PENYEWAAN - WB ADVENTURE']);
-            fputcsv($handle, ['Periode', $startDate . ' s/d ' . $endDate]);
+            fputcsv($handle, ['Periode', $periodText]);
             fputcsv($handle, ['Filter Status', $statusFilter === 'all' ? 'Semua Status' : $statusFilter]);
             fputcsv($handle, ['Dicetak Pada', now()->format('d-m-Y H:i') . ' WIB']);
             fputcsv($handle, []);
@@ -293,14 +312,23 @@ class OwnerDashboardController extends Controller
                 'Status',
             ]);
 
-            $no = 1;
+            $no          = 1;
+            $sumRental   = 0;
+            $sumVerified = 0;
+            $sumPenalty  = 0;
+            $sumGrand    = 0;
+
             foreach ($bookings as $booking) {
                 $itemSummary = $booking->items->map(function ($item) {
                     $name = $item->equipment->name ?? 'Alat #' . $item->equipment_id;
                     return $name . ' (' . $item->qty . 'x)';
                 })->implode('; ');
 
-                $finalTotal = $booking->total_price + $booking->penalty_sum;
+                $finalTotal   = $booking->total_price + $booking->penalty_sum;
+                $sumRental   += $booking->total_price;
+                $sumVerified += $booking->valid_paid;
+                $sumPenalty  += $booking->penalty_sum;
+                $sumGrand    += $finalTotal;
 
                 fputcsv($handle, [
                     $no++,
@@ -318,6 +346,23 @@ class OwnerDashboardController extends Controller
                     $booking->status_meta['label'],
                 ]);
             }
+
+            fputcsv($handle, []);
+            fputcsv($handle, [
+                '',
+                'TOTAL KESELURUHAN',
+                $bookings->count() . ' Transaksi',
+                '',
+                '',
+                '',
+                '',
+                '',
+                $sumRental,
+                $sumVerified,
+                $sumPenalty,
+                $sumGrand,
+                '',
+            ]);
 
             fclose($handle);
         }, $fileName, [
@@ -380,7 +425,6 @@ class OwnerDashboardController extends Controller
 
     private function buildOverviewChartSeries(bool $fallbackToBookingPrice): array
     {
-        // Rentang 7 Hari & 30 Hari
         $since30 = now()->subDays(29)->startOfDay();
 
         $validPayments30 = Payment::where('status', Payment::VALID)
@@ -427,7 +471,6 @@ class OwnerDashboardController extends Controller
             }
         }
 
-        // Rentang 12 Bulan Terakhir
         $since12m = now()->subMonths(11)->startOfMonth();
 
         $validPayments12 = Payment::where('status', Payment::VALID)
@@ -449,8 +492,8 @@ class OwnerDashboardController extends Controller
         $ord12    = [];
 
         for ($m = 11; $m >= 0; $m--) {
-            $monthObj = now()->subMonths($m);
-            $mKey     = $monthObj->format('Y-m');
+            $monthObj   = now()->subMonths($m);
+            $mKey       = $monthObj->format('Y-m');
             $labels12[] = $monthObj->format('M Y');
 
             $verified = (int) ($validPayments12->get($mKey)?->sum('amount') ?? 0)
@@ -488,7 +531,6 @@ class OwnerDashboardController extends Controller
             ->orderByDesc('total_units')
             ->get();
 
-        // Jika belum ada transaksi sama sekali, tampilkan proporsi aset per kategori
         if ($rows->isEmpty()) {
             $rows = DB::table('equipment')
                 ->leftJoin('categories', 'equipment.category_id', '=', 'categories.id')
@@ -507,7 +549,7 @@ class OwnerDashboardController extends Controller
         $items      = [];
 
         foreach ($rows->take(5) as $idx => $row) {
-            $units = (int) $row->total_units;
+            $units   = (int) $row->total_units;
             $items[] = [
                 'dot_index' => $idx,
                 'name'      => $row->name,
@@ -556,6 +598,11 @@ class OwnerDashboardController extends Controller
 
     private function queryFilteredReport(Request $request): array
     {
+        $periodMode = (string) $request->input('period', 'range');
+        if (! in_array($periodMode, ['range', 'all'], true)) {
+            $periodMode = 'range';
+        }
+
         $startDate = $request->filled('start_date')
             ? Carbon::parse($request->input('start_date'))->toDateString()
             : now()->startOfMonth()->toDateString();
@@ -571,10 +618,13 @@ class OwnerDashboardController extends Controller
         $statusFilter = (string) $request->input('status', 'all');
 
         $query = Booking::with(['user', 'items.equipment', 'payments', 'penalties'])
-            ->whereDate('start_date', '>=', $startDate)
-            ->whereDate('start_date', '<=', $endDate)
             ->orderByDesc('start_date')
             ->orderByDesc('id');
+
+        if ($periodMode !== 'all') {
+            $query->whereDate('start_date', '>=', $startDate)
+                  ->whereDate('start_date', '<=', $endDate);
+        }
 
         if ($statusFilter !== '' && $statusFilter !== 'all') {
             $query->where('status', $statusFilter);
@@ -584,10 +634,20 @@ class OwnerDashboardController extends Controller
             $booking->status_meta = $this->formatStatusMeta($booking->status);
             $booking->valid_paid  = (int) $booking->payments->where('status', Payment::VALID)->sum('amount');
             $booking->penalty_sum = (int) $booking->penalties->sum('amount');
+            $booking->grand_total = (int) $booking->total_price + $booking->penalty_sum;
+
+            $itemNames = $booking->items->map(fn ($i) => $i->equipment->name ?? '')->filter()->implode(' ');
+            $booking->search_index = mb_strtolower(
+                ($booking->code ?? '') . ' ' .
+                ($booking->user->name ?? '') . ' ' .
+                ($booking->user->no_hp ?? '') . ' ' .
+                $itemNames
+            );
+
             return $booking;
         });
 
-        return [$startDate, $endDate, $statusFilter, $bookings];
+        return [$startDate, $endDate, $statusFilter, $periodMode, $bookings];
     }
 
     private function statusFilterOptions(): array
