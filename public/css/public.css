@@ -501,22 +501,21 @@ h6,
 }
 
 /* ================= BERANDA CLEAN REDESIGN ================= */
-.hero-wb-clean {
+.hero-wb-bold {
     position: relative;
-    min-height: 500px;
-    padding: 4.5rem 0 6.5rem;
+    min-height: 520px;
+    padding: 4.5rem 0 6.75rem;
     background:
         linear-gradient(
             90deg,
-            #f8fafc 0%,
-            #f8fafc 38%,
-            rgba(248, 250, 252, 0.92) 52%,
-            rgba(248, 250, 252, 0.35) 72%,
-            rgba(248, 250, 252, 0.05) 100%
+            rgba(21, 41, 27, 0.82) 0%,
+            rgba(21, 41, 27, 0.62) 42%,
+            rgba(21, 41, 27, 0.18) 74%,
+            rgba(21, 41, 27, 0.04) 100%
         ),
         url('../images/gambar-hero.jpg');
     background-size: cover;
-    background-position: right center;
+    background-position: center bottom;
 }
 
 .hero-wb-inner {
@@ -524,12 +523,15 @@ h6,
     z-index: 2;
 }
 
-.hero-eyebrow {
+.hero-eyebrow-dark {
     display: inline-flex;
     align-items: center;
     gap: 0.45rem;
-    background-color: var(--wb-orange-soft);
-    color: var(--wb-orange);
+    background-color: rgba(255, 255, 255, 0.14);
+    border: 1px solid rgba(255, 255, 255, 0.24);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    color: #ffffff;
     font-size: 0.72rem;
     font-weight: 700;
     letter-spacing: 0.7px;
@@ -546,20 +548,20 @@ h6,
     flex-shrink: 0;
 }
 
-.hero-title-clean {
+.hero-title-bold {
     font-family: 'Plus Jakarta Sans', sans-serif;
-    font-size: clamp(2rem, 3.6vw, 3.05rem);
+    font-size: clamp(2rem, 3.6vw, 3.1rem);
     font-weight: 800;
     line-height: 1.15;
     letter-spacing: -0.6px;
-    color: var(--wb-heading);
+    color: #ffffff;
 }
 
-.hero-subtitle-clean {
-    color: #475569;
+.hero-subtitle-bold {
+    color: rgba(255, 255, 255, 0.86);
     font-size: 1rem;
     line-height: 1.65;
-    max-width: 490px;
+    max-width: 500px;
 }
 
 .btn-hero-orange {
@@ -591,6 +593,21 @@ h6,
     border-color: var(--wb-green);
     background-color: var(--wb-green);
     color: #ffffff;
+}
+
+.btn-hero-outline-light {
+    background-color: rgba(255, 255, 255, 0.1);
+    border: 1.5px solid rgba(255, 255, 255, 0.72);
+    color: #ffffff;
+    font-weight: 600;
+    border-radius: 10px;
+    transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+.btn-hero-outline-light:hover {
+    background-color: #ffffff;
+    border-color: #ffffff;
+    color: var(--wb-green-dark);
 }
 
 .section-keunggulan-strip {
@@ -792,28 +809,43 @@ h6,
     background-color: #ffffff;
     border-top: 1px solid #eef2f6;
     border-bottom: 1px solid #eef2f6;
-    padding: 3.75rem 0;
+    padding: 4rem 0;
 }
 
-.step-card-clean {
+.aturan-sewa-clean-box {
     background-color: #f8fafc;
     border: 1px solid #e5e7eb;
     border-radius: 14px;
-    padding: 1.35rem;
-    transition: border-color 0.2s ease, background-color 0.2s ease;
+    padding: 0.85rem 1.15rem;
 }
 
-.step-card-clean:hover {
-    background-color: #ffffff;
-    border-color: #cbd5e1;
+.aturan-sewa-clean-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.65rem 0;
+    border-bottom: 1px solid #e5e7eb;
+    font-size: 0.82rem;
 }
 
-.step-card-num {
+.step-row-clean {
+    display: flex;
+    gap: 1.15rem;
+    padding: 1.1rem 0;
+    border-bottom: 1px solid #e5e7eb;
+}
+
+.step-row-clean:first-child {
+    padding-top: 0;
+}
+
+.step-num-clean {
     font-family: 'Plus Jakarta Sans', sans-serif;
-    font-size: 1.15rem;
+    font-size: 0.9rem;
     font-weight: 800;
     color: var(--wb-orange);
-    margin-bottom: 0.5rem;
+    min-width: 28px;
+    padding-top: 2px;
 }
 
 .step-card-title {
@@ -821,32 +853,13 @@ h6,
     font-size: 0.95rem;
     font-weight: 700;
     color: var(--wb-heading);
-    margin-bottom: 0.35rem;
+    margin-bottom: 0.3rem;
 }
 
 .step-card-desc {
-    font-size: 0.8rem;
+    font-size: 0.82rem;
     color: #64748b;
     line-height: 1.55;
-}
-
-.aturan-pill-strip {
-    background-color: #f8fafc;
-    border: 1px solid #e5e7eb;
-    border-radius: 12px;
-    padding: 0.85rem 1.15rem;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.75rem 1.75rem;
-    align-items: center;
-}
-
-.aturan-pill-item {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.45rem;
-    font-size: 0.8rem;
-    color: #475569;
 }
 
 .section-kontak-clean {
@@ -862,40 +875,81 @@ h6,
     box-shadow: 0 8px 24px rgba(15, 23, 42, 0.04);
 }
 
+.basecamp-photo-wrap {
+    position: relative;
+    height: 175px;
+    border-radius: 12px;
+    overflow: hidden;
+    border: 1px solid #e5e7eb;
+    background-color: #f1f5f9;
+}
+
+.basecamp-photo-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 48% 42%;
+    transform: scale(1.12);
+    transition: transform 0.35s ease;
+}
+
+.basecamp-photo-wrap:hover .basecamp-photo-img {
+    transform: scale(1.16);
+}
+
+.basecamp-photo-badge {
+    position: absolute;
+    left: 10px;
+    bottom: 10px;
+    background-color: rgba(21, 41, 27, 0.84);
+    color: #ffffff;
+    font-size: 0.7rem;
+    font-weight: 600;
+    padding: 4px 10px;
+    border-radius: 50px;
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+}
+
 .peta-wrap-clean {
     width: 100%;
     height: 100%;
-    min-height: 300px;
+    min-height: 360px;
 }
 
 .peta-wrap-clean iframe {
     border: 0;
     width: 100%;
     height: 100%;
-    min-height: 300px;
+    min-height: 360px;
     display: block;
 }
 
 @media (max-width: 991.98px) {
-    .hero-wb-clean {
-        min-height: 430px;
-        padding: 3.25rem 0 5rem;
+    .hero-wb-bold {
+        min-height: 440px;
+        padding: 3.5rem 0 5.5rem;
         background:
             linear-gradient(
                 180deg,
-                rgba(248, 250, 252, 0.94) 0%,
-                rgba(248, 250, 252, 0.86) 65%,
-                rgba(248, 250, 252, 0.72) 100%
+                rgba(21, 41, 27, 0.78) 0%,
+                rgba(21, 41, 27, 0.56) 65%,
+                rgba(21, 41, 27, 0.45) 100%
             ),
             url('../images/gambar-hero.jpg');
         background-size: cover;
-        background-position: center;
+        background-position: center bottom;
     }
 
     .keunggulan-strip-item {
         border-right: none;
         border-bottom: 1px solid #f1f5f9;
         padding: 1rem 1.1rem;
+    }
+
+    .peta-wrap-clean,
+    .peta-wrap-clean iframe {
+        min-height: 280px;
     }
 }
 
