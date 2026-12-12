@@ -71,6 +71,46 @@ function initPublicNavbarScroll() {
     if (window.location.hash) {
         setTimeout(() => scrollToSection(window.location.hash, false), 100);
     }
+
+    // Shadow halus saat scroll & highlight menu navbar aktif (scroll-spy)
+    const navLinks = Array.from(document.querySelectorAll('.navbar-wb .nav-link[data-nav-section]'));
+    const observedSections = navLinks
+        .map((link) => {
+            const id = link.getAttribute('data-nav-section');
+            const el = id ? document.getElementById(id) : null;
+            return el ? { id, el, link } : null;
+        })
+        .filter(Boolean);
+
+    function updateNavbarState() {
+        if (navbar) {
+            navbar.classList.toggle('is-scrolled', window.scrollY > 12);
+        }
+
+        if (!observedSections.length) return;
+
+        const navHeight = syncNavbarHeight();
+        const scrollMarker = window.scrollY + navHeight + 80;
+        let currentId = observedSections[0].id;
+
+        observedSections.forEach(({ id, el }) => {
+            if (el.offsetTop <= scrollMarker) {
+                currentId = id;
+            }
+        });
+
+        // Jika sudah mencapai paling bawah halaman, aktifkan section terakhir (Kontak)
+        if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 24) {
+            currentId = observedSections[observedSections.length - 1].id;
+        }
+
+        navLinks.forEach((link) => {
+            link.classList.toggle('active', link.getAttribute('data-nav-section') === currentId);
+        });
+    }
+
+    updateNavbarState();
+    window.addEventListener('scroll', updateNavbarState, { passive: true });
 }
 
 /**

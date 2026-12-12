@@ -29,26 +29,23 @@
             <div class="collapse navbar-collapse" id="navMenu">
                 <ul class="navbar-nav mx-auto gap-lg-3">
                     <li class="nav-item">
-                        <a class="nav-link" href="{{ request()->routeIs('home') ? '#beranda' : url('/#beranda') }}">Beranda</a>
+                        <a class="nav-link {{ request()->routeIs('home') ? 'active' : '' }}" data-nav-section="beranda" href="{{ request()->routeIs('home') ? '#beranda' : url('/#beranda') }}">Beranda</a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link" href="{{ request()->routeIs('home') ? '#katalog' : url('/#katalog') }}">Katalog Alat</a>
+                        <a class="nav-link" data-nav-section="katalog" href="{{ request()->routeIs('home') ? '#katalog' : url('/#katalog') }}">Katalog Alat</a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link" href="{{ request()->routeIs('home') ? '#cara-sewa' : url('/#cara-sewa') }}">Cara Sewa</a>
+                        <a class="nav-link" data-nav-section="cara-sewa" href="{{ request()->routeIs('home') ? '#cara-sewa' : url('/#cara-sewa') }}">Cara Sewa</a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link" href="{{ request()->routeIs('home') ? '#kontak' : url('/#kontak') }}">Kontak</a>
+                        <a class="nav-link" data-nav-section="kontak" href="{{ request()->routeIs('home') ? '#kontak' : url('/#kontak') }}">Kontak</a>
                     </li>
                 </ul>
 
                 <div class="d-flex align-items-center gap-2">
                     @guest
-                        <a href="{{ route('login') }}" class="btn btn-outline-wb btn-sm rounded-pill px-3 fw-semibold">
-                            Masuk
-                        </a>
-                        <a href="{{ route('register') }}" class="btn btn-wb btn-sm rounded-pill px-3 py-2 fw-semibold">
-                            Daftar
+                        <a href="{{ route('login') }}" class="btn btn-wb btn-sm rounded-pill px-4 py-2 fw-semibold">
+                            Masuk / Daftar
                         </a>
                     @else
                         @php
