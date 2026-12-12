@@ -5,6 +5,7 @@
 
 document.addEventListener('DOMContentLoaded', function () {
     initPublicNavbarScroll();
+    initAuthPasswordToggle();
     initHomeCatalog();
     initCustomerBookingActions();
     initCustomerCartPage();
@@ -12,6 +13,28 @@ document.addEventListener('DOMContentLoaded', function () {
     initCustomerDashboardFilters();
     initBookingDetailHelpers();
 });
+
+/**
+ * Mengatur tombol lihat/sembunyikan password pada halaman login dan register.
+ */
+function initAuthPasswordToggle() {
+    document.querySelectorAll('.btn-toggle-password').forEach((btn) => {
+        btn.addEventListener('click', function () {
+            const inputGroup = this.closest('.input-group');
+            const input = inputGroup ? inputGroup.querySelector('input[type="password"], input[type="text"]') : null;
+            const icon = this.querySelector('i');
+            if (!input) return;
+
+            const isPassword = input.type === 'password';
+            input.type = isPassword ? 'text' : 'password';
+
+            if (icon) {
+                icon.classList.toggle('bi-eye', !isPassword);
+                icon.classList.toggle('bi-eye-slash', isPassword);
+            }
+        });
+    });
+}
 
 /**
  * Mengatur smooth scroll ke section dan menutup menu navbar mobile otomatis.

@@ -10,14 +10,10 @@
                 <div class="card border-0 shadow-sm auth-card">
                     <div class="row g-0">
                         {{-- Sisi Kiri: Foto Outdoor --}}
-                        <div class="col-md-5 d-none d-md-flex flex-column justify-content-between p-5 text-white auth-banner"
-                             style="background: linear-gradient(180deg, rgba(0, 0, 0, 0) 55%, rgba(0, 0, 0, 0.65) 100%), url('{{ asset('images/form/register.jpg') }}') center/cover no-repeat;">
+                        <div class="col-md-5 d-none d-md-flex flex-column justify-content-end p-5 text-white auth-banner auth-banner-register">
                             <div>
-                                <span class="badge auth-badge fw-semibold px-3 py-2">GABUNG SEKARANG</span>
-                            </div>
-                            <div>
-                                <h3 class="font-display text-uppercase text-white mb-2">Mulai Petualanganmu</h3>
-                                <p class="small text-white-50 mb-0">
+                                <h3 class="auth-banner-title text-white mb-2">Mulai Petualanganmu</h3>
+                                <p class="small auth-banner-desc mb-0">
                                     Buat akun pelanggan untuk booking alat lebih mudah dan pantau status pesanan langsung dari dashboard.
                                 </p>
                             </div>
@@ -26,7 +22,7 @@
                         {{-- Sisi Kanan: Form Register --}}
                         <div class="col-md-7 bg-white p-4 p-lg-5 d-flex flex-column justify-content-center">
                             <div class="mb-4">
-                                <h4 class="font-display text-uppercase mb-1">Daftar Akun Baru</h4>
+                                <h4 class="auth-title mb-1">Daftar Akun Baru</h4>
                                 <p class="text-muted small mb-0">Lengkapi data diri kamu di bawah ini.</p>
                             </div>
 
@@ -81,6 +77,9 @@
                                                 <i class="bi bi-lock"></i>
                                             </span>
                                             <input type="password" name="password" class="form-control ps-1" placeholder="Min. 6 karakter" required>
+                                            <button type="button" class="btn btn-toggle-password text-muted pe-3" aria-label="Tampilkan atau sembunyikan password">
+                                                <i class="bi bi-eye"></i>
+                                            </button>
                                         </div>
                                     </div>
                                     <div class="col-sm-6">
@@ -90,6 +89,9 @@
                                                 <i class="bi bi-lock-fill"></i>
                                             </span>
                                             <input type="password" name="password_confirmation" class="form-control ps-1" placeholder="Ulangi password" required>
+                                            <button type="button" class="btn btn-toggle-password text-muted pe-3" aria-label="Tampilkan atau sembunyikan konfirmasi password">
+                                                <i class="bi bi-eye"></i>
+                                            </button>
                                         </div>
                                     </div>
                                 </div>
@@ -98,7 +100,7 @@
                             </form>
 
                             <p class="text-center small text-muted mt-4 mb-0">
-                                Sudah punya akun? <a href="{{ route('login') }}" class="text-dark fw-semibold text-decoration-none">Masuk di sini</a>
+                                Sudah punya akun? <a href="{{ route('login') }}" class="text-wb-green fw-semibold text-decoration-none">Masuk di sini</a>
                             </p>
                         </div>
                     </div>

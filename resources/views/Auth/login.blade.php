@@ -10,14 +10,10 @@
                 <div class="card border-0 shadow-sm auth-card">
                     <div class="row g-0">
                         {{-- Sisi Kiri: Foto Outdoor --}}
-                        <div class="col-md-6 d-none d-md-flex flex-column justify-content-between p-5 text-white auth-banner"
-                             style="background: linear-gradient(180deg, rgba(0, 0, 0, 0) 55%, rgba(0, 0, 0, 0.65) 100%), url('{{ asset('images/form/login.jpg') }}') center/cover no-repeat;">
+                        <div class="col-md-6 d-none d-md-flex flex-column justify-content-end p-5 text-white auth-banner auth-banner-login">
                             <div>
-                                <span class="badge auth-badge fw-semibold px-3 py-2">WB ADVENTURE SUBANG</span>
-                            </div>
-                            <div>
-                                <h3 class="font-display text-uppercase text-white mb-2">Siap Menjelajah Alam?</h3>
-                                <p class="small text-white-50 mb-0">
+                                <h3 class="auth-banner-title text-white mb-2">Siap Menjelajah Alam?</h3>
+                                <p class="small auth-banner-desc mb-0">
                                     Sewa tenda, carrier, dan perlengkapan camping lengkap dengan proses cepat dan transparan.
                                 </p>
                             </div>
@@ -26,7 +22,7 @@
                         {{-- Sisi Kanan: Form Login --}}
                         <div class="col-md-6 bg-white p-4 p-lg-5 d-flex flex-column justify-content-center">
                             <div class="mb-4">
-                                <h4 class="font-display text-uppercase mb-1">Masuk Akun</h4>
+                                <h4 class="auth-title mb-1">Masuk Akun</h4>
                                 <p class="text-muted small mb-0">Gunakan email dan password yang sudah terdaftar.</p>
                             </div>
 
@@ -55,6 +51,9 @@
                                             <i class="bi bi-lock"></i>
                                         </span>
                                         <input type="password" name="password" class="form-control ps-1" placeholder="Masukkan password" required>
+                                        <button type="button" class="btn btn-toggle-password text-muted pe-3" aria-label="Tampilkan atau sembunyikan password">
+                                            <i class="bi bi-eye"></i>
+                                        </button>
                                     </div>
                                 </div>
 
@@ -67,7 +66,7 @@
                             </form>
 
                             <p class="text-center small text-muted mt-4 mb-0">
-                                Belum punya akun? <a href="{{ route('register') }}" class="text-dark fw-semibold text-decoration-none">Daftar di sini</a>
+                                Belum punya akun? <a href="{{ route('register') }}" class="text-wb-green fw-semibold text-decoration-none">Daftar di sini</a>
                             </p>
                         </div>
                     </div>

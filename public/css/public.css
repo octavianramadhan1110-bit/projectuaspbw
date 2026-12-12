@@ -1014,10 +1014,53 @@ h6,
 
 .auth-banner {
     min-height: 540px;
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
 }
 
-.auth-banner h3 {
+.auth-banner-login {
+    background-image:
+        linear-gradient(180deg, rgba(15, 28, 19, 0.05) 45%, rgba(15, 28, 19, 0.78) 100%),
+        url('../images/form/login.jpg');
+}
+
+.auth-banner-register {
+    background-image:
+        linear-gradient(180deg, rgba(15, 28, 19, 0.05) 45%, rgba(15, 28, 19, 0.78) 100%),
+        url('../images/form/register.jpg');
+}
+
+.auth-banner-title {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 1.55rem;
+    font-weight: 800;
+    letter-spacing: -0.3px;
     color: #ffffff !important;
+}
+
+.auth-banner-desc {
+    color: rgba(255, 255, 255, 0.82);
+    line-height: 1.55;
+}
+
+.auth-title {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 1.45rem;
+    font-weight: 800;
+    letter-spacing: -0.3px;
+    color: var(--wb-heading);
+}
+
+.btn-toggle-password {
+    background-color: #ffffff !important;
+    border: none !important;
+    box-shadow: none !important;
+    padding-left: 0.35rem;
+}
+
+.btn-toggle-password:hover {
+    color: var(--wb-green) !important;
 }
 
 .auth-badge {
