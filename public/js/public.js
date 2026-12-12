@@ -484,6 +484,49 @@ function initBookingDetailHelpers() {
             });
         });
     }
+
+    const editPayModal = document.getElementById('editPaymentModal');
+    if (editPayModal) {
+        editPayModal.addEventListener('show.bs.modal', function (event) {
+            const trigger = event.relatedTarget;
+            if (!trigger) return;
+
+            const form = document.getElementById('editPaymentForm');
+            const amountInput = document.getElementById('editPaymentAmount');
+            const noteInput = document.getElementById('editPaymentNote');
+
+            if (form && trigger.dataset.action) {
+                form.setAttribute('action', trigger.dataset.action);
+            }
+            if (amountInput) {
+                amountInput.value = trigger.dataset.amount || '';
+                if (trigger.dataset.max) {
+                    amountInput.setAttribute('max', trigger.dataset.max);
+                }
+            }
+            if (noteInput) {
+                noteInput.value = trigger.dataset.note || '';
+            }
+        });
+    }
+
+    const deletePayModal = document.getElementById('deletePaymentModal');
+    if (deletePayModal) {
+        deletePayModal.addEventListener('show.bs.modal', function (event) {
+            const trigger = event.relatedTarget;
+            if (!trigger) return;
+
+            const form = document.getElementById('deletePaymentForm');
+            const amountEl = document.getElementById('deletePaymentAmount');
+
+            if (form && trigger.dataset.action) {
+                form.setAttribute('action', trigger.dataset.action);
+            }
+            if (amountEl) {
+                amountEl.textContent = trigger.dataset.amount || '-';
+            }
+        });
+    }
 }
 
 /**

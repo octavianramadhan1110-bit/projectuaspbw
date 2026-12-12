@@ -9,6 +9,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
@@ -454,12 +455,27 @@ class CustomerDashboardController extends Controller
             return back()->with('error', 'Pesanan ini sudah dibatalkan sehingga tidak dapat menerima bukti pembayaran.');
         }
 
+        $hasPending = DB::table('payments')
+            ->where('booking_id', $booking->id)
+            ->whereIn('status', ['pending', 'menunggu'])
+            ->exists();
+
+        if ($hasPending) {
+            return back()->with('error', 'Masih ada bukti pembayaran yang menunggu verifikasi Kasir. Gunakan tombol Edit atau Hapus pada riwayat upload jika ingin memperbaikinya.');
+        }
+
+        $remaining = $this->calculateBookingRemaining($booking);
+        if ($remaining <= 0) {
+            return back()->with('error', 'Tagihan pesanan ini sudah Lunas.');
+        }
+
         $request->validate([
-            'amount' => ['required', 'integer', 'min:1000'],
+            'amount' => ['required', 'integer', 'min:1000', 'max:' . $remaining],
             'proof'  => ['required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
             'note'   => ['nullable', 'string', 'max:255'],
         ], [
             'amount.required' => 'Nominal transfer wajib diisi.',
+            'amount.max'      => 'Nominal transfer tidak boleh melebihi sisa tagihan (Rp ' . number_format($remaining, 0, ',', '.') . ').',
             'proof.required'  => 'Foto bukti pembayaran wajib diunggah.',
             'proof.image'     => 'File bukti bayar harus berupa gambar (JPG/PNG/WEBP).',
             'proof.max'       => 'Ukuran foto maksimal 2 MB.',
@@ -479,6 +495,95 @@ class CustomerDashboardController extends Controller
 
         return redirect()->route('customer.booking.show', $booking->id)
             ->with('success', 'Bukti pembayaran berhasil diunggah. Menunggu verifikasi Kasir.');
+    }
+
+    public function updatePayment(Request $request, int $id, int $paymentId)
+    {
+        $booking = $this->findOwnedBookingOrFail($id);
+        $payment = DB::table('payments')
+            ->where('id', $paymentId)
+            ->where('booking_id', $booking->id)
+            ->first();
+
+        abort_if(!$payment, 404);
+
+        if (!in_array($payment->status, ['pending', 'menunggu'], true)) {
+            return back()->with('error', 'Bukti pembayaran yang sudah diverifikasi atau ditolak tidak dapat diubah.');
+        }
+
+        $remaining = $this->calculateBookingRemaining($booking);
+        if ($remaining <= 0) {
+            return back()->with('error', 'Tagihan pesanan ini sudah Lunas.');
+        }
+
+        $validated = $request->validate([
+            'amount' => ['required', 'integer', 'min:1000', 'max:' . $remaining],
+            'proof'  => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+            'note'   => ['nullable', 'string', 'max:255'],
+        ], [
+            'amount.required' => 'Nominal transfer wajib diisi.',
+            'amount.max'      => 'Nominal transfer tidak boleh melebihi sisa tagihan (Rp ' . number_format($remaining, 0, ',', '.') . ').',
+            'proof.image'     => 'File bukti bayar harus berupa gambar (JPG/PNG/WEBP).',
+            'proof.max'       => 'Ukuran foto maksimal 2 MB.',
+        ]);
+
+        $proofPath = $payment->proof_path;
+        if ($request->hasFile('proof')) {
+            if (!empty($proofPath) && Str::startsWith($proofPath, 'storage/')) {
+                Storage::disk('public')->delete(Str::after($proofPath, 'storage/'));
+            }
+            $proofPath = 'storage/' . $request->file('proof')->store('payments', 'public');
+        }
+
+        DB::table('payments')
+            ->where('id', $payment->id)
+            ->update([
+                'amount'     => (int) $validated['amount'],
+                'proof_path' => $proofPath,
+                'note'       => $validated['note'] ?? null,
+                'updated_at' => now(),
+            ]);
+
+        return redirect()->route('customer.booking.show', $booking->id)
+            ->with('success', 'Bukti pembayaran yang menunggu verifikasi berhasil diperbarui.');
+    }
+
+    public function deletePayment(int $id, int $paymentId)
+    {
+        $booking = $this->findOwnedBookingOrFail($id);
+        $payment = DB::table('payments')
+            ->where('id', $paymentId)
+            ->where('booking_id', $booking->id)
+            ->first();
+
+        abort_if(!$payment, 404);
+
+        if (!in_array($payment->status, ['pending', 'menunggu'], true)) {
+            return back()->with('error', 'Hanya bukti pembayaran berstatus Menunggu Verifikasi yang dapat dihapus.');
+        }
+
+        if (!empty($payment->proof_path) && Str::startsWith($payment->proof_path, 'storage/')) {
+            Storage::disk('public')->delete(Str::after($payment->proof_path, 'storage/'));
+        }
+
+        DB::table('payments')->where('id', $payment->id)->delete();
+
+        return redirect()->route('customer.booking.show', $booking->id)
+            ->with('success', 'Bukti pembayaran berhasil dihapus. Kamu dapat mengunggah bukti baru atau mengubah pesanan.');
+    }
+
+    private function calculateBookingRemaining(object $booking): int
+    {
+        $verifiedPaid = (int) DB::table('payments')
+            ->where('booking_id', $booking->id)
+            ->whereIn('status', ['valid', 'verified'])
+            ->sum('amount');
+
+        $penaltyTotal = (int) DB::table('penalties')
+            ->where('booking_id', $booking->id)
+            ->sum('amount');
+
+        return max(0, ((int) $booking->total_price + $penaltyTotal) - $verifiedPaid);
     }
 
     public function cancelBooking(Request $request, int $id)

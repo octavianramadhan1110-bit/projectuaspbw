@@ -330,13 +330,20 @@
                                             'label' => strtoupper((string) $pay->status),
                                             'class' => 'bg-secondary text-white',
                                         ];
+                                        $isPendingPayRow = in_array($pay->status, ['pending', 'menunggu'], true);
                                     @endphp
-                                    <div class="d-flex align-items-center justify-content-between border rounded-3 p-3 small">
+                                    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 border rounded-3 p-3 small">
                                         <div class="d-flex align-items-center gap-3">
-                                            <a href="{{ asset($pay->proof_path) }}" target="_blank" rel="noopener">
-                                                <img src="{{ asset($pay->proof_path) }}" alt="Bukti Bayar"
-                                                     class="rounded border payment-proof-thumb">
-                                            </a>
+                                            @if ($pay->proof_path === 'kasir-manual')
+                                                <span class="badge bg-wb-green-soft p-2 rounded-3">
+                                                    <i class="bi bi-cash-coin fs-5"></i>
+                                                </span>
+                                            @else
+                                                <a href="{{ asset($pay->proof_path) }}" target="_blank" rel="noopener">
+                                                    <img src="{{ asset($pay->proof_path) }}" alt="Bukti Bayar"
+                                                         class="rounded border payment-proof-thumb">
+                                                </a>
+                                            @endif
                                             <div>
                                                 <div class="fw-bold text-dark">Rp {{ number_format($pay->amount, 0, ',', '.') }}</div>
                                                 <div class="text-muted">{{ $pay->note ?: 'Transfer pembayaran' }}</div>
@@ -345,9 +352,33 @@
                                                 </div>
                                             </div>
                                         </div>
-                                        <span class="badge {{ $payBadge['class'] }}">
-                                            {{ $payBadge['label'] }}
-                                        </span>
+                                        <div class="d-flex align-items-center gap-2">
+                                            <span class="badge {{ $payBadge['class'] }}">
+                                                {{ $payBadge['label'] }}
+                                            </span>
+                                            @if ($isPendingPayRow)
+                                                <button type="button"
+                                                        class="btn btn-outline-wb btn-sm rounded-pill px-2 py-0"
+                                                        data-bs-toggle="modal"
+                                                        data-bs-target="#editPaymentModal"
+                                                        data-action="{{ route('customer.booking.pay.update', [$booking->id, $pay->id]) }}"
+                                                        data-amount="{{ $pay->amount }}"
+                                                        data-note="{{ $pay->note }}"
+                                                        data-max="{{ $remainingAmount }}"
+                                                        title="Edit / Ganti Bukti">
+                                                    <i class="bi bi-pencil-square"></i>
+                                                </button>
+                                                <button type="button"
+                                                        class="btn btn-outline-danger btn-sm rounded-pill px-2 py-0"
+                                                        data-bs-toggle="modal"
+                                                        data-bs-target="#deletePaymentModal"
+                                                        data-action="{{ route('customer.booking.pay.destroy', [$booking->id, $pay->id]) }}"
+                                                        data-amount="Rp {{ number_format($pay->amount, 0, ',', '.') }}"
+                                                        title="Hapus Bukti">
+                                                    <i class="bi bi-trash"></i>
+                                                </button>
+                                            @endif
+                                        </div>
                                     </div>
                                 @endforeach
                             </div>
@@ -461,41 +492,52 @@
                                     </div>
                                 </div>
 
-                                <form action="{{ route('customer.booking.pay', $booking->id) }}" method="POST" enctype="multipart/form-data">
-                                    @csrf
-                                    <div class="mb-3">
-                                        <label class="form-label small fw-semibold text-dark">Nominal Transfer (Rp)</label>
-                                        <input type="number" name="amount" class="form-control" min="1000"
-                                               value="{{ old('amount', ($totalPaid > 0 || $pendingPaid > 0) && $estimatedAfterPending > 0 ? $estimatedAfterPending : $booking->total_price) }}" required>
-                                        <div class="form-text">
-                                            @if ($totalPaid > 0)
-                                                Sisa pelunasan saat ini adalah <strong>Rp {{ number_format($remainingAmount, 0, ',', '.') }}</strong>.
-                                            @elseif ($pendingPaid > 0 && $estimatedAfterPending > 0)
-                                                Sudah ada unggahan menunggu verifikasi Rp {{ number_format($pendingPaid, 0, ',', '.') }}. Estimasi sisa pelunasan: <strong>Rp {{ number_format($estimatedAfterPending, 0, ',', '.') }}</strong>.
-                                            @else
-                                                Isi <strong>{{ $dpMinimal }}</strong> untuk DP {{ $dpPersen }}% atau <strong>{{ $booking->total_price }}</strong> untuk Lunas.
-                                            @endif
+                                @if ($pendingPaid > 0)
+                                    <div class="alert alert-warning border-0 rounded-3 small mb-0">
+                                        <div class="fw-semibold text-dark mb-1">
+                                            <i class="bi bi-hourglass-split me-1 text-wb-orange"></i> Bukti Pembayaran Sedang Diverifikasi
                                         </div>
+                                        <p class="mb-0 text-muted">
+                                            Kamu sudah mengunggah bukti sebesar <strong>Rp {{ number_format($pendingPaid, 0, ',', '.') }}</strong>.
+                                            Jika salah foto atau nominal, gunakan tombol <strong>Edit</strong> atau <strong>Hapus</strong> di panel <em>Riwayat Upload Pembayaran</em> sebelah kiri.
+                                            Form upload akan otomatis terbuka kembali jika masih ada sisa pelunasan atau jika bukti ditolak Kasir.
+                                        </p>
                                     </div>
-
-                                    <div class="mb-3">
-                                        <label class="form-label small fw-semibold text-dark">Foto Bukti Transfer</label>
-                                        <input type="file" id="paymentProofInput" name="proof" class="form-control" accept="image/*" required>
-                                        <div id="paymentProofPreviewWrap" class="mt-2 d-none">
-                                            <div class="small text-muted mb-1">Pratinjau Bukti Transfer:</div>
-                                            <img id="paymentProofPreview" src="" alt="Pratinjau Bukti Transfer" class="rounded-3 border payment-preview-img">
+                                @else
+                                    <form action="{{ route('customer.booking.pay', $booking->id) }}" method="POST" enctype="multipart/form-data">
+                                        @csrf
+                                        <div class="mb-3">
+                                            <label class="form-label small fw-semibold text-dark">Nominal Transfer (Rp)</label>
+                                            <input type="number" name="amount" class="form-control" min="1000" max="{{ $remainingAmount }}"
+                                                   value="{{ old('amount', $totalPaid > 0 ? $remainingAmount : $booking->total_price) }}" required>
+                                            <div class="form-text">
+                                                @if ($totalPaid > 0)
+                                                    Sisa pelunasan saat ini adalah <strong>Rp {{ number_format($remainingAmount, 0, ',', '.') }}</strong>.
+                                                @else
+                                                    Isi <strong>{{ $dpMinimal }}</strong> untuk DP {{ $dpPersen }}% atau <strong>{{ $booking->total_price }}</strong> untuk Lunas.
+                                                @endif
+                                            </div>
                                         </div>
-                                    </div>
 
-                                    <div class="mb-4">
-                                        <label class="form-label small fw-semibold text-dark">Catatan Pembayaran (Opsional)</label>
-                                        <input type="text" name="note" class="form-control" placeholder="Contoh: Transfer DP via BCA a.n. Budi" value="{{ old('note') }}">
-                                    </div>
+                                        <div class="mb-3">
+                                            <label class="form-label small fw-semibold text-dark">Foto Bukti Transfer</label>
+                                            <input type="file" id="paymentProofInput" name="proof" class="form-control" accept="image/*" required>
+                                            <div id="paymentProofPreviewWrap" class="mt-2 d-none">
+                                                <div class="small text-muted mb-1">Pratinjau Bukti Transfer:</div>
+                                                <img id="paymentProofPreview" src="" alt="Pratinjau Bukti Transfer" class="rounded-3 border payment-preview-img">
+                                            </div>
+                                        </div>
 
-                                    <button type="submit" class="btn btn-wb w-100 fw-semibold py-2 rounded-3">
-                                        Kirim Bukti Pembayaran
-                                    </button>
-                                </form>
+                                        <div class="mb-4">
+                                            <label class="form-label small fw-semibold text-dark">Catatan Pembayaran (Opsional)</label>
+                                            <input type="text" name="note" class="form-control" placeholder="Contoh: Transfer DP via BCA a.n. Budi" value="{{ old('note') }}">
+                                        </div>
+
+                                        <button type="submit" class="btn btn-wb w-100 fw-semibold py-2 rounded-3">
+                                            Kirim Bukti Pembayaran
+                                        </button>
+                                    </form>
+                                @endif
                             </div>
 
                             {{-- PANE 2: CASH / TUNAI DI BASECAMP --}}
@@ -535,6 +577,60 @@
 
     </div>
 </section>
+
+{{-- Modal Edit Bukti Pembayaran (khusus status Menunggu) --}}
+<div class="modal fade" id="editPaymentModal" tabindex="-1" aria-labelledby="editPaymentModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <form id="editPaymentForm" action="#" method="POST" enctype="multipart/form-data" class="modal-content border-0 shadow rounded-4">
+            @csrf
+            @method('PUT')
+            <div class="modal-header border-bottom">
+                <h6 class="modal-title fw-bold text-dark" id="editPaymentModalLabel">Edit Bukti Pembayaran</h6>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
+            </div>
+            <div class="modal-body small">
+                <div class="mb-3">
+                    <label for="editPaymentAmount" class="form-label fw-semibold text-dark">Nominal Transfer (Rp)</label>
+                    <input type="number" name="amount" id="editPaymentAmount" class="form-control form-control-sm" min="1000" required>
+                </div>
+                <div class="mb-3">
+                    <label for="editPaymentProof" class="form-label fw-semibold text-dark">Ganti Foto Bukti (Opsional)</label>
+                    <input type="file" name="proof" id="editPaymentProof" class="form-control form-control-sm" accept="image/*">
+                    <div class="form-text">Kosongkan jika hanya memperbaiki nominal atau catatan.</div>
+                </div>
+                <div class="mb-0">
+                    <label for="editPaymentNote" class="form-label fw-semibold text-dark">Catatan (Opsional)</label>
+                    <input type="text" name="note" id="editPaymentNote" class="form-control form-control-sm" placeholder="Contoh: Transfer DP via BCA">
+                </div>
+            </div>
+            <div class="modal-footer border-top">
+                <button type="button" class="btn btn-light btn-sm rounded-pill px-3" data-bs-dismiss="modal">Batal</button>
+                <button type="submit" class="btn btn-wb btn-sm rounded-pill px-3 fw-semibold">Simpan Perubahan</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+{{-- Modal Hapus Bukti Pembayaran (khusus status Menunggu) --}}
+<div class="modal fade" id="deletePaymentModal" tabindex="-1" aria-labelledby="deletePaymentModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <form id="deletePaymentForm" action="#" method="POST" class="modal-content border-0 shadow rounded-4">
+            @csrf
+            @method('DELETE')
+            <div class="modal-header border-bottom">
+                <h6 class="modal-title fw-bold text-dark" id="deletePaymentModalLabel">Hapus Bukti Pembayaran</h6>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
+            </div>
+            <div class="modal-body small text-muted">
+                Yakin ingin menghapus unggahan bukti pembayaran sebesar <strong class="text-dark" id="deletePaymentAmount">-</strong>? Kamu bisa mengunggah ulang bukti baru atau mengedit pesanan setelahnya.
+            </div>
+            <div class="modal-footer border-top">
+                <button type="button" class="btn btn-light btn-sm rounded-pill px-3" data-bs-dismiss="modal">Batal</button>
+                <button type="submit" class="btn btn-danger btn-sm rounded-pill px-3 fw-semibold">Ya, Hapus</button>
+            </div>
+        </form>
+    </div>
+</div>
 
 @include('customer.partials.booking-cancel-modals')
 @endsection
