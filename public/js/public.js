@@ -20,24 +20,39 @@ function initPublicNavbarScroll() {
     const navbar = document.querySelector('.navbar-wb');
     const navCollapse = document.getElementById('navMenu');
 
+    function syncNavbarHeight() {
+        if (!navbar) return 0;
+        const height = Math.round(navbar.getBoundingClientRect().height);
+        document.documentElement.style.setProperty('--navbar-height', `${height}px`);
+        return height;
+    }
+
+    syncNavbarHeight();
+    window.addEventListener('resize', syncNavbarHeight);
+
     function scrollToSection(hash, smooth = true) {
         if (!hash || hash === '#') return false;
         const target = document.querySelector(hash);
         if (!target) return false;
 
+        const doScroll = () => {
+            const navHeight = syncNavbarHeight();
+            const targetTop = hash === '#beranda'
+                ? 0
+                : Math.round(target.getBoundingClientRect().top + window.scrollY - navHeight);
+
+            window.scrollTo({
+                top: Math.max(0, targetTop),
+                behavior: smooth ? 'smooth' : 'auto',
+            });
+        };
+
         if (navCollapse && navCollapse.classList.contains('show') && typeof bootstrap !== 'undefined') {
             bootstrap.Collapse.getOrCreateInstance(navCollapse).hide();
+            setTimeout(doScroll, 220);
+        } else {
+            doScroll();
         }
-
-        const navHeight = navbar ? navbar.getBoundingClientRect().height : 0;
-        // Masuk +16px ke dalam padding putih section agar celah judul pas dan bagian atas tidak bocor
-        const extraTrim = hash === '#beranda' ? 0 : 16;
-        const targetTop = target.getBoundingClientRect().top + window.scrollY - navHeight + extraTrim;
-
-        window.scrollTo({
-            top: Math.max(0, targetTop),
-            behavior: smooth ? 'smooth' : 'auto',
-        });
         return true;
     }
 
@@ -54,7 +69,7 @@ function initPublicNavbarScroll() {
     });
 
     if (window.location.hash) {
-        setTimeout(() => scrollToSection(window.location.hash, false), 80);
+        setTimeout(() => scrollToSection(window.location.hash, false), 100);
     }
 }
 
@@ -482,6 +497,49 @@ function initBookingDetailHelpers() {
                 const fromAlert = !this.closest('#customerPaymentPanel');
                 switchPayTab(target, fromAlert);
             });
+        });
+    }
+
+    const editPayModal = document.getElementById('editPaymentModal');
+    if (editPayModal) {
+        editPayModal.addEventListener('show.bs.modal', function (event) {
+            const trigger = event.relatedTarget;
+            if (!trigger) return;
+
+            const form = document.getElementById('editPaymentForm');
+            const amountInput = document.getElementById('editPaymentAmount');
+            const noteInput = document.getElementById('editPaymentNote');
+
+            if (form && trigger.dataset.action) {
+                form.setAttribute('action', trigger.dataset.action);
+            }
+            if (amountInput) {
+                amountInput.value = trigger.dataset.amount || '';
+                if (trigger.dataset.max) {
+                    amountInput.setAttribute('max', trigger.dataset.max);
+                }
+            }
+            if (noteInput) {
+                noteInput.value = trigger.dataset.note || '';
+            }
+        });
+    }
+
+    const deletePayModal = document.getElementById('deletePaymentModal');
+    if (deletePayModal) {
+        deletePayModal.addEventListener('show.bs.modal', function (event) {
+            const trigger = event.relatedTarget;
+            if (!trigger) return;
+
+            const form = document.getElementById('deletePaymentForm');
+            const amountEl = document.getElementById('deletePaymentAmount');
+
+            if (form && trigger.dataset.action) {
+                form.setAttribute('action', trigger.dataset.action);
+            }
+            if (amountEl) {
+                amountEl.textContent = trigger.dataset.amount || '-';
+            }
         });
     }
 }

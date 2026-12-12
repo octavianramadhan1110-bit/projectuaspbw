@@ -242,73 +242,71 @@
 @endif
 
 <!-- CARA SEWA -->
-<section id="cara-sewa" class="section-cara-sewa-card-wrap">
+<section id="cara-sewa" class="section-cara-sewa-full">
     <div class="container">
-        <div class="cara-sewa-card-green">
-            <div class="row g-4 g-lg-5 align-items-start">
-                <div class="col-lg-5">
-                    <h2 class="section-title-clean text-white mb-2">Cara Sewa di Website</h2>
-                    <div class="garis-judul mb-3"></div>
-                    <p class="cara-sewa-sub-dark mb-4 text-body-relaxed">
-                        Semua pemesanan dilakukan langsung lewat sistem web untuk mengunci stok secara real-time. Disarankan booking minimal H-1 sebelum berangkat.
-                    </p>
+        <div class="row g-4 g-lg-5 align-items-start">
+            <div class="col-lg-5">
+                <h2 class="section-title-clean text-white mb-2">Cara Sewa di Website</h2>
+                <div class="garis-judul mb-3"></div>
+                <p class="cara-sewa-sub-dark mb-4 text-body-relaxed">
+                    Semua pemesanan dilakukan langsung lewat sistem web untuk mengunci stok secara real-time. Disarankan booking minimal H-1 sebelum berangkat.
+                </p>
 
-                    <div class="aturan-sewa-dark-box">
-                        <div class="aturan-sewa-dark-row">
-                            <span class="text-white-50">Hitungan Sewa</span>
-                            <span class="fw-semibold text-white">Per 24 Jam</span>
-                        </div>
-                        <div class="aturan-sewa-dark-row gap-3">
-                            <span class="text-white-50">Syarat Ambil Unit</span>
-                            <span class="fw-semibold text-white text-end">{{ $storeInfo['syarat_jaminan'] ?? 'KTP / SIM Asli' }}</span>
-                        </div>
-                        <div class="aturan-sewa-dark-row gap-3">
-                            <span class="text-white-50">Pembayaran</span>
-                            <span class="fw-semibold text-white text-end">Transfer / QRIS / Kasir (DP min. {{ $storeInfo['dp_minimal_persen'] ?? 50 }}%)</span>
-                        </div>
-                        <div class="aturan-sewa-dark-row border-bottom-0 pb-0 gap-3">
-                            <span class="text-white-50">Telat Kembali</span>
-                            <span class="fw-semibold text-wb-orange-light text-end">{{ $dendaLabel }} (jika lewat hari)</span>
-                        </div>
+                <div class="aturan-sewa-dark-box">
+                    <div class="aturan-sewa-dark-row">
+                        <span class="text-white-50">Hitungan Sewa</span>
+                        <span class="fw-semibold text-white">Per 24 Jam</span>
+                    </div>
+                    <div class="aturan-sewa-dark-row gap-3">
+                        <span class="text-white-50">Syarat Ambil Unit</span>
+                        <span class="fw-semibold text-white text-end">{{ $storeInfo['syarat_jaminan'] ?? 'KTP / SIM Asli' }}</span>
+                    </div>
+                    <div class="aturan-sewa-dark-row gap-3">
+                        <span class="text-white-50">Pembayaran</span>
+                        <span class="fw-semibold text-white text-end">Transfer / QRIS / Kasir (DP min. {{ $storeInfo['dp_minimal_persen'] ?? 50 }}%)</span>
+                    </div>
+                    <div class="aturan-sewa-dark-row border-bottom-0 pb-0 gap-3">
+                        <span class="text-white-50">Telat Kembali</span>
+                        <span class="fw-semibold text-wb-orange-light text-end">{{ $dendaLabel }} (jika lewat hari)</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-7">
+                <div class="step-row-dark">
+                    <div class="step-num-clean">01</div>
+                    <div>
+                        <h6 class="step-title-dark">Daftar atau Login Akun</h6>
+                        <p class="step-desc-dark mb-0">Buat akun penyewa dulu supaya kamu bisa memantau status booking, riwayat sewa, dan bukti pesanan.</p>
+                    </div>
+                </div>
+                <div class="step-row-dark">
+                    <div class="step-num-clean">02</div>
+                    <div>
+                        <h6 class="step-title-dark">Pilih Alat &amp; Atur Jumlah</h6>
+                        <p class="step-desc-dark mb-0">Klik <strong class="text-white">+ Sewa</strong> pada alat di katalog lalu atur jumlahnya langsung, kemudian tentukan jadwal di halaman checkout.</p>
+                    </div>
+                </div>
+                <div class="step-row-dark">
+                    <div class="step-num-clean">03</div>
+                    <div>
+                        <h6 class="step-title-dark">Checkout &amp; Kunci Stok</h6>
+                        <p class="step-desc-dark mb-0">Konfirmasi pesanan dan selesaikan pembayaran sesuai metode yang dipilih. Stok alat langsung terkunci atas namamu.</p>
+                    </div>
+                </div>
+                <div class="step-row-dark border-bottom-0 pb-0">
+                    <div class="step-num-clean">04</div>
+                    <div>
+                        <h6 class="step-title-dark">Ambil di Basecamp</h6>
+                        <p class="step-desc-dark mb-0">Datang ke basecamp Cijambe, tunjukkan bukti booking dari halaman akunmu, cek kondisi alat bareng kasir, lalu titipkan {{ $storeInfo['syarat_jaminan'] ?? 'KTP / SIM Asli' }}.</p>
                     </div>
                 </div>
 
-                <div class="col-lg-7">
-                    <div class="step-row-dark">
-                        <div class="step-num-clean">01</div>
-                        <div>
-                            <h6 class="step-title-dark">Daftar atau Login Akun</h6>
-                            <p class="step-desc-dark mb-0">Buat akun penyewa dulu supaya kamu bisa memantau status booking, riwayat sewa, dan bukti pesanan.</p>
-                        </div>
-                    </div>
-                    <div class="step-row-dark">
-                        <div class="step-num-clean">02</div>
-                        <div>
-                            <h6 class="step-title-dark">Pilih Alat &amp; Atur Jumlah</h6>
-                            <p class="step-desc-dark mb-0">Klik <strong class="text-white">+ Sewa</strong> pada alat di katalog lalu atur jumlahnya langsung, kemudian tentukan jadwal di halaman checkout.</p>
-                        </div>
-                    </div>
-                    <div class="step-row-dark">
-                        <div class="step-num-clean">03</div>
-                        <div>
-                            <h6 class="step-title-dark">Checkout &amp; Kunci Stok</h6>
-                            <p class="step-desc-dark mb-0">Konfirmasi pesanan dan selesaikan pembayaran sesuai metode yang dipilih. Stok alat langsung terkunci atas namamu.</p>
-                        </div>
-                    </div>
-                    <div class="step-row-dark border-bottom-0 pb-0">
-                        <div class="step-num-clean">04</div>
-                        <div>
-                            <h6 class="step-title-dark">Ambil di Basecamp</h6>
-                            <p class="step-desc-dark mb-0">Datang ke basecamp Cijambe, tunjukkan bukti booking dari halaman akunmu, cek kondisi alat bareng kasir, lalu titipkan {{ $storeInfo['syarat_jaminan'] ?? 'KTP / SIM Asli' }}.</p>
-                        </div>
-                    </div>
-
-                    <div class="pt-4 d-flex flex-wrap gap-2">
-                        <a href="#katalog" class="btn btn-hero-orange btn-sm px-4 py-2">Mulai Pilih Alat</a>
-                        @guest
-                            <a href="{{ route('register') }}" class="btn btn-hero-outline-light btn-sm px-4 py-2">Daftar Akun</a>
-                        @endguest
-                    </div>
+                <div class="pt-4 d-flex flex-wrap gap-2">
+                    <a href="#katalog" class="btn btn-hero-orange btn-sm px-4 py-2">Mulai Pilih Alat</a>
+                    @guest
+                        <a href="{{ route('register') }}" class="btn btn-hero-outline-light btn-sm px-4 py-2">Daftar Akun</a>
+                    @endguest
                 </div>
             </div>
         </div>
@@ -316,50 +314,49 @@
 </section>
 
 <!-- LOKASI & KONTAK -->
-<section id="kontak" class="section-kontak-clean">
+<section id="kontak" class="section-kontak-full">
     <div class="container">
-        <div class="lokasi-card-clean">
-            <div class="row g-0 align-items-stretch">
-                <div class="col-lg-5 p-4 d-flex flex-column justify-content-between gap-3">
-                    <div>
-                        <div class="basecamp-photo-wrap mb-3">
-                            <img src="{{ asset('images/basecamp-wb.jpg') }}" alt="Tampak Depan Basecamp WB Adventure Subang" class="basecamp-photo-img">
-                            <span class="basecamp-photo-badge">
-                                <i class="bi bi-shop me-1"></i> Tampak Depan Basecamp
-                            </span>
-                        </div>
-
-                        <h2 class="section-title-clean mb-1">Lokasi Basecamp</h2>
-                        <p class="small mb-1 fw-semibold text-dark">
-                            {{ $storeInfo['nama_toko'] ?? 'WB Adventure Outdoor Rental' }}
-                        </p>
-                        <p class="text-muted small mb-1">
-                            {{ $storeInfo['alamat_basecamp'] ?? 'Cijambe, Kabupaten Subang, Jawa Barat' }}
-                        </p>
-                        <p class="text-muted small mb-0">
-                            Buka setiap hari: <strong class="text-dark">{{ $storeInfo['jam_operasional'] ?? '08.00 – 21.00 WIB' }}</strong>
-                        </p>
+        <div class="row g-4 g-lg-5 align-items-stretch">
+            <div class="col-lg-5 d-flex flex-column justify-content-between gap-3">
+                <div>
+                    <div class="basecamp-photo-wrap mb-3">
+                        <img src="{{ asset('images/basecamp-wb.jpg') }}" alt="Tampak Depan Basecamp WB Adventure Subang" class="basecamp-photo-img">
+                        <span class="basecamp-photo-badge">
+                            <i class="bi bi-shop me-1"></i> Tampak Depan Basecamp
+                        </span>
                     </div>
 
-                    <div class="d-flex flex-wrap gap-2 pt-1">
-                        <a href="{{ $waUrl ?? 'https://wa.me/6282151986621' }}?text=Halo%20WB%20Adventure%2C%20saya%20mau%20tanya%20soal%20sewa%20alat." target="_blank" rel="noopener" class="btn btn-wa btn-sm rounded-3 px-3 py-2">
-                            <i class="bi bi-whatsapp"></i> Chat WhatsApp
-                        </a>
-                        <a href="https://maps.app.goo.gl/2LGaqQMNpSeMzhkb9" target="_blank" rel="noopener" class="btn btn-hero-outline btn-sm px-3 py-2 d-inline-flex align-items-center gap-2">
-                            <i class="bi bi-geo-alt"></i> Buka Google Maps
-                        </a>
-                    </div>
+                    <h2 class="section-title-clean mb-1">Lokasi Basecamp</h2>
+                    <div class="garis-judul mb-3"></div>
+                    <p class="small mb-1 fw-semibold text-dark">
+                        {{ $storeInfo['nama_toko'] ?? 'WB Adventure Outdoor Rental' }}
+                    </p>
+                    <p class="text-muted small mb-1">
+                        {{ $storeInfo['alamat_basecamp'] ?? 'Cijambe, Kabupaten Subang, Jawa Barat' }}
+                    </p>
+                    <p class="text-muted small mb-0">
+                        Buka setiap hari: <strong class="text-dark">{{ $storeInfo['jam_operasional'] ?? '08.00 – 21.00 WIB' }}</strong>
+                    </p>
                 </div>
 
-                <div class="col-lg-7">
-                    <div class="peta-wrap-clean">
-                        <iframe
-                            src="https://www.google.com/maps?q=WB+Adventure+Cijambe+Subang&output=embed"
-                            title="Peta Lokasi Basecamp WB Adventure Subang"
-                            allowfullscreen=""
-                            loading="lazy">
-                        </iframe>
-                    </div>
+                <div class="d-flex flex-wrap gap-2 pt-1">
+                    <a href="{{ $waUrl ?? 'https://wa.me/6282151986621' }}?text=Halo%20WB%20Adventure%2C%20saya%20mau%20tanya%20soal%20sewa%20alat." target="_blank" rel="noopener" class="btn btn-wa btn-sm rounded-3 px-3 py-2">
+                        <i class="bi bi-whatsapp"></i> Chat WhatsApp
+                    </a>
+                    <a href="https://maps.app.goo.gl/2LGaqQMNpSeMzhkb9" target="_blank" rel="noopener" class="btn btn-hero-outline btn-sm px-3 py-2 d-inline-flex align-items-center gap-2">
+                        <i class="bi bi-geo-alt"></i> Buka Google Maps
+                    </a>
+                </div>
+            </div>
+
+            <div class="col-lg-7">
+                <div class="peta-wrap-full">
+                    <iframe
+                        src="https://www.google.com/maps?q=WB+Adventure+Cijambe+Subang&output=embed"
+                        title="Peta Lokasi Basecamp WB Adventure Subang"
+                        allowfullscreen=""
+                        loading="lazy">
+                    </iframe>
                 </div>
             </div>
         </div>

@@ -746,7 +746,7 @@ h6,
 
 .section-katalog-clean {
     background-color: #f8fafc;
-    padding: 2.25rem 0 3.25rem;
+    padding: 3.5rem 0 4rem;
 }
 
 .kartu-produk-clean {
@@ -805,16 +805,9 @@ h6,
     color: var(--wb-heading);
 }
 
-.section-cara-sewa-card-wrap {
-    background-color: #f8fafc;
-    padding: 0.5rem 0 2.75rem;
-}
-
-.cara-sewa-card-green {
+.section-cara-sewa-full {
     background: linear-gradient(135deg, var(--wb-green) 0%, var(--wb-green-dark) 100%);
-    border-radius: 20px;
-    padding: 2.75rem 2.5rem;
-    box-shadow: 0 16px 36px rgba(21, 41, 27, 0.14);
+    padding: 4.25rem 0;
 }
 
 .cara-sewa-sub-dark {
@@ -872,23 +865,16 @@ h6,
     line-height: 1.55;
 }
 
-.section-kontak-clean {
-    background-color: #f8fafc;
-    padding: 0.5rem 0 4rem;
-}
-
-.lokasi-card-clean {
+.section-kontak-full {
     background-color: #ffffff;
-    border: 1px solid #e5e7eb;
-    border-radius: 18px;
-    overflow: hidden;
-    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.04);
+    border-top: 1px solid #eef2f6;
+    padding: 4.25rem 0;
 }
 
 .basecamp-photo-wrap {
     position: relative;
-    height: 175px;
-    border-radius: 12px;
+    height: 185px;
+    border-radius: 14px;
     overflow: hidden;
     border: 1px solid #e5e7eb;
     background-color: #f1f5f9;
@@ -921,13 +907,17 @@ h6,
     -webkit-backdrop-filter: blur(4px);
 }
 
-.peta-wrap-clean {
+.peta-wrap-full {
     width: 100%;
     height: 100%;
     min-height: 360px;
+    border-radius: 16px;
+    overflow: hidden;
+    border: 1px solid #e5e7eb;
+    box-shadow: 0 6px 20px rgba(15, 23, 42, 0.05);
 }
 
-.peta-wrap-clean iframe {
+.peta-wrap-full iframe {
     border: 0;
     width: 100%;
     height: 100%;
@@ -957,14 +947,14 @@ h6,
         padding: 1rem 1.1rem;
     }
 
-    .peta-wrap-clean,
-    .peta-wrap-clean iframe {
-        min-height: 280px;
+    .section-cara-sewa-full,
+    .section-kontak-full {
+        padding: 3.25rem 0;
     }
 
-    .cara-sewa-card-green {
-        padding: 1.75rem 1.35rem;
-        border-radius: 16px;
+    .peta-wrap-full,
+    .peta-wrap-full iframe {
+        min-height: 280px;
     }
 }
 
