@@ -116,26 +116,31 @@
         $footerInfo = \App\Models\Setting::operationalInfo();
         $footerWa   = \App\Models\Setting::whatsappDisplay();
     @endphp
-    <footer class="footer-wb text-white pt-5 pb-4 mt-5">
+    <footer class="footer-wb text-white pt-5 pb-4 mt-0">
         <div class="container">
             <div class="row g-4">
                 <div class="col-md-4">
-                    <h5 class="font-display text-white">WB ADVENTURE</h5>
-                    <p class="small text-white-50">{{ $footerInfo['nama_toko'] }} &mdash; Penyewaan perlengkapan camping, hiking, dan outdoor terpercaya di Subang.</p>
+                    <h5 class="font-display text-white mb-2">WB ADVENTURE</h5>
+                    <p class="small text-white-50 mb-1">{{ $footerInfo['alamat_basecamp'] }}</p>
+                    <p class="small text-white-50 mb-0">Buka: {{ $footerInfo['jam_operasional'] }}</p>
                 </div>
                 <div class="col-md-4">
-                    <h6 class="font-display text-white">JAM OPERASIONAL</h6>
-                    <p class="small text-white-50 mb-1">Senin - Minggu: {{ $footerInfo['jam_operasional'] }}</p>
-                    <p class="small text-white-50">{{ $footerInfo['alamat_basecamp'] }}</p>
+                    <h6 class="fw-bold text-white small text-uppercase mb-2 footer-heading">Menu</h6>
+                    <div class="row row-cols-2 g-1 small">
+                        <div><a href="{{ request()->routeIs('home') ? '#beranda' : url('/#beranda') }}" class="footer-link">Beranda</a></div>
+                        <div><a href="{{ request()->routeIs('home') ? '#cara-sewa' : url('/#cara-sewa') }}" class="footer-link">Cara Sewa</a></div>
+                        <div><a href="{{ request()->routeIs('home') ? '#katalog' : url('/#katalog') }}" class="footer-link">Katalog Alat</a></div>
+                        <div><a href="{{ request()->routeIs('home') ? '#kontak' : url('/#kontak') }}" class="footer-link">Kontak</a></div>
+                    </div>
                 </div>
                 <div class="col-md-4">
-                    <h6 class="font-display text-white">HUBUNGI KAMI</h6>
+                    <h6 class="fw-bold text-white small text-uppercase mb-2 footer-heading">Hubungi Kami</h6>
                     <p class="small text-white-50 mb-1"><i class="bi bi-whatsapp me-2"></i>{{ $footerWa }}</p>
-                    <p class="small text-white-50"><i class="bi bi-instagram me-2"></i>@wbadventure.subang</p>
+                    <p class="small text-white-50 mb-0"><i class="bi bi-instagram me-2"></i>@wbadventure.subang</p>
                 </div>
             </div>
-            <hr class="border-secondary my-4">
-            <p class="text-center small text-white-50 mb-0">© 2026 WB Adventure. All rights reserved.</p>
+            <hr class="border-white border-opacity-10 my-4">
+            <p class="small text-white-50 mb-0">© 2026 WB Adventure. All rights reserved.</p>
         </div>
     </footer>
 

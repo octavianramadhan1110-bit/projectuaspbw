@@ -94,7 +94,22 @@ h6,
 }
 
 .footer-wb {
-    background-color: var(--wb-green-dark);
+    background-color: var(--wb-green);
+}
+
+.footer-heading {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    letter-spacing: 0.6px;
+}
+
+.footer-link {
+    color: rgba(255, 255, 255, 0.72);
+    text-decoration: none;
+    transition: color 0.15s ease;
+}
+
+.footer-link:hover {
+    color: #ffffff;
 }
 
 /* ================= TOMBOL PUBLIC ================= */
@@ -149,23 +164,24 @@ h6,
 
 .btn-filter {
     background-color: #ffffff;
-    color: #4b5563;
-    border: 1px solid #d1d5db;
+    color: #475569;
+    border: 1px solid #e2e8f0;
     font-weight: 500;
+    font-size: 0.82rem;
     transition: all 0.2s ease;
 }
 
 .btn-filter:hover {
-    background-color: var(--wb-green-dark);
-    border-color: var(--wb-green-dark);
-    color: #ffffff;
+    background-color: #f1f5f9;
+    border-color: #cbd5e1;
+    color: var(--wb-heading);
 }
 
 .btn-filter.active {
-    background-color: var(--wb-orange);
-    border-color: var(--wb-orange);
+    background-color: var(--wb-green);
+    border-color: var(--wb-green);
     color: #ffffff;
-    font-weight: 700;
+    font-weight: 600;
 }
 
 .btn-wa {
@@ -482,6 +498,405 @@ h6,
     border: 0;
     width: 100%;
     height: 100%;
+}
+
+/* ================= BERANDA CLEAN REDESIGN ================= */
+.hero-wb-clean {
+    position: relative;
+    min-height: 500px;
+    padding: 4.5rem 0 6.5rem;
+    background:
+        linear-gradient(
+            90deg,
+            #f8fafc 0%,
+            #f8fafc 38%,
+            rgba(248, 250, 252, 0.92) 52%,
+            rgba(248, 250, 252, 0.35) 72%,
+            rgba(248, 250, 252, 0.05) 100%
+        ),
+        url('../images/gambar-hero.jpg');
+    background-size: cover;
+    background-position: right center;
+}
+
+.hero-wb-inner {
+    position: relative;
+    z-index: 2;
+}
+
+.hero-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    background-color: var(--wb-orange-soft);
+    color: var(--wb-orange);
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.7px;
+    text-transform: uppercase;
+    padding: 0.38rem 0.85rem;
+    border-radius: 50px;
+}
+
+.hero-eyebrow-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background-color: var(--wb-orange);
+    flex-shrink: 0;
+}
+
+.hero-title-clean {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: clamp(2rem, 3.6vw, 3.05rem);
+    font-weight: 800;
+    line-height: 1.15;
+    letter-spacing: -0.6px;
+    color: var(--wb-heading);
+}
+
+.hero-subtitle-clean {
+    color: #475569;
+    font-size: 1rem;
+    line-height: 1.65;
+    max-width: 490px;
+}
+
+.btn-hero-orange {
+    background-color: var(--wb-orange);
+    border: 1.5px solid var(--wb-orange);
+    color: #ffffff;
+    font-weight: 600;
+    border-radius: 10px;
+    transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+}
+
+.btn-hero-orange:hover {
+    background-color: var(--wb-orange-hover);
+    border-color: var(--wb-orange-hover);
+    color: #ffffff;
+    transform: translateY(-1px);
+}
+
+.btn-hero-outline {
+    background-color: #ffffff;
+    border: 1.5px solid #cbd5e1;
+    color: var(--wb-heading);
+    font-weight: 600;
+    border-radius: 10px;
+    transition: border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease;
+}
+
+.btn-hero-outline:hover {
+    border-color: var(--wb-green);
+    background-color: var(--wb-green);
+    color: #ffffff;
+}
+
+.section-keunggulan-strip {
+    background-color: #f8fafc;
+    padding-bottom: 1.25rem;
+}
+
+.keunggulan-strip-card {
+    position: relative;
+    z-index: 3;
+    margin-top: -3.15rem;
+    background-color: #ffffff;
+    border: 1px solid #e5e7eb;
+    border-radius: 16px;
+    box-shadow: 0 12px 32px rgba(15, 23, 42, 0.07);
+    overflow: hidden;
+}
+
+.keunggulan-strip-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+    padding: 1.25rem 1.35rem;
+    border-right: 1px solid #f1f5f9;
+    height: 100%;
+}
+
+.keunggulan-strip-num {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 1.05rem;
+    font-weight: 800;
+    color: var(--wb-orange);
+    line-height: 1.25;
+    flex-shrink: 0;
+}
+
+.keunggulan-strip-title {
+    font-size: 0.88rem;
+    font-weight: 700;
+    color: var(--wb-heading);
+    line-height: 1.3;
+}
+
+.keunggulan-strip-desc {
+    font-size: 0.76rem;
+    color: #64748b;
+    margin-top: 2px;
+}
+
+.section-eyebrow-label {
+    font-size: 0.74rem;
+    font-weight: 700;
+    letter-spacing: 0.9px;
+    text-transform: uppercase;
+    color: #64748b;
+}
+
+.section-title-clean {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: clamp(1.35rem, 2.2vw, 1.7rem);
+    font-weight: 800;
+    letter-spacing: -0.3px;
+    color: var(--wb-heading);
+}
+
+.section-subtitle-clean {
+    font-size: 0.88rem;
+    color: #64748b;
+}
+
+.link-lihat-semua {
+    font-size: 0.86rem;
+    font-weight: 600;
+    color: var(--wb-green);
+    text-decoration: none;
+    transition: color 0.15s ease;
+}
+
+.link-lihat-semua:hover {
+    color: var(--wb-orange);
+}
+
+.section-kategori-clean {
+    background-color: #f8fafc;
+    padding: 1.75rem 0 2.5rem;
+}
+
+.kartu-kategori-clean {
+    background-color: #ffffff;
+    border: 1px solid #e5e7eb;
+    border-radius: 14px;
+    padding: 1rem 1.1rem;
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+    transition: border-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.kartu-kategori-clean:hover {
+    border-color: var(--wb-green);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(27, 67, 50, 0.08);
+}
+
+.kategori-icon-wrap {
+    width: 42px;
+    height: 42px;
+    border-radius: 11px;
+    background-color: #f1f5f9;
+    color: var(--wb-green);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.15rem;
+    flex-shrink: 0;
+    transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.kartu-kategori-clean:hover .kategori-icon-wrap {
+    background-color: var(--wb-green);
+    color: #ffffff;
+}
+
+.kategori-clean-name {
+    font-size: 0.88rem;
+    font-weight: 700;
+    color: var(--wb-heading);
+    line-height: 1.25;
+}
+
+.kategori-clean-sub {
+    font-size: 0.73rem;
+    color: #64748b;
+    margin-top: 2px;
+}
+
+.section-katalog-clean {
+    background-color: #f8fafc;
+    padding: 1rem 0 3.75rem;
+}
+
+.kartu-produk-clean {
+    border-radius: 14px;
+    border: 1px solid #e5e7eb;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
+}
+
+.kartu-produk-clean:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 12px 26px rgba(15, 23, 42, 0.08);
+    border-color: #cbd5e1;
+}
+
+.foto-produk-clean {
+    height: 180px;
+    background-color: #f1f5f9;
+}
+
+.badge-stok-clean {
+    background-color: rgba(255, 255, 255, 0.94);
+    color: var(--wb-green);
+    border: 1px solid rgba(27, 67, 50, 0.14);
+    border-radius: 50px;
+    padding: 3px 10px;
+    font-weight: 700;
+}
+
+.label-kategori-clean {
+    font-size: 0.68rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: var(--wb-green);
+}
+
+.produk-title-clean {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 0.94rem;
+    font-weight: 700;
+    color: var(--wb-heading);
+    line-height: 1.35;
+}
+
+.produk-desc-clean {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    line-height: 1.45;
+}
+
+.produk-price-clean {
+    font-size: 0.95rem;
+    font-weight: 800;
+    color: var(--wb-heading);
+}
+
+.section-cara-sewa-clean {
+    background-color: #ffffff;
+    border-top: 1px solid #eef2f6;
+    border-bottom: 1px solid #eef2f6;
+    padding: 3.75rem 0;
+}
+
+.step-card-clean {
+    background-color: #f8fafc;
+    border: 1px solid #e5e7eb;
+    border-radius: 14px;
+    padding: 1.35rem;
+    transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.step-card-clean:hover {
+    background-color: #ffffff;
+    border-color: #cbd5e1;
+}
+
+.step-card-num {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 1.15rem;
+    font-weight: 800;
+    color: var(--wb-orange);
+    margin-bottom: 0.5rem;
+}
+
+.step-card-title {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: var(--wb-heading);
+    margin-bottom: 0.35rem;
+}
+
+.step-card-desc {
+    font-size: 0.8rem;
+    color: #64748b;
+    line-height: 1.55;
+}
+
+.aturan-pill-strip {
+    background-color: #f8fafc;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+    padding: 0.85rem 1.15rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem 1.75rem;
+    align-items: center;
+}
+
+.aturan-pill-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    font-size: 0.8rem;
+    color: #475569;
+}
+
+.section-kontak-clean {
+    background-color: #f8fafc;
+    padding: 3.5rem 0 4rem;
+}
+
+.lokasi-card-clean {
+    background-color: #ffffff;
+    border: 1px solid #e5e7eb;
+    border-radius: 18px;
+    overflow: hidden;
+    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.04);
+}
+
+.peta-wrap-clean {
+    width: 100%;
+    height: 100%;
+    min-height: 300px;
+}
+
+.peta-wrap-clean iframe {
+    border: 0;
+    width: 100%;
+    height: 100%;
+    min-height: 300px;
+    display: block;
+}
+
+@media (max-width: 991.98px) {
+    .hero-wb-clean {
+        min-height: 430px;
+        padding: 3.25rem 0 5rem;
+        background:
+            linear-gradient(
+                180deg,
+                rgba(248, 250, 252, 0.94) 0%,
+                rgba(248, 250, 252, 0.86) 65%,
+                rgba(248, 250, 252, 0.72) 100%
+            ),
+            url('../images/gambar-hero.jpg');
+        background-size: cover;
+        background-position: center;
+    }
+
+    .keunggulan-strip-item {
+        border-right: none;
+        border-bottom: 1px solid #f1f5f9;
+        padding: 1rem 1.1rem;
+    }
 }
 
 /* ================= AUTH SPLIT SCREEN ================= */
