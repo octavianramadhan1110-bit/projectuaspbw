@@ -8,7 +8,7 @@ body {
     color: #1F2937;
 }
 
-/* Sidebar & Navigasi */
+/* Sidebar & Navigasi (Seragam Putih Minimalis dengan Admin & Kasir) */
 .owner-sidebar {
     width: 260px;
     min-height: 100vh;
@@ -19,11 +19,13 @@ body {
 
 .owner-offcanvas {
     width: 260px;
+    background-color: #FFFFFF;
 }
 
 .owner-logo {
     height: 38px;
     object-fit: contain;
+    display: block;
 }
 
 .sidebar-label {
@@ -50,16 +52,14 @@ body {
 }
 
 .sidebar-link:hover {
-    background-color: #FFF7ED;
-    color: var(--wb-orange);
+    background-color: #F3F4F6;
+    color: var(--wb-green);
 }
 
 .sidebar-link.active {
     background-color: var(--wb-green);
     color: #FFFFFF;
     font-weight: 600;
-    border-left: 4px solid var(--wb-orange);
-    box-shadow: 0 4px 12px rgba(27, 67, 50, 0.2);
 }
 
 .sidebar-logout-btn {
@@ -75,38 +75,82 @@ body {
     font-size: 0.78rem;
 }
 
-.owner-period-pill {
-    background-color: #FFFFFF;
+.owner-range-tabs {
+    display: inline-flex;
+    flex-wrap: wrap;
+    background-color: #ffffff;
     border: 1px solid var(--wb-border);
-    border-radius: 999px;
-    padding: 0.4rem 0.9rem;
-    font-size: 0.8rem;
-    font-weight: 500;
+    border-radius: 10px;
+    padding: 3px;
+    gap: 2px;
+}
+
+.owner-range-tab {
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: #64748b;
+    text-decoration: none;
+    padding: 0.38rem 0.8rem;
+    border-radius: 7px;
+    transition: all 0.15s ease;
+}
+
+.owner-range-tab:hover {
+    color: var(--wb-heading);
+    background-color: #f8fafc;
+}
+
+.owner-range-tab.active {
+    background-color: var(--wb-green);
+    color: #ffffff;
+}
+
+.owner-period-pill {
+    background-color: #ffffff;
+    border: 1px solid var(--wb-border);
+    border-radius: 10px;
+    padding: 0.42rem 0.85rem;
+    font-size: 0.78rem;
+    font-weight: 600;
     color: #374151;
 }
 
-/* Kartu & Proporsi Tipografi KPI */
+/* Kartu & Proporsi Tipografi KPI Minimalis */
 .card-clean {
     background: #FFFFFF;
     border: 1px solid var(--wb-border);
-    border-radius: 16px;
+    border-radius: 14px;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
 }
 
 .owner-stat-card {
-    transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+    transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
 }
 
 .owner-stat-card:hover {
     transform: translateY(-2px);
-    border-color: rgba(242, 101, 34, 0.35);
-    box-shadow: 0 12px 24px rgba(15, 23, 42, 0.05);
+    border-color: #d1d5db;
+    box-shadow: 0 10px 22px rgba(15, 23, 42, 0.05);
+}
+
+.owner-kpi-label {
+    font-size: 0.74rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: #64748b;
+}
+
+.owner-icon-slate {
+    background-color: #f1f5f9;
+    color: #334155;
 }
 
 .owner-kpi-value {
-    font-size: 1.38rem;
-    font-weight: 700;
-    line-height: 1.25;
-    letter-spacing: -0.02em;
+    font-size: 1.42rem;
+    font-weight: 800;
+    line-height: 1.2;
+    letter-spacing: -0.025em;
     font-variant-numeric: tabular-nums;
 }
 
@@ -116,6 +160,14 @@ body {
     line-height: 1.25;
     letter-spacing: -0.015em;
     font-variant-numeric: tabular-nums;
+}
+
+.owner-share-col {
+    width: 190px;
+}
+
+.owner-share-pct {
+    min-width: 34px;
 }
 
 /* Hero Card KPI 1 (Forest Green + Aksen Oranye) */
@@ -179,7 +231,7 @@ body {
     flex-shrink: 0;
 }
 
-/* Switch & Filter Pills dengan Aksen Oranye */
+/* Switch & Filter Pills (Forest Green Clean) */
 .owner-pill-switch {
     display: inline-flex;
     background-color: #F3F4F6;
@@ -200,13 +252,12 @@ body {
 }
 
 .owner-switch-btn:hover {
-    color: var(--wb-orange);
+    color: var(--wb-green);
 }
 
 .owner-switch-btn.active {
-    background-color: var(--wb-orange);
+    background-color: var(--wb-green);
     color: #FFFFFF;
-    box-shadow: 0 2px 8px rgba(242, 101, 34, 0.28);
 }
 
 .owner-preset-btn {
@@ -221,13 +272,13 @@ body {
 }
 
 .owner-preset-btn:hover {
-    border-color: var(--wb-orange);
-    color: var(--wb-orange);
+    border-color: var(--wb-green);
+    color: var(--wb-green);
 }
 
 .owner-preset-btn.active {
-    background-color: var(--wb-orange);
-    border-color: var(--wb-orange);
+    background-color: var(--wb-green);
+    border-color: var(--wb-green);
     color: #FFFFFF;
 }
 
@@ -281,11 +332,25 @@ body {
     flex-shrink: 0;
 }
 
-.owner-dot-0 { background-color: #F26522; }
-.owner-dot-1 { background-color: #1B4332; }
-.owner-dot-2 { background-color: #F59E0B; }
-.owner-dot-3 { background-color: #2D6A4F; }
-.owner-dot-4 { background-color: #94A3B8; }
+.owner-dot-0 {
+    background-color: #1B4332;
+}
+
+.owner-dot-1 {
+    background-color: #2563EB;
+}
+
+.owner-dot-2 {
+    background-color: #D97706;
+}
+
+.owner-dot-3 {
+    background-color: #7C3AED;
+}
+
+.owner-dot-4 {
+    background-color: #0D9488;
+}
 
 .owner-category-list {
     display: flex;
@@ -344,21 +409,21 @@ body {
 }
 
 .owner-table tfoot td {
-    background-color: #FFFBF7;
+    background-color: #F8FAFC;
     font-weight: 700;
-    padding: 0.7rem 0.75rem;
-    border-top: 2px solid rgba(242, 101, 34, 0.25);
+    padding: 0.75rem 0.75rem;
+    border-top: 1px solid var(--wb-border);
     border-bottom: 0;
 }
 
 .owner-detail-btn {
-    background-color: var(--wb-orange-soft);
-    color: var(--wb-orange);
+    background-color: #F1F5F9;
+    color: #334155;
     border: 0;
 }
 
 .owner-detail-btn:hover {
-    background-color: var(--wb-orange);
+    background-color: var(--wb-green);
     color: #FFFFFF;
 }
 

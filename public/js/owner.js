@@ -11,45 +11,38 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     });
 
-    // 2. Pintasan Periode Cepat pada Halaman Laporan
-    const reportForm = document.getElementById('ownerReportFilterForm');
-    const periodModeInput = document.getElementById('period_mode');
-    const startDateInput = document.getElementById('start_date');
-    const endDateInput = document.getElementById('end_date');
-
-    document.querySelectorAll('[data-report-preset]').forEach(function (btn) {
-        btn.addEventListener('click', function () {
-            if (!reportForm || !periodModeInput) {
-                return;
-            }
-            const preset = btn.dataset.reportPreset || 'range';
-            if (preset === 'all') {
-                periodModeInput.value = 'all';
-            } else {
-                periodModeInput.value = 'range';
-                if (startDateInput && btn.dataset.start) {
-                    startDateInput.value = btn.dataset.start;
-                }
-                if (endDateInput && btn.dataset.end) {
-                    endDateInput.value = btn.dataset.end;
-                }
-            }
-            reportForm.submit();
-        });
+    // 2. Progress Bar Kesiapan Stok (tanpa inline style di Blade)
+    document.querySelectorAll('[data-progress]').forEach(function (bar) {
+        const value = Math.max(0, Math.min(100, Number(bar.dataset.progress || 0)));
+        bar.style.width = value + '%';
     });
 
-    if (startDateInput && periodModeInput) {
-        startDateInput.addEventListener('change', function () {
-            periodModeInput.value = 'range';
-        });
-    }
-    if (endDateInput && periodModeInput) {
-        endDateInput.addEventListener('change', function () {
-            periodModeInput.value = 'range';
+    // 3. Toolbar Periode & Status pada Halaman Laporan
+    const reportForm = document.getElementById('ownerReportFilterForm');
+    const periodSelect = document.getElementById('ownerPeriodSelect');
+    const statusSelect = document.getElementById('ownerStatusSelect');
+    const customDateBar = document.getElementById('ownerCustomDateBar');
+
+    if (periodSelect && reportForm) {
+        periodSelect.addEventListener('change', function () {
+            if (periodSelect.value === 'custom') {
+                if (customDateBar) {
+                    customDateBar.classList.remove('d-none');
+                    customDateBar.classList.add('d-flex');
+                }
+            } else {
+                reportForm.submit();
+            }
         });
     }
 
-    // 3. Navigasi Tab Bagian pada Halaman Laporan
+    if (statusSelect && reportForm) {
+        statusSelect.addEventListener('change', function () {
+            reportForm.submit();
+        });
+    }
+
+    // 4. Navigasi Tab Utama (Laporan Transaksi vs Audit Stok & Aset)
     const txSection = document.getElementById('sectionReportTransactions');
     const stockSection = document.getElementById('sectionReportStock');
 
@@ -58,27 +51,122 @@ document.addEventListener('DOMContentLoaded', function () {
             document.querySelectorAll('[data-report-tab]').forEach(b => b.classList.remove('active'));
             tabBtn.classList.add('active');
 
-            const target = tabBtn.dataset.reportTab || 'all';
+            const target = tabBtn.dataset.reportTab || 'transactions';
             if (txSection) {
-                txSection.classList.toggle('d-none', target === 'stock');
+                txSection.classList.toggle('d-none', target !== 'transactions');
             }
             if (stockSection) {
-                stockSection.classList.toggle('d-none', target === 'transactions');
+                stockSection.classList.toggle('d-none', target !== 'stock');
+            }
+            if (statusSelect) {
+                statusSelect.classList.toggle('d-none', target === 'stock');
             }
         });
     });
 
-    // 4. Pencarian Cepat Baris Transaksi & Stok
+    // 5. Filter Cepat Status Stok (Semua, Menipis, Sedang Disewa, Belum Disewa)
+    let activeStockTag = 'all';
     const searchInput = document.getElementById('ownerReportSearch');
-    if (searchInput) {
-        searchInput.addEventListener('input', function () {
-            const keyword = searchInput.value.trim().toLowerCase();
-            document.querySelectorAll('[data-report-row], [data-stock-row]').forEach(function (row) {
-                const haystack = (row.dataset.search || '').toLowerCase();
-                row.classList.toggle('d-none', keyword !== '' && !haystack.includes(keyword));
-            });
+
+    const applyTableFilters = function () {
+        const keyword = searchInput ? searchInput.value.trim().toLowerCase() : '';
+
+        document.querySelectorAll('[data-report-row]').forEach(function (row) {
+            const haystack = (row.dataset.search || '').toLowerCase();
+            row.classList.toggle('d-none', keyword !== '' && !haystack.includes(keyword));
         });
+
+        document.querySelectorAll('[data-stock-row]').forEach(function (row) {
+            const haystack = (row.dataset.search || '').toLowerCase();
+            const tags = (row.dataset.tags || '').split(' ');
+            const matchSearch = keyword === '' || haystack.includes(keyword);
+            const matchTag = activeStockTag === 'all' || tags.includes(activeStockTag);
+            row.classList.toggle('d-none', !(matchSearch && matchTag));
+        });
+    };
+
+    document.querySelectorAll('[data-stock-filter]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+            document.querySelectorAll('[data-stock-filter]').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            activeStockTag = btn.dataset.stockFilter || 'all';
+            applyTableFilters();
+        });
+    });
+
+    if (searchInput) {
+        searchInput.addEventListener('input', applyTableFilters);
     }
+
+    // 6. Modal Detail Transaksi (Aman dengan textContent)
+    document.querySelectorAll('[data-booking-detail]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+            let payload = null;
+            try {
+                payload = JSON.parse(btn.dataset.bookingDetail || 'null');
+            } catch (e) {
+                payload = null;
+            }
+            if (!payload) {
+                return;
+            }
+
+            const setText = function (id, val) {
+                const el = document.getElementById(id);
+                if (el) el.textContent = val || '-';
+            };
+
+            setText('detailModalCode', payload.code);
+            setText('detailModalCustomer', payload.customer);
+            setText('detailModalPhone', payload.phone);
+            setText('detailModalStatus', payload.status_label);
+            setText('detailModalSchedule', payload.schedule);
+            setText('detailModalRental', payload.rental_total);
+            setText('detailModalPenaltyTotal', payload.penalty_total);
+            setText('detailModalPaid', payload.valid_paid);
+            setText('detailModalGrand', payload.grand_total);
+
+            const itemsWrap = document.getElementById('detailModalItems');
+            if (itemsWrap) {
+                itemsWrap.replaceChildren();
+                if (Array.isArray(payload.items) && payload.items.length > 0) {
+                    payload.items.forEach(function (it) {
+                        const row = document.createElement('div');
+                        row.className = 'd-flex justify-content-between py-1';
+                        const left = document.createElement('span');
+                        left.textContent = it.name + ' (' + it.qty + 'x @ ' + it.rate + ')';
+                        const right = document.createElement('strong');
+                        right.textContent = it.subtotal;
+                        row.append(left, right);
+                        itemsWrap.appendChild(row);
+                    });
+                } else {
+                    itemsWrap.textContent = 'Tidak ada item.';
+                }
+            }
+
+            const penWrap = document.getElementById('detailModalPenaltiesWrap');
+            const penBox = document.getElementById('detailModalPenalties');
+            if (penWrap && penBox) {
+                penBox.replaceChildren();
+                if (Array.isArray(payload.penalties) && payload.penalties.length > 0) {
+                    penWrap.classList.remove('d-none');
+                    payload.penalties.forEach(function (p) {
+                        const row = document.createElement('div');
+                        row.className = 'd-flex justify-content-between py-1';
+                        const left = document.createElement('span');
+                        left.textContent = p.type + ': ' + p.note;
+                        const right = document.createElement('strong');
+                        right.textContent = p.amount;
+                        row.append(left, right);
+                        penBox.appendChild(row);
+                    });
+                } else {
+                    penWrap.classList.add('d-none');
+                }
+            }
+        });
+    });
 
     if (typeof Chart === 'undefined') {
         return;
@@ -86,7 +174,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
     Chart.defaults.font.family = "'Plus Jakarta Sans', sans-serif";
 
-    // 5. Mini Sparklines pada 4 Kartu KPI
+    // 7. Mini Sparklines pada 4 Kartu KPI Dashboard
     document.querySelectorAll('canvas[data-sparkline]').forEach(function (canvas) {
         let values = [];
         try {
@@ -135,72 +223,50 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     });
 
-    // 6. Grafik Utama: Ringkasan Pertumbuhan (Pendapatan vs Transaksi)
-    const overviewCanvas = document.getElementById('ownerOverviewChart');
-    if (overviewCanvas && overviewCanvas.dataset.chartSeries) {
-        let seriesConfig = null;
+    // 7b. Switcher Tab Performa Alat (Terlaris vs Belum Disewa)
+    const perfTerlaris = document.getElementById('ownerPerfTerlaris');
+    const perfIdle = document.getElementById('ownerPerfIdle');
+    document.querySelectorAll('[data-perf-tab]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+            document.querySelectorAll('[data-perf-tab]').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            const target = btn.dataset.perfTab || 'terlaris';
+            if (perfTerlaris) perfTerlaris.classList.toggle('d-none', target !== 'terlaris');
+            if (perfIdle) perfIdle.classList.toggle('d-none', target !== 'idle');
+        });
+    });
+
+    // 8. Grafik Tren Omzet Masuk (Bar Chart Tunggal Mingguan/Bulanan)
+    const trendCanvas = document.getElementById('ownerTrendChart');
+    if (trendCanvas && trendCanvas.dataset.trendSeries) {
+        let trendData = null;
         try {
-            seriesConfig = JSON.parse(overviewCanvas.dataset.chartSeries);
+            trendData = JSON.parse(trendCanvas.dataset.trendSeries);
         } catch (e) {
-            seriesConfig = null;
+            trendData = null;
         }
 
-        if (seriesConfig && seriesConfig.ranges) {
-            let activeMetric = 'revenue';
-            let activeRange = '7d';
+        if (trendData && Array.isArray(trendData.labels)) {
+            const ctx = trendCanvas.getContext('2d');
 
-            const ctx = overviewCanvas.getContext('2d');
-            const makeGradient = function (isRevenue) {
-                const g = ctx.createLinearGradient(0, 0, 0, 240);
-                if (isRevenue) {
-                    g.addColorStop(0, 'rgba(242, 101, 34, 0.25)');
-                    g.addColorStop(1, 'rgba(242, 101, 34, 0.0)');
-                } else {
-                    g.addColorStop(0, 'rgba(27, 67, 50, 0.22)');
-                    g.addColorStop(1, 'rgba(27, 67, 50, 0.0)');
-                }
-                return g;
-            };
-
-            const getDatasetState = function () {
-                const rangeData = seriesConfig.ranges[activeRange] || { labels: [], revenue: [], orders: [] };
-                const isRevenue = activeMetric === 'revenue';
-                return {
-                    labels: rangeData.labels,
-                    values: isRevenue ? rangeData.revenue : rangeData.orders,
-                    label: isRevenue ? (seriesConfig.revenueLabel || 'Pendapatan (Rp)') : 'Jumlah Transaksi',
-                    color: isRevenue ? '#F26522' : '#1B4332',
-                    gradient: makeGradient(isRevenue)
-                };
-            };
-
-            const initial = getDatasetState();
-            const overviewChart = new Chart(ctx, {
-                type: 'line',
+            new Chart(ctx, {
+                type: 'bar',
                 data: {
-                    labels: initial.labels,
-                    datasets: [{
-                        label: initial.label,
-                        data: initial.values,
-                        borderColor: initial.color,
-                        backgroundColor: initial.gradient,
-                        borderWidth: 2.5,
-                        fill: true,
-                        tension: 0.4,
-                        pointRadius: 3,
-                        pointHoverRadius: 6,
-                        pointBackgroundColor: initial.color,
-                        pointBorderColor: '#FFFFFF',
-                        pointBorderWidth: 2
-                    }]
+                    labels: trendData.labels,
+                    datasets: [
+                        {
+                            label: 'Omzet Masuk (Rp)',
+                            data: trendData.revenue || [],
+                            backgroundColor: 'rgba(27, 67, 50, 0.88)',
+                            hoverBackgroundColor: '#143326',
+                            borderRadius: 6,
+                            maxBarThickness: 40
+                        }
+                    ]
                 },
                 options: {
                     responsive: true,
                     maintainAspectRatio: false,
-                    interaction: {
-                        mode: 'index',
-                        intersect: false
-                    },
                     plugins: {
                         legend: { display: false },
                         tooltip: {
@@ -208,15 +274,12 @@ document.addEventListener('DOMContentLoaded', function () {
                             titleColor: '#E5E7EB',
                             bodyColor: '#FFFFFF',
                             padding: 10,
-                            cornerRadius: 10,
+                            cornerRadius: 8,
                             displayColors: false,
                             callbacks: {
                                 label: function (context) {
                                     const val = Number(context.parsed.y || 0);
-                                    if (activeMetric === 'revenue') {
-                                        return 'Rp ' + val.toLocaleString('id-ID');
-                                    }
-                                    return val.toLocaleString('id-ID') + ' Transaksi';
+                                    return 'Omzet: Rp ' + val.toLocaleString('id-ID');
                                 }
                             }
                         }
@@ -224,79 +287,48 @@ document.addEventListener('DOMContentLoaded', function () {
                     scales: {
                         x: {
                             grid: { display: false },
-                            ticks: { color: '#6B7280', font: { size: 11 } }
+                            ticks: { color: '#64748b', font: { size: 11 } }
                         },
                         y: {
                             beginAtZero: true,
                             border: { display: false },
-                            grid: { color: '#F3F4F6' },
+                            grid: { color: '#F1F5F9' },
                             ticks: {
-                                color: '#6B7280',
+                                color: '#64748b',
                                 font: { size: 11 },
                                 callback: function (value) {
-                                    if (activeMetric === 'revenue') {
-                                        if (value >= 1000000) return 'Rp ' + (value / 1000000).toFixed(1) + 'jt';
-                                        if (value >= 1000) return 'Rp ' + Math.round(value / 1000) + 'rb';
-                                        return 'Rp ' + value;
-                                    }
-                                    return Number.isInteger(value) ? value : '';
+                                    if (value >= 1000000) return 'Rp ' + (value / 1000000).toFixed(1) + 'jt';
+                                    if (value >= 1000) return 'Rp ' + Math.round(value / 1000) + 'rb';
+                                    return 'Rp ' + value;
                                 }
                             }
                         }
                     }
                 }
             });
-
-            const syncChart = function () {
-                const state = getDatasetState();
-                overviewChart.data.labels = state.labels;
-                overviewChart.data.datasets[0].label = state.label;
-                overviewChart.data.datasets[0].data = state.values;
-                overviewChart.data.datasets[0].borderColor = state.color;
-                overviewChart.data.datasets[0].backgroundColor = state.gradient;
-                overviewChart.data.datasets[0].pointBackgroundColor = state.color;
-                overviewChart.update();
-            };
-
-            document.querySelectorAll('[data-chart-metric]').forEach(function (btn) {
-                btn.addEventListener('click', function () {
-                    document.querySelectorAll('[data-chart-metric]').forEach(b => b.classList.remove('active'));
-                    btn.classList.add('active');
-                    activeMetric = btn.dataset.chartMetric || 'revenue';
-                    syncChart();
-                });
-            });
-
-            const rangeSelect = document.getElementById('ownerChartRange');
-            if (rangeSelect) {
-                rangeSelect.addEventListener('change', function () {
-                    activeRange = rangeSelect.value || '7d';
-                    syncChart();
-                });
-            }
         }
     }
 
-    // 7. Donut Chart Sewa per Kategori
-    const categoryCanvas = document.getElementById('ownerCategoryChart');
-    if (categoryCanvas && categoryCanvas.dataset.categorySeries) {
-        let catData = null;
+    // 9. Donut Chart Kontribusi Omzet (Rp) per Kategori
+    const catRevCanvas = document.getElementById('ownerCategoryRevenueChart');
+    if (catRevCanvas && catRevCanvas.dataset.categoryRevenue) {
+        let catRev = null;
         try {
-            catData = JSON.parse(categoryCanvas.dataset.categorySeries);
+            catRev = JSON.parse(catRevCanvas.dataset.categoryRevenue);
         } catch (e) {
-            catData = null;
+            catRev = null;
         }
 
-        if (catData && Array.isArray(catData.items) && catData.items.length > 0) {
-            const palette = ['#F26522', '#1B4332', '#F59E0B', '#2D6A4F', '#94A3B8'];
+        if (catRev && Array.isArray(catRev.items) && catRev.items.length > 0) {
+            const palette = ['#1B4332', '#2563EB', '#D97706', '#7C3AED', '#0D9488'];
 
-            new Chart(categoryCanvas.getContext('2d'), {
+            new Chart(catRevCanvas.getContext('2d'), {
                 type: 'doughnut',
                 data: {
-                    labels: catData.items.map(i => i.name),
+                    labels: catRev.items.map(i => i.name),
                     datasets: [{
-                        data: catData.items.map(i => i.units),
-                        backgroundColor: catData.items.map((_, idx) => palette[idx % palette.length]),
+                        data: catRev.items.map(i => i.revenue),
+                        backgroundColor: catRev.items.map((_, idx) => palette[idx % palette.length]),
                         borderWidth: 2,
                         borderColor: '#FFFFFF',
                         hoverOffset: 4
@@ -305,7 +337,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 options: {
                     responsive: true,
                     maintainAspectRatio: false,
-                    cutout: '72%',
+                    cutout: '70%',
                     plugins: {
                         legend: { display: false },
                         tooltip: {
@@ -314,8 +346,8 @@ document.addEventListener('DOMContentLoaded', function () {
                             cornerRadius: 8,
                             callbacks: {
                                 label: function (context) {
-                                    const item = catData.items[context.dataIndex];
-                                    return ' ' + item.name + ': ' + item.units + ' unit (' + item.percent + '%)';
+                                    const item = catRev.items[context.dataIndex];
+                                    return ' ' + item.name + ': Rp ' + Number(item.revenue || 0).toLocaleString('id-ID') + ' (' + item.percent + '%)';
                                 }
                             }
                         }
