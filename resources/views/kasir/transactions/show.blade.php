@@ -19,8 +19,11 @@
     ];
     [$badgeClass, $statusLabel] = $statusBadgeMap[$booking->status] ?? ['bg-secondary-subtle text-secondary', ucfirst((string) $booking->status)];
 
+    $isSaleOnlyOrder = $isSaleOnly ?? ($items->isNotEmpty() && $items->every(fn ($i) => ($i->type ?? 'sewa') === 'jual'));
+    $hasRentalItems  = $items->contains(fn ($i) => ($i->type ?? 'sewa') !== 'jual');
+
     $canHandover = in_array($booking->status, ['confirmed', 'dikonfirmasi'], true);
-    $canReturn   = in_array($booking->status, ['ongoing', 'diambil'], true);
+    $canReturn   = in_array($booking->status, ['ongoing', 'diambil'], true) && $hasRentalItems;
     $canCancel   = in_array($booking->status, ['pending', 'confirmed', 'menunggu_pembayaran', 'menunggu_verifikasi', 'dikonfirmasi'], true);
     $canEdit     = !in_array($booking->status, ['completed', 'selesai', 'cancelled', 'dibatalkan'], true);
 
@@ -66,6 +69,9 @@
                     <div class="d-flex align-items-center gap-2 mb-1">
                         <h5 class="fw-bold text-dark mb-0">{{ $booking->code }}</h5>
                         <span class="badge {{ $badgeClass }}">{{ $statusLabel }}</span>
+                        @if ($isSaleOnlyOrder)
+                            <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle">Beli Putus</span>
+                        @endif
                     </div>
                     <div class="small text-muted">
                         <strong class="text-dark">{{ $booking->customer_name }}</strong>
@@ -76,7 +82,9 @@
                     </div>
                 </div>
                 <div class="text-sm-end">
-                    <div class="fs-xs text-muted">Total Sewa ({{ $booking->total_days }} hr)</div>
+                    <div class="fs-xs text-muted">
+                        {{ $isSaleOnlyOrder ? 'Total Pembelian' : "Total Sewa ({$booking->total_days} hr)" }}
+                    </div>
                     <h5 class="fw-bold text-wb-green mb-0">Rp {{ number_format($booking->total_price, 0, ',', '.') }}</h5>
                     <div class="fs-xs text-muted mt-1">
                         Terbayar: <strong class="text-dark">Rp {{ number_format($totalVerified, 0, ',', '.') }}</strong>
@@ -94,16 +102,29 @@
             </div>
 
             <div class="row g-3 small">
-                <div class="col-sm-6">
-                    <span class="text-muted fs-xs d-block">Jadwal Ambil &amp; Kembali</span>
-                    <span class="fw-semibold text-dark">
-                        {{ \Carbon\Carbon::parse($booking->start_date)->format('d M Y') }} &ndash; {{ \Carbon\Carbon::parse($booking->end_date)->format('d M Y') }}
-                    </span>
-                </div>
-                <div class="col-sm-6">
-                    <span class="text-muted fs-xs d-block">Syarat Jaminan Basecamp</span>
-                    <span class="fw-semibold text-dark">{{ $operational['syarat_jaminan'] ?? 'KTP Asli' }}</span>
-                </div>
+                @if ($isSaleOnlyOrder)
+                    <div class="col-sm-6">
+                        <span class="text-muted fs-xs d-block">Tanggal Ambil Barang</span>
+                        <span class="fw-semibold text-dark">
+                            {{ \Carbon\Carbon::parse($booking->start_date)->format('d M Y') }}
+                        </span>
+                    </div>
+                    <div class="col-sm-6">
+                        <span class="text-muted fs-xs d-block">Ketentuan Transaksi</span>
+                        <span class="fw-semibold text-dark">Beli Putus (Tanpa Jaminan / Pengembalian)</span>
+                    </div>
+                @else
+                    <div class="col-sm-6">
+                        <span class="text-muted fs-xs d-block">Jadwal Ambil &amp; Kembali</span>
+                        <span class="fw-semibold text-dark">
+                            {{ \Carbon\Carbon::parse($booking->start_date)->format('d M Y') }} &ndash; {{ \Carbon\Carbon::parse($booking->end_date)->format('d M Y') }}
+                        </span>
+                    </div>
+                    <div class="col-sm-6">
+                        <span class="text-muted fs-xs d-block">Syarat Jaminan Basecamp</span>
+                        <span class="fw-semibold text-dark">{{ $operational['syarat_jaminan'] ?? 'KTP Asli' }}</span>
+                    </div>
+                @endif
                 @if (!empty($noteLogs))
                     <div class="col-12">
                         <div class="p-2 px-3 rounded-3 bg-light border fs-xs text-muted">
@@ -118,23 +139,36 @@
 
         {{-- Daftar Alat --}}
         <div class="card-clean p-4 mb-4">
-            <h6 class="fw-bold text-dark mb-3 pb-2 border-bottom">Perlengkapan Disewa ({{ $items->sum('qty') }} unit)</h6>
+            <h6 class="fw-bold text-dark mb-3 pb-2 border-bottom">
+                {{ $isSaleOnlyOrder ? 'Daftar Item Dibeli' : 'Perlengkapan & Item' }} ({{ $items->sum('qty') }} unit)
+            </h6>
             <div class="table-responsive">
                 <table class="table table-sm align-middle mb-0">
                     <thead class="table-light">
                         <tr class="fs-xs text-muted">
-                            <th>Nama Alat</th>
+                            <th>Nama Item</th>
                             <th class="text-center">Qty</th>
-                            <th class="text-end">Harga / Hari</th>
-                            <th class="text-end">Subtotal ({{ $booking->total_days }} hr)</th>
+                            <th class="text-end">Harga Satuan</th>
+                            <th class="text-end">Subtotal</th>
                         </tr>
                     </thead>
                     <tbody>
                         @foreach ($items as $item)
+                            @php $isSaleItem = ($item->type ?? 'sewa') === 'jual'; @endphp
                             <tr class="small">
-                                <td class="fw-semibold text-dark">{{ $item->equipment_name }}</td>
+                                <td class="fw-semibold text-dark">
+                                    {{ $item->equipment_name }}
+                                    @if ($isSaleItem)
+                                        <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle ms-1 fs-xs">
+                                            Beli Putus
+                                        </span>
+                                    @endif
+                                </td>
                                 <td class="text-center">{{ $item->qty }}</td>
-                                <td class="text-end">Rp {{ number_format($item->price_per_day, 0, ',', '.') }}</td>
+                                <td class="text-end">
+                                    Rp {{ number_format($item->price_per_day, 0, ',', '.') }}
+                                    <span class="text-muted fs-xs">/{{ $isSaleItem ? 'unit' : 'hr' }}</span>
+                                </td>
                                 <td class="text-end fw-semibold">Rp {{ number_format($item->subtotal, 0, ',', '.') }}</td>
                             </tr>
                         @endforeach
@@ -303,12 +337,14 @@
     <div class="col-lg-4">
         @if ($canHandover)
             @php
-                $jaminanPesanan  = $defaultJaminan ?? 'KTP Asli';
+                $jaminanPesanan  = $hasRentalItems ? ($defaultJaminan ?? 'KTP Asli') : 'Tanpa Jaminan (Beli Putus)';
                 $selectedPayMode = old('payment_mode', 'pay_remaining');
             @endphp
             <div class="card-clean p-4 mb-3">
                 <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom">
-                    <h6 class="fw-bold text-dark mb-0">Serah Terima Alat</h6>
+                    <h6 class="fw-bold text-dark mb-0">
+                        {{ $hasRentalItems ? 'Serah Terima Alat' : 'Serah Terima Pembelian' }}
+                    </h6>
                     <span class="badge {{ $remainingBalance > 0 ? 'bg-wb-orange-soft' : 'bg-wb-green-soft' }}">
                         {{ $remainingBalance > 0 ? 'Sisa Rp ' . number_format($remainingBalance, 0, ',', '.') : 'Lunas' }}
                     </span>
@@ -317,7 +353,7 @@
                 <form id="kasirHandoverForm" action="{{ route('kasir.transactions.handover', $booking->id) }}" method="POST">
                     @csrf
                     <div class="d-flex justify-content-between align-items-center small py-2 px-3 rounded-3 bg-light border mb-3">
-                        <span class="text-muted">Jaminan Pesanan</span>
+                        <span class="text-muted">Jaminan</span>
                         <strong class="text-dark">{{ $jaminanPesanan }}</strong>
                     </div>
 
@@ -334,13 +370,15 @@
                                     Lunasi sekarang (<strong>Rp {{ number_format($remainingBalance, 0, ',', '.') }}</strong>)
                                 </label>
                             </div>
-                            <div class="form-check small mb-1">
-                                <input class="form-check-input" type="radio" name="payment_mode" id="payModeLater" value="pay_later"
-                                       {{ $selectedPayMode === 'pay_later' ? 'checked' : '' }}>
-                                <label class="form-check-label" for="payModeLater">
-                                    Bayar saat kembali (Rp 0)
-                                </label>
-                            </div>
+                            @if ($hasRentalItems)
+                                <div class="form-check small mb-1">
+                                    <input class="form-check-input" type="radio" name="payment_mode" id="payModeLater" value="pay_later"
+                                           {{ $selectedPayMode === 'pay_later' ? 'checked' : '' }}>
+                                    <label class="form-check-label" for="payModeLater">
+                                        Bayar saat kembali (Rp 0)
+                                    </label>
+                                </div>
+                            @endif
                             <div class="form-check small">
                                 <input class="form-check-input" type="radio" name="payment_mode" id="payModeCustom" value="custom"
                                        {{ $selectedPayMode === 'custom' ? 'checked' : '' }}>
@@ -367,17 +405,22 @@
                         <input type="text" name="catatan_kondisi" id="catatanKondisiAwalInput"
                                value="{{ old('catatan_kondisi') }}"
                                class="form-control form-control-sm mb-2"
-                               placeholder="Catatan kondisi fisik / ubah jaminan (opsional)">
+                               placeholder="{{ $hasRentalItems ? 'Catatan kondisi fisik / ubah jaminan (opsional)' : 'Catatan penyerahan barang (opsional)' }}">
                         <div class="form-check mb-0">
                             <input class="form-check-input" type="checkbox" name="kelengkapan_ok" value="1" id="kelengkapanOkCheck" required>
                             <label class="form-check-label fs-xs text-dark fw-semibold" for="kelengkapanOkCheck">
-                                Jaminan ({{ $jaminanPesanan }}) &amp; {{ $items->sum('qty') }} unit alat diterima lengkap.
+                                @if ($hasRentalItems)
+                                    Jaminan ({{ $jaminanPesanan }}) &amp; {{ $items->sum('qty') }} unit alat diterima lengkap.
+                                @else
+                                    {{ $items->sum('qty') }} unit barang pembelian telah diserahkan lengkap ke pembeli.
+                                @endif
                             </label>
                         </div>
                     </div>
 
                     <button type="submit" class="btn btn-wb w-100 rounded-pill fw-semibold">
-                        <i class="bi bi-box-arrow-up-right me-1"></i> Serahkan Alat
+                        <i class="bi bi-box-arrow-up-right me-1"></i>
+                        {{ $hasRentalItems ? 'Serahkan Alat' : 'Serahkan & Selesaikan' }}
                     </button>
                 </form>
             </div>
@@ -388,7 +431,9 @@
                 $dendaTipe    = $operational['denda_tipe'] ?? 'persentase';
                 $dendaPersen  = (int) ($operational['denda_persen'] ?? 50);
                 $dendaNominal = (int) ($operational['denda_telat_per_hari'] ?? 15000);
-                $dailyRate    = (int) round(($booking->total_days > 0 ? ($booking->total_price / $booking->total_days) : $booking->total_price));
+                $rentalOnlyTotal = (int) $items->where('type', '!=', 'jual')->sum('subtotal');
+                $baseDailySource = $rentalOnlyTotal > 0 ? $rentalOnlyTotal : (int) $booking->total_price;
+                $dailyRate    = (int) round(($booking->total_days > 0 ? ($baseDailySource / $booking->total_days) : $baseDailySource));
             @endphp
             <div class="card-clean p-4 mb-3">
                 <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom">

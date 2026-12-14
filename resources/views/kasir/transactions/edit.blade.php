@@ -76,7 +76,7 @@
             <div class="card-clean p-4 h-100">
                 <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom">
                     <div>
-                        <h6 class="fw-bold text-dark mb-0">Ubah Daftar Perlengkapan</h6>
+                        <h6 class="fw-bold text-dark mb-0">Ubah Daftar Perlengkapan &amp; Item</h6>
                         <small class="text-muted">Sesuaikan jumlah unit (isi 0 untuk menghapus item)</small>
                     </div>
                     <span class="badge bg-wb-green-soft">Stok Real-Time</span>
@@ -86,9 +86,9 @@
                     <table class="table align-middle mb-0">
                         <thead class="table-light">
                             <tr class="small text-muted">
-                                <th>Nama Alat</th>
+                                <th>Nama Item</th>
                                 <th>Kategori</th>
-                                <th>Harga / Hari</th>
+                                <th>Harga</th>
                                 <th>Tersedia</th>
                                 <th class="text-end">Jumlah</th>
                             </tr>
@@ -96,12 +96,21 @@
                         <tbody>
                             @forelse ($equipments as $eq)
                                 @php
-                                    $qtyVal = old('items.' . $eq->id, $currentQtyMap[$eq->id] ?? 0);
+                                    $qtyVal   = old('items.' . $eq->id, $currentQtyMap[$eq->id] ?? 0);
+                                    $isSaleEq = ($eq->type ?? 'sewa') === 'jual';
                                 @endphp
                                 <tr>
-                                    <td class="fw-semibold small text-dark">{{ $eq->name }}</td>
+                                    <td class="fw-semibold small text-dark">
+                                        {{ $eq->name }}
+                                        @if ($isSaleEq)
+                                            <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle ms-1 fs-xs">Beli Putus</span>
+                                        @endif
+                                    </td>
                                     <td><span class="text-muted fs-xs">{{ $eq->category->name ?? '-' }}</span></td>
-                                    <td class="small">Rp {{ number_format($eq->price_per_day, 0, ',', '.') }}</td>
+                                    <td class="small">
+                                        Rp {{ number_format($eq->price_per_day, 0, ',', '.') }}
+                                        <span class="text-muted fs-xs">/{{ $isSaleEq ? 'unit' : 'hr' }}</span>
+                                    </td>
                                     <td>
                                         <span class="badge {{ $eq->available_stock > 0 ? 'bg-success-subtle text-success-emphasis' : 'bg-danger-subtle text-danger-emphasis' }}">
                                             {{ $eq->available_stock }} / {{ $eq->stock_total }}
@@ -114,6 +123,7 @@
                                                min="0"
                                                max="{{ $eq->available_stock }}"
                                                data-price="{{ $eq->price_per_day }}"
+                                               data-type="{{ $eq->type ?? 'sewa' }}"
                                                data-name="{{ $eq->name }}"
                                                class="form-control form-control-sm kasir-qty-input d-inline-block"
                                                {{ $eq->available_stock < 1 ? 'disabled' : '' }}>

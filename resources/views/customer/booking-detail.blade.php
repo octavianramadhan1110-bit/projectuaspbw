@@ -38,6 +38,9 @@
         $badge['label'] = 'Menunggu Pembayaran';
     }
 
+    $isSaleOnlyOrder = $items->isNotEmpty() && $items->every(fn ($i) => ($i->type ?? 'sewa') === 'jual');
+    $hasSaleItems    = $items->contains(fn ($i) => ($i->type ?? 'sewa') === 'jual');
+
     $currentStep = match (true) {
         in_array($booking->status, ['completed', 'selesai'], true) => 5,
         in_array($booking->status, ['ongoing', 'diambil'], true) => 4,
@@ -46,23 +49,38 @@
         default => 1,
     };
 
-    $bookingSteps = [
-        1 => ['label' => 'Pesanan Dibuat', 'icon' => 'bi-bag-check'],
-        2 => ['label' => 'Upload Bayar', 'icon' => 'bi-receipt'],
-        3 => ['label' => 'Dikonfirmasi', 'icon' => 'bi-patch-check'],
-        4 => ['label' => 'Sedang Disewa', 'icon' => 'bi-backpack2'],
-        5 => ['label' => 'Selesai', 'icon' => 'bi-flag'],
-    ];
+    $bookingSteps = $isSaleOnlyOrder
+        ? [
+            1 => ['label' => 'Pesanan Dibuat', 'icon' => 'bi-bag-check'],
+            2 => ['label' => 'Upload Bayar', 'icon' => 'bi-receipt'],
+            3 => ['label' => 'Siap Diambil', 'icon' => 'bi-patch-check'],
+            5 => ['label' => 'Selesai', 'icon' => 'bi-flag'],
+        ]
+        : [
+            1 => ['label' => 'Pesanan Dibuat', 'icon' => 'bi-bag-check'],
+            2 => ['label' => 'Upload Bayar', 'icon' => 'bi-receipt'],
+            3 => ['label' => 'Dikonfirmasi', 'icon' => 'bi-patch-check'],
+            4 => ['label' => 'Sedang Disewa', 'icon' => 'bi-backpack2'],
+            5 => ['label' => 'Selesai', 'icon' => 'bi-flag'],
+        ];
 
     $dpPersen  = (int) ($operational['dp_minimal_persen'] ?? 50);
     $dpMinimal = (int) ceil($booking->total_price * ($dpPersen / 100));
-    $itemSummaryText = $items->map(fn ($i) => "{$i->equipment_name} ({$i->qty}x)")->implode(', ');
+    $itemSummaryText = $items->map(function ($i) {
+        $tag = ($i->type ?? 'sewa') === 'jual' ? ' [Beli Putus]' : '';
+        return "{$i->equipment_name} ({$i->qty}x){$tag}";
+    })->implode(', ');
+
+    $scheduleWaLine = $isSaleOnlyOrder
+        ? "Jadwal Ambil: {$booking->start_date} (Beli Putus)\n"
+        : "Jadwal: {$booking->start_date} s/d {$booking->end_date} ({$booking->total_days} hari)\n";
+
     $waText = rawurlencode(
         "Halo Admin/Kasir WB Adventure, saya ingin konfirmasi pembayaran pesanan:\n" .
         "ID / Kode Booking: #{$booking->id} / {$booking->code}\n" .
         "Nama: {$user->name}\n" .
-        "Alat: " . ($itemSummaryText ?: '-') . "\n" .
-        "Jadwal: {$booking->start_date} s/d {$booking->end_date} ({$booking->total_days} hari)\n" .
+        "Item: " . ($itemSummaryText ?: '-') . "\n" .
+        $scheduleWaLine .
         "Total Tagihan: Rp " . number_format($grandTotal, 0, ',', '.') . "\n" .
         "Terverifikasi: Rp " . number_format($totalPaid, 0, ',', '.') . "\n" .
         ($pendingPaid > 0 ? "Bukti Diunggah (Menunggu Verifikasi): Rp " . number_format($pendingPaid, 0, ',', '.') . "\n" : '') .
@@ -221,54 +239,94 @@
                     </div>
                     <div class="card-body p-4">
                         <div class="row g-3 small mb-4">
-                            <div class="col-sm-3">
-                                <div class="text-muted">Tanggal Ambil</div>
-                                <div class="fw-semibold text-dark">{{ \Carbon\Carbon::parse($booking->start_date)->format('d M Y') }}</div>
-                            </div>
-                            <div class="col-sm-3">
-                                <div class="text-muted">Tanggal Kembali</div>
-                                <div class="fw-semibold text-dark">{{ \Carbon\Carbon::parse($booking->end_date)->format('d M Y') }}</div>
-                            </div>
-                            <div class="col-sm-3">
-                                <div class="text-muted">Durasi Sewa</div>
-                                <div class="fw-semibold text-dark">{{ $booking->total_days }} Hari</div>
-                            </div>
-                            <div class="col-sm-3">
-                                <div class="text-muted">Status Pembayaran</div>
-                                <span class="badge rounded-pill px-2 py-1 mt-1 {{ $paymentSummary['class'] }}">
-                                    {{ $paymentSummary['label'] }}
-                                </span>
-                            </div>
+                            @if ($isSaleOnlyOrder)
+                                <div class="col-sm-4">
+                                    <div class="text-muted">Tanggal Ambil</div>
+                                    <div class="fw-semibold text-dark">{{ \Carbon\Carbon::parse($booking->start_date)->format('d M Y') }}</div>
+                                </div>
+                                <div class="col-sm-4">
+                                    <div class="text-muted">Jenis Transaksi</div>
+                                    <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle px-2 py-1 mt-1">
+                                        Beli Putus (Sale Only)
+                                    </span>
+                                </div>
+                                <div class="col-sm-4">
+                                    <div class="text-muted">Status Pembayaran</div>
+                                    <span class="badge rounded-pill px-2 py-1 mt-1 {{ $paymentSummary['class'] }}">
+                                        {{ $paymentSummary['label'] }}
+                                    </span>
+                                </div>
+                            @else
+                                <div class="col-sm-3">
+                                    <div class="text-muted">Tanggal Ambil</div>
+                                    <div class="fw-semibold text-dark">{{ \Carbon\Carbon::parse($booking->start_date)->format('d M Y') }}</div>
+                                </div>
+                                <div class="col-sm-3">
+                                    <div class="text-muted">Tanggal Kembali</div>
+                                    <div class="fw-semibold text-dark">{{ \Carbon\Carbon::parse($booking->end_date)->format('d M Y') }}</div>
+                                </div>
+                                <div class="col-sm-3">
+                                    <div class="text-muted">Durasi Sewa</div>
+                                    <div class="fw-semibold text-dark">{{ $booking->total_days }} Hari</div>
+                                </div>
+                                <div class="col-sm-3">
+                                    <div class="text-muted">Status Pembayaran</div>
+                                    <span class="badge rounded-pill px-2 py-1 mt-1 {{ $paymentSummary['class'] }}">
+                                        {{ $paymentSummary['label'] }}
+                                    </span>
+                                </div>
+                            @endif
                             <div class="col-12">
                                 <div class="text-muted">Keterangan &amp; Jaminan</div>
                                 <div class="fw-semibold text-dark">{{ $booking->notes ?? '-' }}</div>
                             </div>
                         </div>
 
-                        <h6 class="fw-bold small text-dark mb-3">Rincian Alat Disewa</h6>
+                        <h6 class="fw-bold small text-dark mb-3">
+                            {{ $isSaleOnlyOrder ? 'Rincian Pembelian' : 'Rincian Alat & Item' }}
+                        </h6>
                         <div class="table-responsive">
                             <table class="table align-middle small mb-0">
                                 <thead class="table-light text-muted">
                                     <tr>
-                                        <th>Alat</th>
+                                        <th>Alat / Item</th>
                                         <th class="text-center">Unit</th>
-                                        <th>Harga/Hari</th>
+                                        <th>Harga Satuan</th>
                                         <th class="text-end">Subtotal</th>
                                     </tr>
                                 </thead>
                                 <tbody>
                                     @foreach ($items as $item)
+                                        @php $isSaleItem = ($item->type ?? 'sewa') === 'jual'; @endphp
                                         <tr>
-                                            <td class="fw-semibold text-dark">{{ $item->equipment_name }}</td>
+                                            <td class="fw-semibold text-dark">
+                                                {{ $item->equipment_name }}
+                                                @if ($isSaleItem)
+                                                    <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle ms-1 fs-xs">
+                                                        Beli Putus
+                                                    </span>
+                                                @endif
+                                            </td>
                                             <td class="text-center">{{ $item->qty }} unit</td>
-                                            <td>Rp {{ number_format($item->price_per_day, 0, ',', '.') }}</td>
+                                            <td>
+                                                Rp {{ number_format($item->price_per_day, 0, ',', '.') }}
+                                                <span class="text-muted fs-xs">/{{ $isSaleItem ? 'unit' : 'hr' }}</span>
+                                            </td>
                                             <td class="text-end fw-semibold">Rp {{ number_format($item->subtotal, 0, ',', '.') }}</td>
                                         </tr>
                                     @endforeach
                                 </tbody>
                                 <tfoot class="border-top">
                                     <tr>
-                                        <td colspan="3" class="text-muted pt-3">Subtotal Sewa ({{ $booking->total_days }} hari)</td>
+                                        <td colspan="3" class="text-muted pt-3">
+                                            @if ($isSaleOnlyOrder)
+                                                Subtotal Pembelian
+                                            @elseif ($hasSaleItems)
+                                                Subtotal Sewa ({{ $booking->total_days }} hari) &amp; Beli
+                                            @else
+                                                Subtotal Sewa ({{ $booking->total_days }} hari)
+                                            @endif
+                                        </td>
                                         <td class="text-end fw-semibold pt-3">
                                             Rp {{ number_format($booking->total_price, 0, ',', '.') }}
                                         </td>

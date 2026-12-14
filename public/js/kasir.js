@@ -8,6 +8,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         const startDateInput = form.querySelector('input[name="start_date"]');
         const endDateInput = form.querySelector('input[name="end_date"]');
+        const jaminanInput = form.querySelector('input[name="jaminan"]');
         const qtyInputs = form.querySelectorAll('.kasir-qty-input');
         const summaryDays = document.getElementById('kasirSummaryDays');
         const summaryTotal = document.getElementById('kasirSummaryTotal');
@@ -23,17 +24,38 @@ document.addEventListener('DOMContentLoaded', () => {
                 days = Math.max(1, diff > 0 ? diff : 1);
             }
 
-            let dailyTotal = 0;
+            let rentalDailyTotal = 0;
+            let saleOnlyTotal = 0;
+            let hasRentalSelected = false;
+            let hasSaleSelected = false;
+
             qtyInputs.forEach((input) => {
                 const qty = Math.max(0, parseInt(input.value || '0', 10));
+                if (qty <= 0) return;
+
                 const price = Number(input.dataset.price || 0);
-                dailyTotal += qty * price;
+                const itemType = (input.dataset.type || 'sewa').toLowerCase();
+
+                if (itemType === 'jual') {
+                    saleOnlyTotal += qty * price;
+                    hasSaleSelected = true;
+                } else {
+                    rentalDailyTotal += qty * price;
+                    hasRentalSelected = true;
+                }
             });
 
-            const grandTotal = dailyTotal * days;
+            const grandTotal = (rentalDailyTotal * days) + saleOnlyTotal;
             const minDp = Math.round((grandTotal * dpPercent) / 100);
 
-            if (summaryDays) summaryDays.textContent = days + ' hari';
+            if (summaryDays) {
+                summaryDays.textContent = (!hasRentalSelected && hasSaleSelected)
+                    ? 'Beli Putus (1x bayar)'
+                    : days + ' hari';
+            }
+            if (jaminanInput) {
+                jaminanInput.required = hasRentalSelected || !hasSaleSelected;
+            }
             if (summaryTotal) summaryTotal.textContent = formatRupiah(grandTotal);
             if (summaryMinDp) summaryMinDp.textContent = formatRupiah(minDp);
         };

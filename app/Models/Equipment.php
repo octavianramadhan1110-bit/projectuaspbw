@@ -12,7 +12,10 @@ class Equipment extends Model
 {
     protected $table = 'equipment';
 
-    /** Status booking yang menahan stok unit. */
+    public const TYPE_SEWA = 'sewa';
+    public const TYPE_JUAL = 'jual';
+
+    /** Status booking yang menahan stok unit sewa. */
     public const ACTIVE_BOOKING_STATUSES = [
         Booking::MENUNGGU_PEMBAYARAN,
         Booking::MENUNGGU_VERIFIKASI,
@@ -23,8 +26,15 @@ class Equipment extends Model
         'ongoing',
     ];
 
+    /** Status booking dibatalkan (tidak mengurangi stok). */
+    public const CANCELLED_BOOKING_STATUSES = [
+        Booking::DIBATALKAN,
+        'cancelled',
+    ];
+
     protected $fillable = [
         'category_id',
+        'type',
         'name',
         'description',
         'price_per_day',
@@ -47,21 +57,49 @@ class Equipment extends Model
         return $this->hasMany(BookingItem::class);
     }
 
+    public function isSaleOnly(): bool
+    {
+        return $this->type === self::TYPE_JUAL;
+    }
+
     /**
-     * Hitung total unit yang sedang dibooking pada rentang tanggal tertentu (default: hari ini).
+     * Hitung total unit yang sedang terpakai:
+     * - Item 'sewa': tertahan selama status booking aktif pada rentang tanggal tersebut.
+     * - Item 'jual': berkurang permanen untuk semua transaksi yang tidak dibatalkan.
      */
     public static function activeBookedQuantities(?string $startDate = null, ?string $endDate = null): Collection
     {
         $start = $startDate ?? now()->toDateString();
         $end   = $endDate ?? now()->addDay()->toDateString();
 
-        return DB::table('booking_items')
+        $rentedMap = DB::table('booking_items')
             ->join('bookings', 'booking_items.booking_id', '=', 'bookings.id')
+            ->join('equipment', 'booking_items.equipment_id', '=', 'equipment.id')
+            ->where('equipment.type', self::TYPE_SEWA)
             ->whereIn('bookings.status', self::ACTIVE_BOOKING_STATUSES)
             ->whereDate('bookings.start_date', '<', $end)
             ->whereDate('bookings.end_date', '>', $start)
             ->groupBy('booking_items.equipment_id')
             ->selectRaw('booking_items.equipment_id, SUM(booking_items.qty) as booked_qty')
             ->pluck('booked_qty', 'equipment_id');
+
+        $soldMap = DB::table('booking_items')
+            ->join('bookings', 'booking_items.booking_id', '=', 'bookings.id')
+            ->join('equipment', 'booking_items.equipment_id', '=', 'equipment.id')
+            ->where('equipment.type', self::TYPE_JUAL)
+            ->whereNotIn('bookings.status', self::CANCELLED_BOOKING_STATUSES)
+            ->groupBy('booking_items.equipment_id')
+            ->selectRaw('booking_items.equipment_id, SUM(booking_items.qty) as sold_qty')
+            ->pluck('sold_qty', 'equipment_id');
+
+        $combined = [];
+        foreach ($rentedMap as $eqId => $qty) {
+            $combined[$eqId] = (int) $qty;
+        }
+        foreach ($soldMap as $eqId => $qty) {
+            $combined[$eqId] = ($combined[$eqId] ?? 0) + (int) $qty;
+        }
+
+        return collect($combined);
     }
 }

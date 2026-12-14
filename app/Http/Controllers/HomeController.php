@@ -98,6 +98,7 @@ class HomeController extends Controller
 
                 $equipment->available_stock = max(0, (int) $equipment->stock_total - $booked);
                 $equipment->filter_key      = $this->resolveFilterKey($categorySlug);
+                $equipment->is_sale_only    = $equipment->isSaleOnly();
                 $equipment->display_photo   = $this->resolveEquipmentPhoto(
                     $equipment->photo,
                     $categorySlug

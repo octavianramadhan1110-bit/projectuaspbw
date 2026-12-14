@@ -31,7 +31,7 @@ class CustomerDashboardController extends Controller
             : DB::table('booking_items')
                 ->join('equipment', 'booking_items.equipment_id', '=', 'equipment.id')
                 ->whereIn('booking_items.booking_id', $bookingIds)
-                ->select('booking_items.booking_id', 'equipment.name', 'booking_items.qty')
+                ->select('booking_items.booking_id', 'equipment.name', 'booking_items.qty', 'booking_items.type')
                 ->get()
                 ->groupBy('booking_id');
 
@@ -52,14 +52,18 @@ class CustomerDashboardController extends Controller
                 ->pluck('total', 'booking_id');
 
         $riwayatSewa = $bookings->map(function ($b) use ($itemsByBooking, $paymentsByBooking, $penaltiesByBooking) {
-            $items       = $itemsByBooking->get($b->id, collect());
-            $payList     = $paymentsByBooking->get($b->id, collect());
+            $items         = $itemsByBooking->get($b->id, collect());
+            $payList       = $paymentsByBooking->get($b->id, collect());
             $latestPayment = $payList->first();
-            $paidAmount  = (int) $payList->whereIn('status', ['valid', 'verified'])->sum('amount');
-            $penaltySum  = (int) ($penaltiesByBooking[$b->id] ?? 0);
-            $grandTotal  = (int) $b->total_price + $penaltySum;
+            $paidAmount    = (int) $payList->whereIn('status', ['valid', 'verified'])->sum('amount');
+            $penaltySum    = (int) ($penaltiesByBooking[$b->id] ?? 0);
+            $grandTotal    = (int) $b->total_price + $penaltySum;
 
-            $b->ringkasan_alat   = $items->map(fn ($i) => $i->name . ' (' . $i->qty . 'x)')->implode(', ');
+            $b->ringkasan_alat   = $items->map(function ($i) {
+                $tag = ($i->type ?? 'sewa') === Equipment::TYPE_JUAL ? ' [Beli]' : '';
+                return $i->name . ' (' . $i->qty . 'x)' . $tag;
+            })->implode(', ');
+            $b->is_sale_only     = $items->isNotEmpty() && $items->every(fn ($i) => ($i->type ?? 'sewa') === Equipment::TYPE_JUAL);
             $b->payment_status   = $latestPayment->status ?? null;
             $b->paid_amount      = $paidAmount;
             $b->penalty_total    = $penaltySum;
@@ -111,7 +115,7 @@ class CustomerDashboardController extends Controller
             $keranjang = session()->get('keranjang', []);
             $nama      = $request->query('alat');
             $harga     = (int) $request->query('harga', 0);
-            $tipe      = $request->query('tipe', 'sewa');
+            $tipe      = $this->normalizeItemType((string) $request->query('tipe', 'sewa'));
             $foto      = $request->query('foto', 'images/category/tenda.jpg');
             $key       = Str::slug($nama);
 
@@ -145,7 +149,7 @@ class CustomerDashboardController extends Controller
             'key'   => ['required', 'string'],
             'alat'  => ['required', 'string'],
             'harga' => ['required', 'integer', 'min:0'],
-            'tipe'  => ['required', 'in:sewa,beli'],
+            'tipe'  => ['required', 'in:sewa,jual,beli'],
             'qty'   => ['required', 'integer', 'min:0', 'max:20'],
             'foto'  => ['nullable', 'string'],
         ]);
@@ -160,7 +164,7 @@ class CustomerDashboardController extends Controller
             $keranjang[$key] = [
                 'nama'  => $request->alat,
                 'harga' => (int) $request->harga,
-                'tipe'  => $request->tipe,
+                'tipe'  => $this->normalizeItemType((string) $request->tipe),
                 'qty'   => $qty,
                 'foto'  => $request->foto ?? 'images/category/tenda.jpg',
             ];
@@ -183,13 +187,14 @@ class CustomerDashboardController extends Controller
         $request->validate([
             'alat'  => ['required', 'string'],
             'harga' => ['required', 'integer', 'min:0'],
-            'tipe'  => ['required', 'in:sewa,beli'],
+            'tipe'  => ['required', 'in:sewa,jual,beli'],
             'qty'   => ['required', 'integer', 'min:1', 'max:20'],
             'foto'  => ['nullable', 'string'],
         ]);
 
         $keranjang = session()->get('keranjang', []);
         $key       = Str::slug($request->alat);
+        $tipe      = $this->normalizeItemType((string) $request->tipe);
 
         if (isset($keranjang[$key])) {
             $keranjang[$key]['qty'] += (int) $request->qty;
@@ -197,7 +202,7 @@ class CustomerDashboardController extends Controller
             $keranjang[$key] = [
                 'nama'  => $request->alat,
                 'harga' => (int) $request->harga,
-                'tipe'  => $request->tipe,
+                'tipe'  => $tipe,
                 'qty'   => (int) $request->qty,
                 'foto'  => $request->foto ?? 'images/category/tenda.jpg',
             ];
@@ -236,7 +241,9 @@ class CustomerDashboardController extends Controller
                 ->withErrors(['keranjang' => 'Keranjang masih kosong. Pilih alat terlebih dahulu.']);
         }
 
-        $adaItemSewa = collect($keranjang)->contains(fn ($item) => ($item['tipe'] ?? 'sewa') === 'sewa');
+        $adaItemSewa = collect($keranjang)->contains(
+            fn ($item) => $this->normalizeItemType((string) ($item['tipe'] ?? 'sewa')) === Equipment::TYPE_SEWA
+        );
 
         if ($adaItemSewa) {
             $request->validate([
@@ -255,13 +262,16 @@ class CustomerDashboardController extends Controller
             $jaminan   = $request->jaminan;
         } else {
             $request->validate([
-                'catatan' => ['nullable', 'string', 'max:500'],
+                'tanggal_sewa' => ['nullable', 'date', 'after_or_equal:today'],
+                'catatan'      => ['nullable', 'string', 'max:500'],
             ]);
 
-            $startDate = now()->toDateString();
-            $endDate   = now()->addDay()->toDateString();
+            $startDate = $request->filled('tanggal_sewa')
+                ? Carbon::parse($request->tanggal_sewa)->toDateString()
+                : now()->toDateString();
+            $endDate   = Carbon::parse($startDate)->addDay()->toDateString();
             $totalDays = 1;
-            $jaminan   = 'Pembelian Item';
+            $jaminan   = 'Pembelian Item (Sale Only)';
         }
 
         $user = Auth::user();
@@ -306,42 +316,47 @@ class CustomerDashboardController extends Controller
                 }
 
                 $qty  = max(1, (int) $item['qty']);
-                $tipe = $item['tipe'] ?? 'sewa';
+                $tipe = $equipment->isSaleOnly()
+                    ? Equipment::TYPE_JUAL
+                    : $this->normalizeItemType((string) ($item['tipe'] ?? Equipment::TYPE_SEWA));
 
-                // Cek ketersediaan stok pada rentang tanggal sewa
-                $bookedQty = DB::table('booking_items')
-                    ->join('bookings', 'booking_items.booking_id', '=', 'bookings.id')
-                    ->where('booking_items.equipment_id', $equipment->id)
-                    ->whereIn('bookings.status', [
-                        'pending',
-                        'confirmed',
-                        'ongoing',
-                        'menunggu_pembayaran',
-                        'menunggu_verifikasi',
-                        'dikonfirmasi',
-                        'diambil',
-                    ])
-                    ->where('bookings.start_date', '<', $endDate)
-                    ->where('bookings.end_date', '>', $startDate)
-                    ->sum('booking_items.qty');
+                if ($tipe === Equipment::TYPE_JUAL) {
+                    // Barang jual putus: hitung seluruh unit terjual dari transaksi non-batal
+                    $bookedQty = DB::table('booking_items')
+                        ->join('bookings', 'booking_items.booking_id', '=', 'bookings.id')
+                        ->where('booking_items.equipment_id', $equipment->id)
+                        ->whereNotIn('bookings.status', Equipment::CANCELLED_BOOKING_STATUSES)
+                        ->sum('booking_items.qty');
+                } else {
+                    // Barang sewa: cek ketersediaan stok pada rentang tanggal sewa
+                    $bookedQty = DB::table('booking_items')
+                        ->join('bookings', 'booking_items.booking_id', '=', 'bookings.id')
+                        ->where('booking_items.equipment_id', $equipment->id)
+                        ->whereIn('bookings.status', Equipment::ACTIVE_BOOKING_STATUSES)
+                        ->where('bookings.start_date', '<', $endDate)
+                        ->where('bookings.end_date', '>', $startDate)
+                        ->sum('booking_items.qty');
+                }
 
                 $sisaStok = max(0, (int) $equipment->stock_total - (int) $bookedQty);
 
                 if ($qty > $sisaStok) {
+                    $labelKondisi = $tipe === Equipment::TYPE_JUAL ? 'saat ini' : 'pada tanggal tersebut';
                     throw ValidationException::withMessages([
-                        'keranjang' => "Stok {$equipment->name} tidak mencukupi pada tanggal tersebut (tersisa {$sisaStok} unit).",
+                        'keranjang' => "Stok {$equipment->name} tidak mencukupi {$labelKondisi} (tersisa {$sisaStok} unit).",
                     ]);
                 }
 
                 $hargaSatuan = (int) ($equipment->price_per_day ?: $item['harga']);
-                $subtotal    = $tipe === 'sewa'
-                    ? ($hargaSatuan * $qty * $totalDays)
-                    : ($hargaSatuan * $qty);
+                $subtotal    = $tipe === Equipment::TYPE_JUAL
+                    ? ($hargaSatuan * $qty)
+                    : ($hargaSatuan * $qty * $totalDays);
 
                 $totalPrice += $subtotal;
 
                 $preparedItems[] = [
                     'equipment_id'  => $equipment->id,
+                    'type'          => $tipe,
                     'qty'           => $qty,
                     'price_per_day' => $hargaSatuan,
                     'subtotal'      => $subtotal,
@@ -372,6 +387,7 @@ class CustomerDashboardController extends Controller
                 DB::table('booking_items')->insert([
                     'booking_id'    => $id,
                     'equipment_id'  => $row['equipment_id'],
+                    'type'          => $row['type'],
                     'qty'           => $row['qty'],
                     'price_per_day' => $row['price_per_day'],
                     'subtotal'      => $row['subtotal'],
@@ -634,8 +650,6 @@ class CustomerDashboardController extends Controller
                 . ($alasan !== '' ? ': ' . $alasan : '');
             $updatedNotes = $locked->notes ? ($locked->notes . ' | ' . $cancelNote) : $cancelNote;
 
-            // Stok alat dihitung dinamis berdasarkan booking berstatus aktif (pending/confirmed/ongoing),
-            // sehingga mengubah status ke cancelled otomatis mengembalikan kuota stok yang tertahan.
             DB::table('bookings')
                 ->where('id', $locked->id)
                 ->update([
@@ -841,15 +855,25 @@ class CustomerDashboardController extends Controller
 
             foreach ($selectedItems as $equipmentId => $qty) {
                 $equipment = Equipment::where('is_active', true)->findOrFail($equipmentId);
+                $tipe      = $equipment->isSaleOnly() ? Equipment::TYPE_JUAL : Equipment::TYPE_SEWA;
 
-                $bookedQty = DB::table('booking_items')
-                    ->join('bookings', 'booking_items.booking_id', '=', 'bookings.id')
-                    ->where('booking_items.equipment_id', $equipment->id)
-                    ->where('bookings.id', '!=', $booking->id)
-                    ->whereIn('bookings.status', Equipment::ACTIVE_BOOKING_STATUSES)
-                    ->where('bookings.start_date', '<', $endDate)
-                    ->where('bookings.end_date', '>', $startDate)
-                    ->sum('booking_items.qty');
+                if ($tipe === Equipment::TYPE_JUAL) {
+                    $bookedQty = DB::table('booking_items')
+                        ->join('bookings', 'booking_items.booking_id', '=', 'bookings.id')
+                        ->where('booking_items.equipment_id', $equipment->id)
+                        ->where('bookings.id', '!=', $booking->id)
+                        ->whereNotIn('bookings.status', Equipment::CANCELLED_BOOKING_STATUSES)
+                        ->sum('booking_items.qty');
+                } else {
+                    $bookedQty = DB::table('booking_items')
+                        ->join('bookings', 'booking_items.booking_id', '=', 'bookings.id')
+                        ->where('booking_items.equipment_id', $equipment->id)
+                        ->where('bookings.id', '!=', $booking->id)
+                        ->whereIn('bookings.status', Equipment::ACTIVE_BOOKING_STATUSES)
+                        ->where('bookings.start_date', '<', $endDate)
+                        ->where('bookings.end_date', '>', $startDate)
+                        ->sum('booking_items.qty');
+                }
 
                 $sisaStok = max(0, (int) $equipment->stock_total - (int) $bookedQty);
 
@@ -859,11 +883,14 @@ class CustomerDashboardController extends Controller
                     ]);
                 }
 
-                $subtotal    = (int) $equipment->price_per_day * $qty * $totalDays;
+                $subtotal = $tipe === Equipment::TYPE_JUAL
+                    ? ((int) $equipment->price_per_day * $qty)
+                    : ((int) $equipment->price_per_day * $qty * $totalDays);
                 $totalPrice += $subtotal;
 
                 $preparedItems[] = [
                     'equipment_id'  => $equipment->id,
+                    'type'          => $tipe,
                     'qty'           => $qty,
                     'price_per_day' => (int) $equipment->price_per_day,
                     'subtotal'      => $subtotal,
@@ -876,6 +903,7 @@ class CustomerDashboardController extends Controller
                 DB::table('booking_items')->insert([
                     'booking_id'    => $booking->id,
                     'equipment_id'  => $row['equipment_id'],
+                    'type'          => $row['type'],
                     'qty'           => $row['qty'],
                     'price_per_day' => $row['price_per_day'],
                     'subtotal'      => $row['subtotal'],
@@ -898,6 +926,13 @@ class CustomerDashboardController extends Controller
 
         return redirect()->route('customer.booking.show', $booking->id)
             ->with('success', "Pesanan {$booking->code} berhasil diperbarui tanpa memengaruhi batas pembatalan harian.");
+    }
+
+    private function normalizeItemType(string $rawType): string
+    {
+        return in_array(strtolower(trim($rawType)), [Equipment::TYPE_JUAL, 'beli'], true)
+            ? Equipment::TYPE_JUAL
+            : Equipment::TYPE_SEWA;
     }
 
     private function findOwnedBookingOrFail(int $id): object

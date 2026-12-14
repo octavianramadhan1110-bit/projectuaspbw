@@ -133,6 +133,8 @@
                     $qtyDiKeranjang = $keranjang[$key]['qty'] ?? 0;
                     $categorySlug   = $equipment->filter_key ?? ($equipment->category?->slug ?? 'lainnya');
                     $categoryName   = $equipment->category?->name ?? 'Perlengkapan';
+                    $isSaleOnly     = ($equipment->type ?? 'sewa') === 'jual';
+                    $itemType       = $isSaleOnly ? 'jual' : 'sewa';
                     $rawPhoto       = $equipment->display_photo ?? $equipment->photo ?? 'images/category/tenda.jpg';
 
                     if (\Illuminate\Support\Str::startsWith($rawPhoto, ['http://', 'https://'])) {
@@ -153,7 +155,14 @@
                             <span class="badge-stok badge-stok-clean">Stok: {{ $equipment->available_stock }}</span>
                         </div>
                         <div class="p-3 d-flex flex-column flex-grow-1">
-                            <span class="label-kategori-clean mb-1">{{ $categoryName }}</span>
+                            <div class="d-flex align-items-center justify-content-between gap-1 mb-1">
+                                <span class="label-kategori-clean mb-0">{{ $categoryName }}</span>
+                                @if ($isSaleOnly)
+                                    <span class="badge rounded-pill bg-warning-subtle text-warning-emphasis border border-warning-subtle fs-xs fw-semibold">
+                                        Beli Putus
+                                    </span>
+                                @endif
+                            </div>
                             <h6 class="produk-title-clean mb-1">{{ $equipment->name }}</h6>
                             <p class="text-muted mb-3 produk-desc produk-desc-clean">{{ $equipment->description ?: 'Perlengkapan outdoor siap pakai.' }}</p>
 
@@ -163,7 +172,7 @@
                                         <span class="produk-price-clean">
                                             Rp {{ number_format($equipment->price_per_day, 0, ',', '.') }}
                                         </span>
-                                        <small class="text-muted fs-xs">/ 24 Jam</small>
+                                        <small class="text-muted fs-xs">{{ $isSaleOnly ? '/ unit' : '/ 24 Jam' }}</small>
                                     </div>
                                 </div>
 
@@ -172,7 +181,7 @@
                                          data-key="{{ $key }}"
                                          data-alat="{{ $equipment->name }}"
                                          data-harga="{{ $equipment->price_per_day }}"
-                                         data-tipe="sewa"
+                                         data-tipe="{{ $itemType }}"
                                          data-foto="{{ $cartFoto }}"
                                          data-stok="{{ $equipment->available_stock }}"
                                          data-qty="{{ $qtyDiKeranjang }}">
@@ -180,7 +189,7 @@
                                         @if ($equipment->available_stock > 0 || $qtyDiKeranjang > 0)
                                             <button type="button"
                                                     class="btn btn-utama btn-sm rounded-3 w-100 btn-add-first {{ $qtyDiKeranjang > 0 ? 'd-none' : '' }}">
-                                                + Sewa
+                                                {{ $isSaleOnly ? '+ Beli' : '+ Sewa' }}
                                             </button>
 
                                             <div class="d-flex align-items-center justify-content-between gap-1 qty-stepper {{ $qtyDiKeranjang > 0 ? '' : 'd-none' }}">
@@ -200,7 +209,7 @@
                                     </div>
                                 @else
                                     <a href="{{ $tujuanSewa }}" class="btn btn-utama btn-sm rounded-3 w-100">
-                                        Sewa
+                                        {{ $isSaleOnly ? 'Beli' : 'Sewa' }}
                                     </a>
                                 @endif
                             </div>

@@ -9,12 +9,12 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 
 /**
- * Mengelola data inventaris alat, harga sewa, stok gudang, dan status aktif katalog.
+ * Mengelola data inventaris alat, tipe sewa/jual, stok gudang, dan status aktif katalog.
  */
 class EquipmentController extends Controller
 {
     /**
-     * Tampilkan daftar inventaris alat beserta filter kategori dan stok siap sewa real-time.
+     * Tampilkan daftar inventaris alat beserta filter kategori dan stok siap real-time.
      */
     public function index(Request $request)
     {
@@ -43,12 +43,13 @@ class EquipmentController extends Controller
     }
 
     /**
-     * Simpan data alat baru beserta upload foto opsional ke storage publik.
+     * Simpan data alat / item baru beserta upload foto opsional ke storage publik.
      */
     public function store(Request $request)
     {
         $validated = $request->validate([
             'category_id'   => 'required|exists:categories,id',
+            'type'          => 'required|in:sewa,jual',
             'name'          => 'required|string|max:150',
             'description'   => 'nullable|string',
             'price_per_day' => 'required|integer|min:0',
@@ -63,6 +64,7 @@ class EquipmentController extends Controller
 
         Equipment::create([
             'category_id'   => $validated['category_id'],
+            'type'          => $validated['type'],
             'name'          => trim($validated['name']),
             'description'   => $validated['description'] ?? null,
             'price_per_day' => $validated['price_per_day'],
@@ -71,16 +73,17 @@ class EquipmentController extends Controller
             'is_active'     => $request->boolean('is_active', true),
         ]);
 
-        return back()->with('success', 'Alat baru berhasil ditambahkan ke inventaris.');
+        return back()->with('success', 'Item baru berhasil ditambahkan ke inventaris.');
     }
 
     /**
-     * Perbarui data alat dan ganti foto lama di storage jika diunggah ulang.
+     * Perbarui data alat / item dan ganti foto lama di storage jika diunggah ulang.
      */
     public function update(Request $request, Equipment $equipment)
     {
         $validated = $request->validate([
             'category_id'   => 'required|exists:categories,id',
+            'type'          => 'required|in:sewa,jual',
             'name'          => 'required|string|max:150',
             'description'   => 'nullable|string',
             'price_per_day' => 'required|integer|min:0',
@@ -98,6 +101,7 @@ class EquipmentController extends Controller
 
         $equipment->update([
             'category_id'   => $validated['category_id'],
+            'type'          => $validated['type'],
             'name'          => trim($validated['name']),
             'description'   => $validated['description'] ?? null,
             'price_per_day' => $validated['price_per_day'],
@@ -106,16 +110,16 @@ class EquipmentController extends Controller
             'is_active'     => $request->has('is_active'),
         ]);
 
-        return back()->with('success', 'Data alat berhasil diperbarui.');
+        return back()->with('success', 'Data item berhasil diperbarui.');
     }
 
     /**
-     * Hapus data alat jika belum memiliki riwayat transaksi penyewaan.
+     * Hapus data alat jika belum memiliki riwayat transaksi penyewaan/pembelian.
      */
     public function destroy(Equipment $equipment)
     {
         if ($equipment->bookingItems()->exists()) {
-            return back()->with('error', 'Alat memiliki riwayat transaksi sehingga tidak bisa dihapus. Nonaktifkan statusnya saja pada menu Edit.');
+            return back()->with('error', 'Item memiliki riwayat transaksi sehingga tidak bisa dihapus. Nonaktifkan statusnya saja pada menu Edit.');
         }
 
         if ($equipment->photo && !str_starts_with($equipment->photo, 'images/')) {
@@ -124,6 +128,6 @@ class EquipmentController extends Controller
 
         $equipment->delete();
 
-        return back()->with('success', 'Data alat berhasil dihapus.');
+        return back()->with('success', 'Data item berhasil dihapus.');
     }
 }

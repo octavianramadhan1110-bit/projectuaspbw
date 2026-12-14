@@ -44,7 +44,8 @@
 <div class="row g-3">
     @forelse ($equipment as $item)
         @php
-            $photoUrl = null;
+            $isSaleOnly = ($item->type ?? 'sewa') === 'jual';
+            $photoUrl   = null;
             if ($item->photo) {
                 $photoUrl = \Illuminate\Support\Str::startsWith($item->photo, ['http://', 'https://', 'images/', 'storage/'])
                     ? asset($item->photo)
@@ -64,7 +65,7 @@
                     <span class="badge position-absolute top-0 start-0 m-2 badge-stok-admin">
                         Siap: {{ $item->available_stock ?? $item->stock_total }} / {{ $item->stock_total }}
                         @if (($item->booked_stock ?? 0) > 0)
-                            &bull; {{ $item->booked_stock }} disewa
+                            &bull; {{ $item->booked_stock }} {{ $isSaleOnly ? 'terjual' : 'disewa' }}
                         @endif
                     </span>
                     <span class="badge position-absolute top-0 end-0 m-2 {{ $item->is_active ? 'bg-success' : 'bg-secondary' }}">
@@ -73,9 +74,16 @@
                 </div>
 
                 <div class="p-3 d-flex flex-column flex-grow-1">
-                    <small class="fw-bold text-uppercase text-wb-green equipment-category">
-                        {{ $item->category->name ?? 'Tanpa Kategori' }}
-                    </small>
+                    <div class="d-flex align-items-center justify-content-between gap-1 mb-1">
+                        <small class="fw-bold text-uppercase text-wb-green equipment-category">
+                            {{ $item->category->name ?? 'Tanpa Kategori' }}
+                        </small>
+                        @if ($isSaleOnly)
+                            <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle fs-xs">
+                                Beli Putus
+                            </span>
+                        @endif
+                    </div>
                     <h6 class="fw-bold text-dark mb-1">{{ $item->name }}</h6>
                     <p class="text-muted small mb-3 equipment-desc">
                         {{ \Illuminate\Support\Str::limit($item->description ?? 'Tidak ada deskripsi.', 75) }}
@@ -84,7 +92,7 @@
                     <div class="mt-auto pt-2 border-top d-flex justify-content-between align-items-center">
                         <div>
                             <span class="fw-bold text-wb-orange">Rp {{ number_format($item->price_per_day, 0, ',', '.') }}</span>
-                            <small class="text-muted">/24j</small>
+                            <small class="text-muted">{{ $isSaleOnly ? '/unit' : '/24j' }}</small>
                         </div>
 
                         <div class="d-flex gap-1">
@@ -121,25 +129,34 @@
                 @csrf
                 @method('PUT')
                 <div class="modal-header">
-                    <h6 class="modal-title fw-bold">Edit Data Alat</h6>
+                    <h6 class="modal-title fw-bold">Edit Data Alat / Item</h6>
                     <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
                 </div>
                 <div class="modal-body">
-                    <div class="mb-3">
-                        <label class="form-label small fw-semibold">Kategori</label>
-                        <select name="category_id" class="form-select" required>
-                            @foreach ($categories as $cat)
-                                <option value="{{ $cat->id }}" {{ $item->category_id == $cat->id ? 'selected' : '' }}>{{ $cat->name }}</option>
-                            @endforeach
-                        </select>
+                    <div class="row g-2 mb-3">
+                        <div class="col-7">
+                            <label class="form-label small fw-semibold">Kategori</label>
+                            <select name="category_id" class="form-select" required>
+                                @foreach ($categories as $cat)
+                                    <option value="{{ $cat->id }}" {{ $item->category_id == $cat->id ? 'selected' : '' }}>{{ $cat->name }}</option>
+                                @endforeach
+                            </select>
+                        </div>
+                        <div class="col-5">
+                            <label class="form-label small fw-semibold">Tipe Transaksi</label>
+                            <select name="type" class="form-select" required>
+                                <option value="sewa" {{ ($item->type ?? 'sewa') === 'sewa' ? 'selected' : '' }}>Sewa Harian</option>
+                                <option value="jual" {{ ($item->type ?? 'sewa') === 'jual' ? 'selected' : '' }}>Beli Putus</option>
+                            </select>
+                        </div>
                     </div>
                     <div class="mb-3">
-                        <label class="form-label small fw-semibold">Nama Alat</label>
+                        <label class="form-label small fw-semibold">Nama Alat / Item</label>
                         <input type="text" name="name" class="form-control" value="{{ $item->name }}" required>
                     </div>
                     <div class="row g-2 mb-3">
                         <div class="col-6">
-                            <label class="form-label small fw-semibold">Harga Sewa / 24 Jam (Rp)</label>
+                            <label class="form-label small fw-semibold">Harga Sewa / Jual (Rp)</label>
                             <input type="number" name="price_per_day" class="form-control" value="{{ $item->price_per_day }}" min="0" required>
                         </div>
                         <div class="col-6">
@@ -157,7 +174,7 @@
                     </div>
                     <div class="form-check form-switch">
                         <input class="form-check-input" type="checkbox" name="is_active" value="1" id="activeSwitch{{ $item->id }}" {{ $item->is_active ? 'checked' : '' }}>
-                        <label class="form-check-label small" for="activeSwitch{{ $item->id }}">Tampilkan alat di katalog (Aktif)</label>
+                        <label class="form-check-label small" for="activeSwitch{{ $item->id }}">Tampilkan item di katalog (Aktif)</label>
                     </div>
                 </div>
                 <div class="modal-footer">
@@ -175,26 +192,35 @@
         <form action="{{ route('admin.equipment.store') }}" method="POST" enctype="multipart/form-data" class="modal-content border-0 shadow">
             @csrf
             <div class="modal-header">
-                <h6 class="modal-title fw-bold">Tambah Alat Baru</h6>
+                <h6 class="modal-title fw-bold">Tambah Alat / Item Baru</h6>
                 <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
             </div>
             <div class="modal-body">
-                <div class="mb-3">
-                    <label class="form-label small fw-semibold">Kategori</label>
-                    <select name="category_id" class="form-select" required>
-                        <option value="">-- Pilih Kategori --</option>
-                        @foreach ($categories as $cat)
-                            <option value="{{ $cat->id }}">{{ $cat->name }}</option>
-                        @endforeach
-                    </select>
+                <div class="row g-2 mb-3">
+                    <div class="col-7">
+                        <label class="form-label small fw-semibold">Kategori</label>
+                        <select name="category_id" class="form-select" required>
+                            <option value="">-- Pilih Kategori --</option>
+                            @foreach ($categories as $cat)
+                                <option value="{{ $cat->id }}">{{ $cat->name }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                    <div class="col-5">
+                        <label class="form-label small fw-semibold">Tipe Transaksi</label>
+                        <select name="type" class="form-select" required>
+                            <option value="sewa" selected>Sewa Harian</option>
+                            <option value="jual">Beli Putus</option>
+                        </select>
+                    </div>
                 </div>
                 <div class="mb-3">
-                    <label class="form-label small fw-semibold">Nama Alat</label>
+                    <label class="form-label small fw-semibold">Nama Alat / Item</label>
                     <input type="text" name="name" class="form-control" placeholder="Contoh: Tenda Kapasitas 4 Orang" required>
                 </div>
                 <div class="row g-2 mb-3">
                     <div class="col-6">
-                        <label class="form-label small fw-semibold">Harga Sewa / 24 Jam (Rp)</label>
+                        <label class="form-label small fw-semibold">Harga Sewa / Jual (Rp)</label>
                         <input type="number" name="price_per_day" class="form-control" placeholder="35000" min="0" required>
                     </div>
                     <div class="col-6">
@@ -204,10 +230,10 @@
                 </div>
                 <div class="mb-3">
                     <label class="form-label small fw-semibold">Deskripsi Singkat</label>
-                    <textarea name="description" class="form-control" rows="2" placeholder="Spesifikasi singkat alat..."></textarea>
+                    <textarea name="description" class="form-control" rows="2" placeholder="Spesifikasi singkat alat atau produk..."></textarea>
                 </div>
                 <div class="mb-3">
-                    <label class="form-label small fw-semibold">Foto Alat</label>
+                    <label class="form-label small fw-semibold">Foto Item</label>
                     <input type="file" name="photo" class="form-control" accept="image/*">
                 </div>
                 <div class="form-check form-switch">
@@ -217,7 +243,7 @@
             </div>
             <div class="modal-footer">
                 <button type="button" class="btn btn-light btn-sm" data-bs-dismiss="modal">Batal</button>
-                <button type="submit" class="btn btn-sm btn-wb">Simpan Alat</button>
+                <button type="submit" class="btn btn-sm btn-wb">Simpan Item</button>
             </div>
         </form>
     </div>

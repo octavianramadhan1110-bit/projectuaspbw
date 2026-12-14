@@ -4,7 +4,7 @@
 
 @section('content')
 @php
-    $adaItemSewa = collect($keranjang)->contains(fn ($item) => $item['tipe'] === 'sewa');
+    $adaItemSewa = collect($keranjang)->contains(fn ($item) => !in_array($item['tipe'] ?? 'sewa', ['jual', 'beli'], true));
     $totalAwal   = collect($keranjang)->sum(fn ($item) => $item['harga'] * $item['qty']);
 @endphp
 
@@ -48,7 +48,7 @@
                 <div class="card border-0 shadow-sm rounded-4 flex-grow-1">
                     <div class="card-header bg-white border-bottom py-3 px-4 d-flex justify-content-between align-items-center">
                         <h6 class="fw-bold mb-0 text-dark">
-                            Alat Dipilih (<span id="jumlah-jenis-item">{{ count($keranjang) }}</span> jenis)
+                            Alat &amp; Item Dipilih (<span id="jumlah-jenis-item">{{ count($keranjang) }}</span> jenis)
                         </h6>
                         <a href="{{ route('home') }}#katalog" class="btn btn-sm btn-outline-wb rounded-pill px-3">
                             + Pilih Alat Lain
@@ -77,11 +77,14 @@
                                     </thead>
                                     <tbody class="small">
                                         @foreach ($keranjang as $key => $item)
+                                            @php
+                                                $isBeli = in_array($item['tipe'] ?? 'sewa', ['jual', 'beli'], true);
+                                            @endphp
                                             <tr class="baris-keranjang"
                                                 data-key="{{ $key }}"
                                                 data-alat="{{ $item['nama'] }}"
                                                 data-harga="{{ $item['harga'] }}"
-                                                data-tipe="{{ $item['tipe'] }}"
+                                                data-tipe="{{ $isBeli ? 'jual' : 'sewa' }}"
                                                 data-foto="{{ $item['foto'] ?? 'images/category/tenda.jpg' }}"
                                                 data-qty="{{ $item['qty'] }}">
                                                 <td class="ps-4 py-3">
@@ -91,15 +94,15 @@
                                                              class="rounded-3 border cart-item-thumb">
                                                         <div>
                                                             <div class="fw-semibold text-dark">{{ $item['nama'] }}</div>
-                                                            <span class="badge {{ $item['tipe'] === 'beli' ? 'bg-info bg-opacity-10 text-info-emphasis' : 'bg-success bg-opacity-10 text-success' }}">
-                                                                {{ strtoupper($item['tipe']) }}
+                                                            <span class="badge {{ $isBeli ? 'bg-warning-subtle text-warning-emphasis border border-warning-subtle' : 'bg-success bg-opacity-10 text-success' }}">
+                                                                {{ $isBeli ? 'BELI PUTUS' : 'SEWA' }}
                                                             </span>
                                                         </div>
                                                     </div>
                                                 </td>
                                                 <td class="text-nowrap">
                                                     Rp {{ number_format($item['harga'], 0, ',', '.') }}
-                                                    <span class="text-muted">/{{ $item['tipe'] === 'beli' ? 'pcs' : '24j' }}</span>
+                                                    <span class="text-muted">/{{ $isBeli ? 'unit' : '24j' }}</span>
                                                 </td>
                                                 <td class="text-center">
                                                     <div class="d-inline-flex align-items-center justify-content-center gap-1 border rounded-pill px-2 py-1 bg-white">
@@ -139,12 +142,12 @@
                         <div class="fw-bold small text-dark mb-2">Ketentuan Singkat Pengambilan</div>
                         <div class="row g-3 small text-muted">
                             <div class="col-md-4">
-                                <div class="fw-semibold text-dark">Durasi Sewa</div>
-                                <div>Dihitung per 24 jam sejak jadwal ambil di basecamp.</div>
+                                <div class="fw-semibold text-dark">Durasi &amp; Beli Putus</div>
+                                <div>Alat sewa dihitung per 24 jam; item <strong>Beli Putus</strong> dibayar sekali tanpa dikali hari.</div>
                             </div>
                             <div class="col-md-4">
                                 <div class="fw-semibold text-dark">Identitas Jaminan</div>
-                                <div>{{ $operational['syarat_jaminan'] ?? 'Wajib membawa KTP / SIM / KTM asli saat serah terima.' }}</div>
+                                <div>{{ $operational['syarat_jaminan'] ?? 'Wajib membawa KTP / SIM / KTM asli saat serah terima.' }} (khusus alat sewa).</div>
                             </div>
                             <div class="col-md-4">
                                 <div class="fw-semibold text-dark">Pengembalian</div>
@@ -166,14 +169,14 @@
                 <div class="card border-0 shadow-sm rounded-4 overflow-hidden h-100">
                     <div class="card-header p-4 border-0 booking-header-wb">
                         <div class="fs-5 fw-bold text-white mb-1">Ringkasan Pesanan</div>
-                        <div class="small booking-subtext-light">Lengkapi jadwal pengambilan alat kamu.</div>
+                        <div class="small booking-subtext-light">Lengkapi jadwal pengambilan pesanan kamu.</div>
                     </div>
                     <div class="card-body p-4 d-flex flex-column justify-content-between">
                         <form action="{{ route('customer.booking.store') }}" method="POST">
                             @csrf
 
                             <div class="mb-3">
-                                <label class="form-label small fw-semibold text-dark">Nama Penyewa</label>
+                                <label class="form-label small fw-semibold text-dark">Nama Pemesan</label>
                                 <input type="text" class="form-control bg-light" value="{{ $user->name }}" readonly>
                             </div>
 
@@ -201,6 +204,12 @@
                                         <option value="SIM Asli" {{ old('jaminan') === 'SIM Asli' ? 'selected' : '' }}>SIM Asli</option>
                                         <option value="KTM / Kartu Pelajar Asli" {{ old('jaminan') === 'KTM / Kartu Pelajar Asli' ? 'selected' : '' }}>KTM / Kartu Pelajar Asli</option>
                                     </select>
+                                </div>
+                            @else
+                                <div class="mb-3">
+                                    <label class="form-label small fw-semibold text-dark">Rencana Tanggal Ambil</label>
+                                    <input type="date" name="tanggal_sewa" class="form-control" value="{{ old('tanggal_sewa', date('Y-m-d')) }}" min="{{ date('Y-m-d') }}">
+                                    <div class="form-text fs-xs">Pesanan khusus <strong>Beli Putus</strong> tidak memerlukan jadwal pengembalian maupun jaminan KTP.</div>
                                 </div>
                             @endif
 

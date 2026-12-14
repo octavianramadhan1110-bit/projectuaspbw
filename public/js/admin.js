@@ -5,11 +5,32 @@
 
 document.addEventListener('DOMContentLoaded', function () {
     initEquipmentPhotoPreview();
+    initEquipmentTypeAutoSync();
     initAdminDeleteConfirmModal();
     initAdminProgressBars();
     initSettingsPayments();
     initSettingsLateFee();
 });
+
+/**
+ * Otomatis menyesuaikan dropdown Tipe Transaksi (Sewa Harian vs Beli Putus)
+ * saat Admin memilih kategori Logistik & Beli di modal Tambah Alat.
+ */
+function initEquipmentTypeAutoSync() {
+    const addModal = document.getElementById('addEquipmentModal');
+    if (!addModal) return;
+
+    const categorySelect = addModal.querySelector('select[name="category_id"]');
+    const typeSelect = addModal.querySelector('select[name="type"]');
+    if (!categorySelect || !typeSelect) return;
+
+    categorySelect.addEventListener('change', function () {
+        const selectedOption = this.options[this.selectedIndex];
+        const label = (selectedOption ? selectedOption.textContent : '').toLowerCase();
+        const isSaleCategory = label.includes('beli') || label.includes('logistik');
+        typeSelect.value = isSaleCategory ? 'jual' : 'sewa';
+    });
+}
 
 /**
  * Mengatur toggle skema denda (persentase vs nominal) dan simulasi tarif di halaman Pengaturan.

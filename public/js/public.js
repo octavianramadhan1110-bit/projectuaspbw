@@ -374,7 +374,7 @@ function initCustomerCartPage() {
         barisItems.forEach((baris) => {
             if (baris.classList.contains('d-none')) return;
             const harga = parseInt(baris.dataset.harga, 10) || 0;
-            const tipe = baris.dataset.tipe;
+            const tipe = (baris.dataset.tipe || 'sewa').toLowerCase();
             const qty = Math.max(1, parseInt(baris.dataset.qty, 10) || 1);
 
             const subtotal = tipe === 'sewa' ? harga * qty * durasi : harga * qty;
@@ -608,7 +608,7 @@ function initBookingDetailHelpers() {
 }
 
 /**
- * Menghitung estimasi durasi, total sewa, dan minimal DP pada halaman Edit Pesanan pelanggan.
+ * Menghitung estimasi durasi, total sewa/beli, dan minimal DP pada halaman Edit Pesanan pelanggan.
  */
 function initCustomerEditBookingPage() {
     const editForm = document.getElementById('customerEditBookingForm');
@@ -635,14 +635,22 @@ function initCustomerEditBookingPage() {
             days = Math.max(1, diff > 0 ? diff : 1);
         }
 
-        let dailyTotal = 0;
+        let rentalDailyTotal = 0;
+        let saleTotal = 0;
+
         qtyInputs.forEach((input) => {
             const qty = Math.max(0, parseInt(input.value || '0', 10));
             const price = Number(input.dataset.price || 0);
-            dailyTotal += qty * price;
+            const itemType = (input.dataset.type || 'sewa').toLowerCase();
+
+            if (itemType === 'jual') {
+                saleTotal += qty * price;
+            } else {
+                rentalDailyTotal += qty * price;
+            }
         });
 
-        const total = dailyTotal * days;
+        const total = (rentalDailyTotal * days) + saleTotal;
         const minDp = Math.ceil((total * dpPercent) / 100);
 
         if (daysEl) daysEl.textContent = days + ' hari';

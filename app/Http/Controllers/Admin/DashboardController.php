@@ -92,7 +92,7 @@ class DashboardController extends Controller
     }
 
     /**
-     * Tentukan URL thumbnail alat dengan fallback gambar kategori jika file lokal belum tersedia.
+     * Tentukan URL thumbnail alat dengan fallback gambar 8 kategori jika file lokal belum tersedia.
      */
     private function resolveAdminThumb(?string $photo, ?string $categorySlug): ?string
     {
@@ -117,6 +117,9 @@ class DashboardController extends Controller
                 'tidur'      => 'images/category/alat-tidur.jpg',
                 'penerangan' => 'images/category/penerangan.jpg',
                 'camp'       => 'images/category/camp-gear.jpg',
+                'pakaian'    => 'images/category/pakaian-sepatu.jpg',
+                'beli'       => 'images/category/logistik.jpg',
+                'logistik'   => 'images/category/logistik.jpg',
             ];
 
             foreach ($fallbackMap as $keyword => $path) {

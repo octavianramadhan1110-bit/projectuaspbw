@@ -8,7 +8,12 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 class BookingItem extends Model
 {
     protected $fillable = [
-        'booking_id', 'equipment_id', 'qty', 'price_per_day', 'subtotal',
+        'booking_id',
+        'equipment_id',
+        'type',
+        'qty',
+        'price_per_day',
+        'subtotal',
     ];
 
     public function booking(): BelongsTo
@@ -19,5 +24,10 @@ class BookingItem extends Model
     public function equipment(): BelongsTo
     {
         return $this->belongsTo(Equipment::class);
+    }
+
+    public function isSaleOnly(): bool
+    {
+        return $this->type === Equipment::TYPE_JUAL;
     }
 }

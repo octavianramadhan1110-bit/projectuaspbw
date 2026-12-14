@@ -38,9 +38,9 @@ class KasirDashboardController extends Controller
             ->filter(fn ($b) => in_array($b->payment_status, ['pending', 'menunggu'], true))
             ->count();
 
-        $overdueCount = $bookings
+        $overdueCount = $bookingsWithMeta
             ->whereIn('status', ['ongoing', 'diambil'])
-            ->filter(fn ($b) => Setting::calculateLateDays($b->end_date) > 0)
+            ->filter(fn ($b) => !$b->is_sale_only && Setting::calculateLateDays($b->end_date) > 0)
             ->count();
 
         $operational        = Setting::operationalInfo();
@@ -134,8 +134,10 @@ class KasirDashboardController extends Controller
             ->orderBy('id')
             ->get();
 
-        $lateDays    = Setting::calculateLateDays($booking->end_date);
-        $autoLateFee = Setting::calculateLateFee((int) $booking->total_price, (int) $booking->total_days, $lateDays);
+        $isSaleOnly  = $items->isNotEmpty() && $items->every(fn ($i) => ($i->type ?? 'sewa') === Equipment::TYPE_JUAL);
+        $rentalPrice = (int) $items->where('type', '!=', Equipment::TYPE_JUAL)->sum('subtotal');
+        $lateDays    = $isSaleOnly ? 0 : Setting::calculateLateDays($booking->end_date);
+        $autoLateFee = $isSaleOnly ? 0 : Setting::calculateLateFee($rentalPrice, (int) $booking->total_days, $lateDays);
         $operational = Setting::operationalInfo();
         $customerCancelCount = DB::table('bookings')
             ->where('user_id', $booking->user_id)
@@ -147,6 +149,10 @@ class KasirDashboardController extends Controller
         $remaining     = max(0, ((int) $booking->total_price + $totalPenalty) - $totalVerified);
 
         $waMessage = match (true) {
+            in_array($booking->status, ['confirmed', 'dikonfirmasi'], true) && $isSaleOnly =>
+                "Halo {$booking->customer_name}, pesanan pembelian *{$booking->code}* di {$operational['nama_toko']} sudah TERKONFIRMASI dan siap diambil pada "
+                . Carbon::parse($booking->start_date)->format('d M Y')
+                . ($remaining > 0 ? ".\nSisa pembayaran di counter: Rp " . number_format($remaining, 0, ',', '.') . '.' : ".\nPembayaran sudah LUNAS."),
             in_array($booking->status, ['confirmed', 'dikonfirmasi'], true) =>
                 "Halo {$booking->customer_name}, pesanan sewa *{$booking->code}* di {$operational['nama_toko']} sudah TERKONFIRMASI dan siap diambil pada "
                 . Carbon::parse($booking->start_date)->format('d M Y')
@@ -163,9 +169,10 @@ class KasirDashboardController extends Controller
                 . Carbon::parse($booking->end_date)->format('d M Y') . '.'
                 . ($remaining > 0 ? "\nSisa pembayaran sewa: Rp " . number_format($remaining, 0, ',', '.') . '.' : ''),
             in_array($booking->status, ['pending', 'menunggu_pembayaran', 'menunggu_verifikasi'], true) =>
-                "Halo {$booking->customer_name}, terkait booking *{$booking->code}* (jadwal "
-                . Carbon::parse($booking->start_date)->format('d M Y') . ' s/d ' . Carbon::parse($booking->end_date)->format('d M Y')
-                . "), total sewa Rp " . number_format((int) $booking->total_price, 0, ',', '.')
+                "Halo {$booking->customer_name}, terkait pesanan *{$booking->code}* (jadwal "
+                . Carbon::parse($booking->start_date)->format('d M Y')
+                . ($isSaleOnly ? '' : ' s/d ' . Carbon::parse($booking->end_date)->format('d M Y'))
+                . "), total Rp " . number_format((int) $booking->total_price, 0, ',', '.')
                 . ($remaining > 0 ? ", sisa pembayaran Rp " . number_format($remaining, 0, ',', '.') . '.' : '.'),
             default =>
                 "Halo {$booking->customer_name}, informasi transaksi *{$booking->code}* di {$operational['nama_toko']} (status: {$booking->status}).",
@@ -180,6 +187,7 @@ class KasirDashboardController extends Controller
             'items',
             'payments',
             'penalties',
+            'isSaleOnly',
             'lateDays',
             'autoLateFee',
             'operational',
@@ -298,6 +306,11 @@ class KasirDashboardController extends Controller
             return back()->with('error', 'Serah terima alat hanya dapat dilakukan untuk booking berstatus Terkonfirmasi.');
         }
 
+        $hasRentalItems = DB::table('booking_items')
+            ->where('booking_id', $booking->id)
+            ->where('type', '!=', Equipment::TYPE_JUAL)
+            ->exists();
+
         $validated = $request->validate([
             'jenis_jaminan'    => ['nullable', 'string', 'max:60'],
             'no_identitas'     => ['nullable', 'string', 'max:40'],
@@ -308,11 +321,13 @@ class KasirDashboardController extends Controller
             'catatan_kondisi'  => ['nullable', 'string', 'max:255'],
             'kelengkapan_ok'   => ['accepted'],
         ], [
-            'kelengkapan_ok.accepted' => 'Centang konfirmasi penerimaan jaminan dan kelengkapan unit sebelum menyerahkan alat.',
+            'kelengkapan_ok.accepted' => 'Centang konfirmasi penerimaan jaminan dan kelengkapan unit sebelum menyerahkan barang.',
         ]);
 
         [$defaultJaminan] = $this->resolveHandoverDefaults($booking);
-        $jaminanDiterima  = trim((string) ($validated['jenis_jaminan'] ?? '')) ?: $defaultJaminan;
+        $jaminanDiterima  = $hasRentalItems
+            ? (trim((string) ($validated['jenis_jaminan'] ?? '')) ?: $defaultJaminan)
+            : 'Tanpa Jaminan (Sale Only)';
         $payMethodLabel   = $validated['pelunasan_method'] ?? 'Cash (Tunai)';
 
         $verifiedPaid = (int) DB::table('payments')
@@ -345,9 +360,10 @@ class KasirDashboardController extends Controller
 
         $stamp = implode(' | ', $stampParts);
 
-        $notes = $booking->notes ? ($booking->notes . ' | ' . $stamp) : $stamp;
+        $notes     = $booking->notes ? ($booking->notes . ' | ' . $stamp) : $stamp;
+        $nextState = $hasRentalItems ? 'ongoing' : 'completed';
 
-        DB::transaction(function () use ($booking, $pelunasan, $notes, $payMethodLabel) {
+        DB::transaction(function () use ($booking, $pelunasan, $notes, $payMethodLabel, $nextState) {
             if ($pelunasan > 0) {
                 DB::table('payments')->insert([
                     'booking_id'  => $booking->id,
@@ -365,13 +381,17 @@ class KasirDashboardController extends Controller
             DB::table('bookings')
                 ->where('id', $booking->id)
                 ->update([
-                    'status'     => 'ongoing',
+                    'status'     => $nextState,
                     'notes'      => $notes,
                     'updated_at' => now(),
                 ]);
         });
 
-        return back()->with('success', "Serah terima booking {$booking->code} berhasil dicatat dan alat kini berstatus Sedang Disewa.");
+        $feedback = $hasRentalItems
+            ? "Serah terima booking {$booking->code} berhasil dicatat dan alat kini berstatus Sedang Disewa."
+            : "Serah terima pembelian {$booking->code} berhasil dicatat dan transaksi langsung Selesai (Sale Only).";
+
+        return back()->with('success', $feedback);
     }
 
     public function editTransaction(int $id)
@@ -428,12 +448,12 @@ class KasirDashboardController extends Controller
 
         $validated = $request->validate([
             'start_date' => ['required', 'date'],
-            'end_date'   => ['required', 'date', 'after:start_date'],
+            'end_date'   => ['required', 'date', 'after_or_equal:start_date'],
             'catatan'    => ['nullable', 'string', 'max:300'],
             'items'      => ['required', 'array'],
             'items.*'    => ['nullable', 'integer', 'min:0'],
         ], [
-            'end_date.after' => 'Tanggal kembali minimal 1 hari setelah tanggal ambil.',
+            'end_date.after_or_equal' => 'Tanggal kembali tidak boleh sebelum tanggal ambil.',
         ]);
 
         $selectedItems = collect($validated['items'])
@@ -458,15 +478,25 @@ class KasirDashboardController extends Controller
 
             foreach ($selectedItems as $equipmentId => $qty) {
                 $equipment = Equipment::where('is_active', true)->findOrFail($equipmentId);
+                $tipe      = $equipment->isSaleOnly() ? Equipment::TYPE_JUAL : Equipment::TYPE_SEWA;
 
-                $bookedQty = DB::table('booking_items')
-                    ->join('bookings', 'booking_items.booking_id', '=', 'bookings.id')
-                    ->where('booking_items.equipment_id', $equipment->id)
-                    ->where('bookings.id', '!=', $booking->id)
-                    ->whereIn('bookings.status', Equipment::ACTIVE_BOOKING_STATUSES)
-                    ->where('bookings.start_date', '<', $endDate)
-                    ->where('bookings.end_date', '>', $startDate)
-                    ->sum('booking_items.qty');
+                if ($tipe === Equipment::TYPE_JUAL) {
+                    $bookedQty = DB::table('booking_items')
+                        ->join('bookings', 'booking_items.booking_id', '=', 'bookings.id')
+                        ->where('booking_items.equipment_id', $equipment->id)
+                        ->where('bookings.id', '!=', $booking->id)
+                        ->whereNotIn('bookings.status', Equipment::CANCELLED_BOOKING_STATUSES)
+                        ->sum('booking_items.qty');
+                } else {
+                    $bookedQty = DB::table('booking_items')
+                        ->join('bookings', 'booking_items.booking_id', '=', 'bookings.id')
+                        ->where('booking_items.equipment_id', $equipment->id)
+                        ->where('bookings.id', '!=', $booking->id)
+                        ->whereIn('bookings.status', Equipment::ACTIVE_BOOKING_STATUSES)
+                        ->where('bookings.start_date', '<', $endDate)
+                        ->where('bookings.end_date', '>', $startDate)
+                        ->sum('booking_items.qty');
+                }
 
                 $available = max(0, (int) $equipment->stock_total - (int) $bookedQty);
 
@@ -476,11 +506,14 @@ class KasirDashboardController extends Controller
                     ]);
                 }
 
-                $subtotal    = (int) $equipment->price_per_day * $qty * $totalDays;
+                $subtotal = $tipe === Equipment::TYPE_JUAL
+                    ? ((int) $equipment->price_per_day * $qty)
+                    : ((int) $equipment->price_per_day * $qty * $totalDays);
                 $totalPrice += $subtotal;
 
                 $preparedItems[] = [
                     'equipment_id'  => $equipment->id,
+                    'type'          => $tipe,
                     'qty'           => $qty,
                     'price_per_day' => (int) $equipment->price_per_day,
                     'subtotal'      => $subtotal,
@@ -493,6 +526,7 @@ class KasirDashboardController extends Controller
                 DB::table('booking_items')->insert([
                     'booking_id'    => $booking->id,
                     'equipment_id'  => $row['equipment_id'],
+                    'type'          => $row['type'],
                     'qty'           => $row['qty'],
                     'price_per_day' => $row['price_per_day'],
                     'subtotal'      => $row['subtotal'],
@@ -577,16 +611,16 @@ class KasirDashboardController extends Controller
             'walkin_name'   => ['required_if:customer_mode,walkin', 'nullable', 'string', 'max:120'],
             'walkin_phone'  => ['required_if:customer_mode,walkin', 'nullable', 'string', 'max:20'],
             'start_date'    => ['required', 'date'],
-            'end_date'      => ['required', 'date', 'after:start_date'],
-            'jaminan'       => ['required', 'string', 'max:100'],
+            'end_date'      => ['required', 'date', 'after_or_equal:start_date'],
+            'jaminan'       => ['nullable', 'string', 'max:100'],
             'catatan'       => ['nullable', 'string', 'max:300'],
             'paid_amount'   => ['nullable', 'integer', 'min:0'],
             'items'         => ['required', 'array'],
             'items.*'       => ['nullable', 'integer', 'min:0'],
         ], [
-            'end_date.after'         => 'Tanggal kembali minimal 1 hari setelah tanggal ambil.',
-            'walkin_name.required_if'=> 'Nama pelanggan walk-in wajib diisi.',
-            'walkin_phone.required_if'=> 'Nomor HP/WA pelanggan walk-in wajib diisi.',
+            'end_date.after_or_equal'  => 'Tanggal kembali tidak boleh sebelum tanggal ambil.',
+            'walkin_name.required_if'  => 'Nama pelanggan walk-in wajib diisi.',
+            'walkin_phone.required_if' => 'Nomor HP/WA pelanggan walk-in wajib diisi.',
         ]);
 
         $selectedItems = collect($validated['items'])
@@ -619,12 +653,14 @@ class KasirDashboardController extends Controller
                 $userId = (int) $validated['user_id'];
             }
 
-            $bookedMap     = Equipment::activeBookedQuantities($startDate, $endDate);
-            $preparedItems = [];
-            $totalPrice    = 0;
+            $bookedMap      = Equipment::activeBookedQuantities($startDate, $endDate);
+            $preparedItems  = [];
+            $totalPrice     = 0;
+            $hasRentalItems = false;
 
             foreach ($selectedItems as $equipmentId => $qty) {
                 $equipment = Equipment::where('is_active', true)->findOrFail($equipmentId);
+                $tipe      = $equipment->isSaleOnly() ? Equipment::TYPE_JUAL : Equipment::TYPE_SEWA;
                 $available = max(0, (int) $equipment->stock_total - (int) ($bookedMap[$equipment->id] ?? 0));
 
                 if ($qty > $available) {
@@ -633,11 +669,18 @@ class KasirDashboardController extends Controller
                     ]);
                 }
 
-                $subtotal    = (int) $equipment->price_per_day * $qty * $totalDays;
+                if ($tipe === Equipment::TYPE_SEWA) {
+                    $hasRentalItems = true;
+                }
+
+                $subtotal = $tipe === Equipment::TYPE_JUAL
+                    ? ((int) $equipment->price_per_day * $qty)
+                    : ((int) $equipment->price_per_day * $qty * $totalDays);
                 $totalPrice += $subtotal;
 
                 $preparedItems[] = [
                     'equipment_id'  => $equipment->id,
+                    'type'          => $tipe,
                     'qty'           => $qty,
                     'price_per_day' => (int) $equipment->price_per_day,
                     'subtotal'      => $subtotal,
@@ -645,10 +688,18 @@ class KasirDashboardController extends Controller
             }
 
             $paidAmount = (int) ($validated['paid_amount'] ?? 0);
-            $status     = $paidAmount > 0 ? 'confirmed' : 'pending';
-            $code       = 'WB-' . now()->format('Ymd') . '-' . strtoupper(Str::random(4));
+            if (!$hasRentalItems && $paidAmount >= $totalPrice && $totalPrice > 0) {
+                $status = 'completed';
+            } else {
+                $status = $paidAmount > 0 ? 'confirmed' : 'pending';
+            }
 
-            $notes = 'Input Manual Kasir (' . Auth::user()->name . ') | Jaminan: ' . $validated['jaminan'];
+            $code    = 'WB-' . now()->format('Ymd') . '-' . strtoupper(Str::random(4));
+            $jaminan = $hasRentalItems
+                ? (trim((string) ($validated['jaminan'] ?? '')) ?: 'KTP Asli')
+                : 'Tanpa Jaminan (Sale Only)';
+
+            $notes = 'Input Manual Kasir (' . Auth::user()->name . ') | Jaminan: ' . $jaminan;
             if (!empty($validated['catatan'])) {
                 $notes .= ' | Catatan: ' . trim($validated['catatan']);
             }
@@ -657,8 +708,8 @@ class KasirDashboardController extends Controller
                 'code'        => $code,
                 'user_id'     => $userId,
                 'start_date'  => $startDate,
-                'end_date'    => $endDate,
-                'total_days'  => $totalDays,
+                'end_date'    => $hasRentalItems ? $endDate : $startDate,
+                'total_days'  => $hasRentalItems ? $totalDays : 1,
                 'total_price' => $totalPrice,
                 'status'      => $status,
                 'notes'       => $notes,
@@ -670,6 +721,7 @@ class KasirDashboardController extends Controller
                 DB::table('booking_items')->insert([
                     'booking_id'    => $id,
                     'equipment_id'  => $row['equipment_id'],
+                    'type'          => $row['type'],
                     'qty'           => $row['qty'],
                     'price_per_day' => $row['price_per_day'],
                     'subtotal'      => $row['subtotal'],
@@ -709,6 +761,14 @@ class KasirDashboardController extends Controller
             ->get();
 
         $rentalIds = $rentals->pluck('id')->all();
+
+        $itemsByBooking = empty($rentalIds)
+            ? collect()
+            : DB::table('booking_items')
+                ->whereIn('booking_id', $rentalIds)
+                ->get()
+                ->groupBy('booking_id');
+
         $paidByBooking = empty($rentalIds)
             ? collect()
             : DB::table('payments')
@@ -720,26 +780,37 @@ class KasirDashboardController extends Controller
 
         $operational = Setting::operationalInfo();
 
-        $activeRentals = $rentals->map(function ($b) use ($paidByBooking, $operational) {
-            $paid = (int) ($paidByBooking[$b->id] ?? 0);
-            $b->late_days      = Setting::calculateLateDays($b->end_date);
-            $b->auto_late_fee  = Setting::calculateLateFee((int) $b->total_price, (int) $b->total_days, $b->late_days);
-            $b->paid_amount    = $paid;
-            $b->remaining_sewa = max(0, (int) $b->total_price - $paid);
+        $activeRentals = $rentals
+            ->filter(function ($b) use ($itemsByBooking) {
+                $bItems = $itemsByBooking->get($b->id, collect());
+                // Transaksi murni beli putus (sale only) tidak perlu alur pengembalian alat
+                return $bItems->isEmpty() || $bItems->contains(fn ($i) => ($i->type ?? 'sewa') !== Equipment::TYPE_JUAL);
+            })
+            ->map(function ($b) use ($paidByBooking, $itemsByBooking, $operational) {
+                $paid        = (int) ($paidByBooking[$b->id] ?? 0);
+                $bItems      = $itemsByBooking->get($b->id, collect());
+                $rentalPrice = (int) $bItems->where('type', '!=', Equipment::TYPE_JUAL)->sum('subtotal');
+                $baseAmount  = $rentalPrice > 0 ? $rentalPrice : (int) $b->total_price;
 
-            $msg = $b->late_days > 0
-                ? "Halo {$b->customer_name}, pengingat pengembalian sewa *{$b->code}* di {$operational['nama_toko']} (jadwal kembali "
-                    . Carbon::parse($b->end_date)->format('d M Y') . ").\nTerlambat {$b->late_days} hari, estimasi denda telat Rp "
-                    . number_format($b->auto_late_fee, 0, ',', '.')
-                    . ($b->remaining_sewa > 0 ? ' + sisa sewa Rp ' . number_format($b->remaining_sewa, 0, ',', '.') : '')
-                    . ".\nMohon segera konfirmasi pengembalian alat."
-                : "Halo {$b->customer_name}, pengingat jadwal pengembalian alat *{$b->code}* di {$operational['nama_toko']} pada "
-                    . Carbon::parse($b->end_date)->format('d M Y') . '.'
-                    . ($b->remaining_sewa > 0 ? "\nSisa pembayaran sewa: Rp " . number_format($b->remaining_sewa, 0, ',', '.') . '.' : '');
+                $b->late_days      = Setting::calculateLateDays($b->end_date);
+                $b->auto_late_fee  = Setting::calculateLateFee($baseAmount, (int) $b->total_days, $b->late_days);
+                $b->paid_amount    = $paid;
+                $b->remaining_sewa = max(0, (int) $b->total_price - $paid);
 
-            $b->wa_url = Setting::whatsappUrlFor($b->customer_phone, $msg);
-            return $b;
-        });
+                $msg = $b->late_days > 0
+                    ? "Halo {$b->customer_name}, pengingat pengembalian sewa *{$b->code}* di {$operational['nama_toko']} (jadwal kembali "
+                        . Carbon::parse($b->end_date)->format('d M Y') . ").\nTerlambat {$b->late_days} hari, estimasi denda telat Rp "
+                        . number_format($b->auto_late_fee, 0, ',', '.')
+                        . ($b->remaining_sewa > 0 ? ' + sisa sewa Rp ' . number_format($b->remaining_sewa, 0, ',', '.') : '')
+                        . ".\nMohon segera konfirmasi pengembalian alat."
+                    : "Halo {$b->customer_name}, pengingat jadwal pengembalian alat *{$b->code}* di {$operational['nama_toko']} pada "
+                        . Carbon::parse($b->end_date)->format('d M Y') . '.'
+                        . ($b->remaining_sewa > 0 ? "\nSisa pembayaran sewa: Rp " . number_format($b->remaining_sewa, 0, ',', '.') . '.' : '');
+
+                $b->wa_url = Setting::whatsappUrlFor($b->customer_phone, $msg);
+                return $b;
+            })
+            ->values();
 
         return view('kasir.returns.index', compact('activeRentals', 'operational'));
     }
@@ -761,10 +832,16 @@ class KasirDashboardController extends Controller
             'catatan_kondisi'  => ['nullable', 'string', 'max:255'],
         ]);
 
+        $rentalPrice = (int) DB::table('booking_items')
+            ->where('booking_id', $booking->id)
+            ->where('type', '!=', Equipment::TYPE_JUAL)
+            ->sum('subtotal');
+        $baseAmount  = $rentalPrice > 0 ? $rentalPrice : (int) $booking->total_price;
+
         $lateDays        = Setting::calculateLateDays($booking->end_date);
         $dendaTelat      = $request->filled('denda_telat')
             ? (int) $validated['denda_telat']
-            : Setting::calculateLateFee((int) $booking->total_price, (int) $booking->total_days, $lateDays);
+            : Setting::calculateLateFee($baseAmount, (int) $booking->total_days, $lateDays);
         $dendaRusak      = (int) ($validated['denda_rusak'] ?? 0);
         $pelunasanAmount = (int) ($validated['pelunasan_amount'] ?? 0);
         $payMethodLabel  = $validated['pelunasan_method'] ?? 'Cash (Tunai)';
@@ -871,7 +948,7 @@ class KasirDashboardController extends Controller
         $itemsByBooking = DB::table('booking_items')
             ->join('equipment', 'booking_items.equipment_id', '=', 'equipment.id')
             ->whereIn('booking_items.booking_id', $ids)
-            ->select('booking_items.booking_id', 'equipment.name', 'booking_items.qty')
+            ->select('booking_items.booking_id', 'equipment.name', 'booking_items.qty', 'booking_items.type')
             ->get()
             ->groupBy('booking_id');
 
@@ -901,7 +978,11 @@ class KasirDashboardController extends Controller
             $penaltySum = (int) ($penaltiesByBooking[$b->id] ?? 0);
 
             $b->payment_status        = $latestPay->status ?? null;
-            $b->ringkasan_alat        = $items->map(fn ($i) => $i->name . ' (' . $i->qty . 'x)')->implode(', ');
+            $b->ringkasan_alat        = $items->map(function ($i) {
+                $tag = ($i->type ?? 'sewa') === Equipment::TYPE_JUAL ? ' [Beli]' : '';
+                return $i->name . ' (' . $i->qty . 'x)' . $tag;
+            })->implode(', ');
+            $b->is_sale_only          = $items->isNotEmpty() && $items->every(fn ($i) => ($i->type ?? 'sewa') === Equipment::TYPE_JUAL);
             $b->customer_cancel_count = (int) ($cancelCountByUser[$b->user_id] ?? 0);
             $b->paid_amount           = $paidAmount;
             $b->penalty_total         = $penaltySum;

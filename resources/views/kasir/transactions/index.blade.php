@@ -69,8 +69,8 @@
                 <tr class="small text-muted">
                     <th>Kode</th>
                     <th>Pelanggan</th>
-                    <th>Ringkasan Alat</th>
-                    <th>Jadwal Sewa</th>
+                    <th>Ringkasan Item</th>
+                    <th>Jadwal</th>
                     <th>Total</th>
                     <th>Pembayaran</th>
                     <th>Status</th>
@@ -81,6 +81,7 @@
                 @forelse ($transactions as $trx)
                     @php
                         [$badgeClass, $statusLabel] = $statusBadgeMap[$trx->status] ?? ['bg-secondary-subtle text-secondary', ucfirst((string) $trx->status)];
+                        $isSaleOnlyTrx = (bool) ($trx->is_sale_only ?? false);
                     @endphp
                     <tr>
                         <td class="fw-semibold small">{{ $trx->code }}</td>
@@ -98,7 +99,11 @@
                         </td>
                         <td class="small">
                             <div>{{ \Carbon\Carbon::parse($trx->start_date)->format('d M Y') }}</div>
-                            <span class="text-muted fs-xs">s/d {{ \Carbon\Carbon::parse($trx->end_date)->format('d M Y') }} ({{ $trx->total_days }} hr)</span>
+                            @if ($isSaleOnlyTrx)
+                                <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle fs-xs">Beli Putus</span>
+                            @else
+                                <span class="text-muted fs-xs">s/d {{ \Carbon\Carbon::parse($trx->end_date)->format('d M Y') }} ({{ $trx->total_days }} hr)</span>
+                            @endif
                         </td>
                         <td class="fw-semibold small">Rp {{ number_format($trx->total_price, 0, ',', '.') }}</td>
                         <td>
