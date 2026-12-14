@@ -321,14 +321,12 @@ class CustomerDashboardController extends Controller
                     : $this->normalizeItemType((string) ($item['tipe'] ?? Equipment::TYPE_SEWA));
 
                 if ($tipe === Equipment::TYPE_JUAL) {
-                    // Barang jual putus: hitung seluruh unit terjual dari transaksi non-batal
                     $bookedQty = DB::table('booking_items')
                         ->join('bookings', 'booking_items.booking_id', '=', 'bookings.id')
                         ->where('booking_items.equipment_id', $equipment->id)
                         ->whereNotIn('bookings.status', Equipment::CANCELLED_BOOKING_STATUSES)
                         ->sum('booking_items.qty');
                 } else {
-                    // Barang sewa: cek ketersediaan stok pada rentang tanggal sewa
                     $bookedQty = DB::table('booking_items')
                         ->join('bookings', 'booking_items.booking_id', '=', 'bookings.id')
                         ->where('booking_items.equipment_id', $equipment->id)
@@ -469,6 +467,15 @@ class CustomerDashboardController extends Controller
 
         if (in_array($booking->status, ['cancelled', 'dibatalkan'], true)) {
             return back()->with('error', 'Pesanan ini sudah dibatalkan sehingga tidak dapat menerima bukti pembayaran.');
+        }
+
+        $verifiedPaid = (int) DB::table('payments')
+            ->where('booking_id', $booking->id)
+            ->whereIn('status', ['valid', 'verified'])
+            ->sum('amount');
+
+        if ($verifiedPaid > 0) {
+            return back()->with('error', 'DP untuk pesanan ini sudah terverifikasi. Pelunasan sisa tagihan dilakukan langsung di basecamp dan dikonfirmasi oleh Kasir agar tercatat di sistem.');
         }
 
         $hasPending = DB::table('payments')
@@ -725,41 +732,8 @@ class CustomerDashboardController extends Controller
     {
         $booking = $this->findOwnedBookingOrFail($id);
 
-        if (in_array($booking->status, ['cancelled', 'dibatalkan'], true)) {
-            return back()->with('error', 'Pesanan ini sudah dibatalkan.');
-        }
-
-        $paid = (int) DB::table('payments')
-            ->where('booking_id', $booking->id)
-            ->whereIn('status', ['valid', 'verified'])
-            ->sum('amount');
-        $penalties = (int) DB::table('penalties')
-            ->where('booking_id', $booking->id)
-            ->sum('amount');
-        $remaining = max(0, ((int) $booking->total_price + $penalties) - $paid);
-
-        if ($remaining === 0) {
-            return back()->with('success', "Tagihan pesanan {$booking->code} sudah Lunas.");
-        }
-
-        $cleanParts = array_values(array_filter(
-            array_map('trim', explode('|', (string) ($booking->notes ?? ''))),
-            fn ($p) => $p !== '' && !Str::startsWith($p, '[Pilihan Pelanggan')
-        ));
-        $cleanParts[] = '[Pilihan Pelanggan - ' . now()->format('d/m/Y H:i') . ']: Pelunasan Rp '
-            . number_format($remaining, 0, ',', '.') . ' secara Cash (Tunai) di Basecamp';
-
-        DB::table('bookings')
-            ->where('id', $booking->id)
-            ->update([
-                'notes'      => implode(' | ', $cleanParts),
-                'updated_at' => now(),
-            ]);
-
-        return back()->with(
-            'success',
-            'Pilihan pelunasan Cash (Tunai) sebesar Rp ' . number_format($remaining, 0, ',', '.') . ' di basecamp telah dicatat untuk Kasir.'
-        );
+        return redirect()->route('customer.booking.show', $booking->id)
+            ->with('success', 'Pelunasan sisa tagihan dilakukan langsung di basecamp dan akan dikonfirmasi oleh Kasir saat transaksi.');
     }
 
     public function editBooking(int $id)
@@ -1001,7 +975,7 @@ class CustomerDashboardController extends Controller
             $sisa = max(0, $grandTotal - $paidAmount);
             return [
                 'label' => $sisa > 0
-                    ? 'DP Terverifikasi (Sisa Rp ' . number_format($sisa, 0, ',', '.') . ')'
+                    ? 'DP Terverifikasi (Pelunasan di Tempat Rp ' . number_format($sisa, 0, ',', '.') . ')'
                     : 'Pembayaran Terverifikasi',
                 'class' => 'bg-info bg-opacity-10 text-info-emphasis',
             ];

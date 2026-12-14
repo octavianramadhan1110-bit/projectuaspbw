@@ -32,9 +32,9 @@
     $totalPenalty     = (int) $penalties->sum('amount');
     $remainingBalance = max(0, ((int) $booking->total_price + $totalPenalty) - $totalVerified);
 
-    $isPendingStatus = in_array($booking->status, ['pending', 'menunggu_pembayaran', 'menunggu_verifikasi'], true);
-    $hasPendingProof = $payments->contains(fn ($p) => in_array($p->status, ['pending', 'menunggu'], true));
-    $noteLogs        = !empty($booking->notes) ? array_values(array_filter(array_map('trim', explode('|', (string) $booking->notes)))) : [];
+    $isCancelledStatus = in_array($booking->status, ['cancelled', 'dibatalkan'], true);
+    $hasPendingProof   = $payments->contains(fn ($p) => in_array($p->status, ['pending', 'menunggu'], true));
+    $noteLogs          = !empty($booking->notes) ? array_values(array_filter(array_map('trim', explode('|', (string) $booking->notes)))) : [];
 @endphp
 
 @section('content')
@@ -271,18 +271,19 @@
                 </div>
             @endforelse
 
-            @if ($isPendingStatus && !$hasPendingProof && $remainingBalance > 0)
+            @if (!$isCancelledStatus && !$hasPendingProof && $remainingBalance > 0)
                 <div class="border-top pt-3 mt-2">
                     <div class="fs-xs fw-semibold text-dark mb-2">
-                        <i class="bi bi-whatsapp text-success me-1"></i> Catat Pembayaran via WhatsApp / Tunai Counter
+                        <i class="bi bi-cash-coin text-wb-green me-1"></i>
+                        {{ $totalVerified > 0 ? 'Catat Pelunasan Sisa Tagihan di Counter' : 'Catat Pembayaran via WhatsApp / Tunai Counter' }}
                     </div>
                     <form action="{{ route('kasir.payments.record', $booking->id) }}" method="POST" class="row g-2 align-items-end">
                         @csrf
                         <div class="col-md-4">
                             <select name="channel" id="recordPayChannel" class="form-select form-select-sm" required>
-                                <option value="Transfer via WA">Transfer via WA</option>
-                                <option value="QRIS via WA">QRIS via WA</option>
                                 <option value="Tunai di Counter">Tunai di Counter</option>
+                                <option value="Transfer via WA">Transfer Bank</option>
+                                <option value="QRIS via WA">QRIS</option>
                             </select>
                         </div>
                         <div class="col-md-3">
@@ -292,10 +293,13 @@
                         </div>
                         <div class="col-md-3">
                             <input type="text" name="note" id="recordPayNote"
+                                   value="{{ $totalVerified > 0 ? 'Pelunasan sisa tagihan di counter' : '' }}"
                                    class="form-control form-control-sm" placeholder="Catatan (opsional)">
                         </div>
                         <div class="col-md-2 d-grid">
-                            <button type="submit" class="btn btn-sm btn-wb fw-semibold">Catat</button>
+                            <button type="submit" class="btn btn-sm btn-wb fw-semibold">
+                                {{ $totalVerified > 0 ? 'Lunasi' : 'Catat' }}
+                            </button>
                         </div>
                     </form>
                 </div>
