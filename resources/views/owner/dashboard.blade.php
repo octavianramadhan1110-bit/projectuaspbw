@@ -4,23 +4,75 @@
 @section('page-title', 'Dashboard Bisnis')
 
 @section('content')
-{{-- Filter Periode Global (Konsisten untuk Seluruh KPI, Grafik, & Performa Alat) --}}
+{{-- Filter Periode Global (Harian per Bulan, Bulanan per Tahun, Tahunan Lintas Tahun) --}}
 <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
     <div class="d-flex flex-wrap align-items-center gap-2">
-        <div class="owner-range-tabs" role="group" aria-label="Pilih Periode Analisis">
-            <a href="{{ route('owner.dashboard', ['range' => 'week']) }}" class="owner-range-tab {{ $range === 'week' ? 'active' : '' }}">Mingguan</a>
-            <a href="{{ route('owner.dashboard', ['range' => 'month']) }}" class="owner-range-tab {{ $range === 'month' ? 'active' : '' }}">Bulanan</a>
-            <a href="{{ route('owner.dashboard', ['range' => 'year']) }}" class="owner-range-tab {{ $range === 'year' ? 'active' : '' }}">Tahunan</a>
-            <a href="{{ route('owner.dashboard', ['range' => 'all']) }}" class="owner-range-tab {{ $range === 'all' ? 'active' : '' }}">Semua Waktu</a>
+        <div class="owner-range-tabs" role="group" aria-label="Pilih Mode Analisis">
+            <a href="{{ route('owner.dashboard', ['mode' => 'daily', 'month' => $selectedMonth, 'year' => $selectedYear]) }}"
+               class="owner-range-tab {{ $mode === 'daily' ? 'active' : '' }}">Harian</a>
+            <a href="{{ route('owner.dashboard', ['mode' => 'monthly', 'year' => $selectedYear]) }}"
+               class="owner-range-tab {{ $mode === 'monthly' ? 'active' : '' }}">Bulanan</a>
+            <a href="{{ route('owner.dashboard', ['mode' => 'yearly', 'year_from' => $yearFrom, 'year_to' => $yearTo]) }}"
+               class="owner-range-tab {{ $mode === 'yearly' ? 'active' : '' }}">Tahunan</a>
         </div>
 
-        <span class="owner-period-pill d-inline-flex align-items-center gap-2">
-            <i class="bi bi-calendar-range text-wb-green"></i>
-            <span>{{ $periodLabel }}</span>
-        </span>
+        <form id="ownerDashboardFilterForm"
+              method="GET"
+              action="{{ route('owner.dashboard') }}"
+              class="d-inline-flex flex-wrap align-items-center gap-2">
+            <input type="hidden" name="mode" value="{{ $mode }}">
+
+            @if ($mode === 'daily')
+                <select name="month"
+                        class="form-select form-select-sm owner-period-select"
+                        data-owner-auto-submit
+                        aria-label="Pilih Bulan">
+                    @foreach ($monthOptions as $mNum => $mLabel)
+                        <option value="{{ $mNum }}" @selected($selectedMonth === $mNum)>{{ $mLabel }}</option>
+                    @endforeach
+                </select>
+
+                <select name="year"
+                        class="form-select form-select-sm owner-period-select"
+                        data-owner-auto-submit
+                        aria-label="Pilih Tahun">
+                    @foreach ($availableYears as $yr)
+                        <option value="{{ $yr }}" @selected($selectedYear === $yr)>{{ $yr }}</option>
+                    @endforeach
+                </select>
+            @elseif ($mode === 'monthly')
+                <select name="year"
+                        class="form-select form-select-sm owner-period-select"
+                        data-owner-auto-submit
+                        aria-label="Pilih Tahun">
+                    @foreach ($availableYears as $yr)
+                        <option value="{{ $yr }}" @selected($selectedYear === $yr)>Tahun {{ $yr }}</option>
+                    @endforeach
+                </select>
+            @else
+                <select name="year_from"
+                        class="form-select form-select-sm owner-period-select"
+                        data-owner-auto-submit
+                        aria-label="Tahun Awal">
+                    @foreach (array_reverse($availableYears) as $yr)
+                        <option value="{{ $yr }}" @selected($yearFrom === $yr)>{{ $yr }}</option>
+                    @endforeach
+                </select>
+                <span class="text-muted fs-xs fw-semibold">s/d</span>
+                <select name="year_to"
+                        class="form-select form-select-sm owner-period-select"
+                        data-owner-auto-submit
+                        aria-label="Tahun Akhir">
+                    @foreach ($availableYears as $yr)
+                        <option value="{{ $yr }}" @selected($yearTo === $yr)>{{ $yr }}</option>
+                    @endforeach
+                </select>
+            @endif
+        </form>
     </div>
 
-    <a href="{{ route('owner.report') }}" class="btn btn-wb btn-sm rounded-pill px-3 py-2 fw-semibold">
+    <a href="{{ route('owner.report', ['mode' => $mode, 'month' => $selectedMonth, 'year' => $selectedYear, 'year_from' => $yearFrom, 'year_to' => $yearTo]) }}"
+       class="btn btn-wb btn-sm rounded-pill px-3 py-2 fw-semibold">
         <i class="bi bi-file-earmark-bar-graph me-1"></i> Laporan &amp; Ekspor
     </a>
 </div>
@@ -45,11 +97,12 @@
                 <span class="text-muted">
                     Sewa Rp {{ number_format($periodRentalCash, 0, ',', '.') }}
                     @if ($periodPenaltyCash > 0)
-                        · Denda Rp {{ number_format($periodPenaltyCash, 0, ',', '.') }}
+                        &middot; Denda Rp {{ number_format($periodPenaltyCash, 0, ',', '.') }}
                     @endif
                 </span>
                 @if (! is_null($revenueGrowthPct) && $prevPeriodLabel)
-                    <span class="fw-semibold {{ $revenueGrowthPct >= 0 ? 'text-success' : 'text-danger' }}">
+                    <span class="fw-semibold {{ $revenueGrowthPct >= 0 ? 'text-success' : 'text-danger' }}"
+                          title="Dibanding {{ $prevPeriodLabel }}">
                         <i class="bi {{ $revenueGrowthPct >= 0 ? 'bi-arrow-up-right' : 'bi-arrow-down-right' }}"></i>
                         {{ abs($revenueGrowthPct) }}%
                     </span>
@@ -137,16 +190,15 @@
     </div>
 </div>
 
-{{-- Baris 2: Grafik Tren (8 Kolom) & Kontribusi Omzet per Kategori (4 Kolom) --}}
+{{-- Baris 2: Grafik Tren (8 Kolom) & Kontribusi Nilai Sewa per Kategori (4 Kolom) --}}
 <div class="row g-3 mb-4">
     <div class="col-12 col-lg-8">
         <div class="card-clean p-3 p-xl-4 h-100">
             @php
-                $trendMeta = match ($range) {
-                    'week'  => ['title' => 'Tren Omzet Mingguan', 'unit' => 'Per Hari'],
-                    'year'  => ['title' => 'Tren Omzet Tahunan', 'unit' => 'Per Bulan'],
-                    'all'   => ['title' => 'Tren Omzet Semua Waktu', 'unit' => '12 Bulan Terakhir'],
-                    default => ['title' => 'Tren Omzet Bulanan', 'unit' => 'Per Minggu'],
+                $trendMeta = match ($mode) {
+                    'monthly' => ['title' => 'Tren Omzet Bulanan', 'unit' => 'Per Bulan'],
+                    'yearly'  => ['title' => 'Tren Omzet Tahunan', 'unit' => 'Per Tahun'],
+                    default   => ['title' => 'Tren Omzet Harian', 'unit' => 'Per Hari'],
                 };
             @endphp
             <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
@@ -169,8 +221,8 @@
     <div class="col-12 col-lg-4">
         <div class="card-clean p-3 p-xl-4 h-100 d-flex flex-column justify-content-between">
             <div class="mb-2">
-                <h6 class="fw-bold text-dark mb-0">Kontribusi Omzet Kategori</h6>
-                <div class="fs-xs text-muted">Berdasarkan nilai sewa (Rp)</div>
+                <h6 class="fw-bold text-dark mb-0">Kontribusi Nilai Sewa</h6>
+                <div class="fs-xs text-muted">Berdasarkan nilai sewa per kategori (Rp)</div>
             </div>
 
             <div class="my-auto py-2">
@@ -179,7 +231,7 @@
                         <canvas id="ownerCategoryRevenueChart" data-category-revenue='@json($categoryRevenue)'></canvas>
                         <div class="owner-donut-center text-center">
                             <div class="fw-bold text-dark small lh-1">
-                                {{ count($categoryRevenue['items']) }} Kat.
+                                {{ $categoryRevenue['totalCategories'] ?? count($categoryRevenue['items']) }} Kat.
                             </div>
                             <small class="text-muted fs-xs mt-1">Aktif</small>
                         </div>
@@ -187,10 +239,10 @@
 
                     <div class="owner-category-list">
                         @foreach ($categoryRevenue['items'] as $cat)
-                            <div class="owner-category-row d-flex align-items-center justify-content-between gap-2">
+                            <div class="owner-category-row d-flex align-items-center justify-content-between gap-3">
                                 <div class="d-flex align-items-center gap-2 min-w-0">
                                     <span class="owner-legend-dot owner-dot-{{ $cat['dot_index'] }}"></span>
-                                    <span class="small text-dark text-truncate">{{ $cat['name'] }}</span>
+                                    <span class="small text-dark text-truncate" title="{{ $cat['name'] }}">{{ $cat['name'] }}</span>
                                 </div>
                                 <div class="d-flex align-items-center gap-2 flex-shrink-0">
                                     <span class="text-muted fs-xs text-nowrap">Rp {{ number_format($cat['revenue'], 0, ',', '.') }}</span>
@@ -233,7 +285,8 @@
                 </button>
             </div>
 
-            <a href="{{ route('owner.report') }}" class="btn btn-sm btn-outline-wb rounded-pill px-3">
+            <a href="{{ route('owner.report', ['mode' => $mode, 'month' => $selectedMonth, 'year' => $selectedYear, 'year_from' => $yearFrom, 'year_to' => $yearTo]) }}"
+               class="btn btn-sm btn-outline-wb rounded-pill px-3">
                 Audit Stok <i class="bi bi-arrow-right ms-1"></i>
             </a>
         </div>
@@ -270,7 +323,7 @@
                             </div>
                         </td>
                         <td class="text-center text-nowrap">
-                            <span class="fw-semibold text-dark">{{ $item->rent_count }}×</span>
+                            <span class="fw-semibold text-dark">{{ $item->rent_count }}&times;</span>
                             <span class="text-muted fs-xs">({{ $item->units_rented }} unit)</span>
                         </td>
                         <td class="text-center text-nowrap">
@@ -341,7 +394,7 @@
                             </span>
                         </td>
                         <td class="text-end">
-                            <span class="badge rounded-pill bg-light text-muted border fs-xs">0× disewa</span>
+                            <span class="badge rounded-pill bg-light text-muted border fs-xs">0&times; disewa</span>
                         </td>
                     </tr>
                 @empty

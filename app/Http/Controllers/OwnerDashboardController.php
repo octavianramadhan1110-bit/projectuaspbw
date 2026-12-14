@@ -40,35 +40,87 @@ class OwnerDashboardController extends Controller
         'completed',
     ];
 
+    private const MONTH_NAMES = [
+        1  => 'Januari',
+        2  => 'Februari',
+        3  => 'Maret',
+        4  => 'April',
+        5  => 'Mei',
+        6  => 'Juni',
+        7  => 'Juli',
+        8  => 'Agustus',
+        9  => 'September',
+        10 => 'Oktober',
+        11 => 'November',
+        12 => 'Desember',
+    ];
+
+    private const MONTH_SHORT = [
+        1  => 'Jan',
+        2  => 'Feb',
+        3  => 'Mar',
+        4  => 'Apr',
+        5  => 'Mei',
+        6  => 'Jun',
+        7  => 'Jul',
+        8  => 'Agu',
+        9  => 'Sep',
+        10 => 'Okt',
+        11 => 'Nov',
+        12 => 'Des',
+    ];
+
     /**
-     * Dashboard Ringkasan Eksekutif Owner (Berbasis Periode Konsisten & Sinyal Keputusan).
+     * Dashboard Ringkasan Eksekutif Owner (Mode Harian, Bulanan, & Tahunan Dinamis).
      */
     public function index(Request $request)
     {
-        $range = (string) $request->query('range', 'month');
-        if (! in_array($range, ['week', 'month', 'year', 'all'], true)) {
-            $range = 'month';
+        $mode = (string) $request->query('mode', 'daily');
+        if (! in_array($mode, ['daily', 'monthly', 'yearly'], true)) {
+            $mode = 'daily';
+        }
+
+        $availableYears = $this->resolveAvailableYears();
+        $minAvailable   = min($availableYears);
+        $maxAvailable   = max($availableYears);
+
+        $selectedMonth = (int) $request->query('month', now()->month);
+        if ($selectedMonth < 1 || $selectedMonth > 12) {
+            $selectedMonth = (int) now()->month;
+        }
+
+        $selectedYear = (int) $request->query('year', now()->year);
+        if (! in_array($selectedYear, $availableYears, true)) {
+            $selectedYear = $maxAvailable;
+        }
+
+        $yearFrom = (int) $request->query('year_from', $minAvailable);
+        $yearTo   = (int) $request->query('year_to', $maxAvailable);
+        if (! in_array($yearFrom, $availableYears, true)) {
+            $yearFrom = $minAvailable;
+        }
+        if (! in_array($yearTo, $availableYears, true)) {
+            $yearTo = $maxAvailable;
+        }
+        if ($yearFrom > $yearTo) {
+            [$yearFrom, $yearTo] = [$yearTo, $yearFrom];
         }
 
         [
-            'start'      => $periodStart,
-            'end'        => $periodEnd,
-            'prevStart'  => $prevStart,
-            'prevEnd'    => $prevEnd,
-            'label'      => $periodLabel,
-            'prevLabel'  => $prevPeriodLabel,
-        ] = $this->resolveDashboardRange($range);
+            'start'     => $periodStart,
+            'end'       => $periodEnd,
+            'prevStart' => $prevStart,
+            'prevEnd'   => $prevEnd,
+            'label'     => $periodLabel,
+            'prevLabel' => $prevPeriodLabel,
+        ] = $this->resolveDashboardPeriod($mode, $selectedMonth, $selectedYear, $yearFrom, $yearTo);
 
         // 1. Omzet Masuk (Cash Terverifikasi: Sewa Valid + Denda) sesuai periode terpilih
-        $rentalCashQuery  = Payment::where('status', Payment::VALID);
-        $penaltyCashQuery = Penalty::query();
-        if ($periodStart && $periodEnd) {
-            $rentalCashQuery->whereBetween('created_at', [$periodStart, $periodEnd]);
-            $penaltyCashQuery->whereBetween('created_at', [$periodStart, $periodEnd]);
-        }
-
-        $periodRentalCash  = (int) $rentalCashQuery->sum('amount');
-        $periodPenaltyCash = (int) $penaltyCashQuery->sum('amount');
+        $periodRentalCash = (int) Payment::where('status', Payment::VALID)
+            ->whereBetween('created_at', [$periodStart, $periodEnd])
+            ->sum('amount');
+        $periodPenaltyCash = (int) Penalty::whereBetween('created_at', [$periodStart, $periodEnd])
+            ->sum('amount');
         $periodCashRevenue = $periodRentalCash + $periodPenaltyCash;
 
         $revenueGrowthPct = null;
@@ -80,12 +132,10 @@ class OwnerDashboardController extends Controller
             $revenueGrowthPct = $this->calculateGrowthPercent($periodCashRevenue, $prevCashRevenue);
         }
 
-        // 2. Booking pada periode terpilih (untuk Piutang, Order Valid, AOV, Cancel Rate)
-        $bookingsQuery = Booking::with(['payments', 'penalties']);
-        if ($periodStart && $periodEnd) {
-            $bookingsQuery->whereBetween('created_at', [$periodStart, $periodEnd]);
-        }
-        $periodBookings = $bookingsQuery->get();
+        // 2. Booking pada periode terpilih
+        $periodBookings = Booking::with(['payments', 'penalties'])
+            ->whereBetween('created_at', [$periodStart, $periodEnd])
+            ->get();
 
         $allOrdersCount      = $periodBookings->count();
         $cancelledBookings   = $periodBookings->filter(fn (Booking $b) => in_array($b->status, self::CANCELLED_STATUSES, true));
@@ -112,7 +162,7 @@ class OwnerDashboardController extends Controller
             $ordersGrowthPct = $this->calculateGrowthPercent($validOrderCount, $prevValidOrders);
         }
 
-        // 3. Piutang / Sisa Belum Lunas (dari order valid pada periode terpilih)
+        // 3. Piutang / Sisa Belum Lunas
         $unpaidReceivable   = 0;
         $unpaidBookingCount = 0;
         foreach ($validBookings as $booking) {
@@ -148,10 +198,18 @@ class OwnerDashboardController extends Controller
 
         $totalRegisteredCustomers = User::where('role', 'pelanggan')->count();
 
-        // 5. Grafik Tren Omzet & Transaksi (mengikuti filter periode terpilih)
-        $trendChart = $this->buildExecutiveTrendChart($range, $periodStart, $periodEnd);
+        // 5. Grafik Tren Omzet & Transaksi
+        $trendChart = $this->buildExecutiveTrendChart(
+            $mode,
+            $selectedMonth,
+            $selectedYear,
+            $yearFrom,
+            $yearTo,
+            $periodStart,
+            $periodEnd
+        );
 
-        // 6. Kontribusi Omzet per Kategori (dalam Rupiah, mengikuti periode terpilih)
+        // 6. Kontribusi Nilai Sewa per Kategori
         $categoryRevenue = $this->buildCategoryRevenueBreakdown($periodStart, $periodEnd);
 
         // 7. Performa Alat pada Periode Terpilih + Audit Stok Hari Ini
@@ -170,15 +228,10 @@ class OwnerDashboardController extends Controller
             ? (int) round(($bookedUnitsToday / $totalStockUnits) * 100)
             : 0;
 
-        $itemStatsQuery = DB::table('booking_items')
+        $itemStatsMap = DB::table('booking_items')
             ->join('bookings', 'booking_items.booking_id', '=', 'bookings.id')
-            ->whereNotIn('bookings.status', self::CANCELLED_STATUSES);
-
-        if ($periodStart && $periodEnd) {
-            $itemStatsQuery->whereBetween('bookings.created_at', [$periodStart, $periodEnd]);
-        }
-
-        $itemStatsMap = $itemStatsQuery
+            ->whereNotIn('bookings.status', self::CANCELLED_STATUSES)
+            ->whereBetween('bookings.created_at', [$periodStart, $periodEnd])
             ->groupBy('booking_items.equipment_id')
             ->selectRaw('
                 booking_items.equipment_id,
@@ -221,7 +274,6 @@ class OwnerDashboardController extends Controller
             ->take(5)
             ->values();
 
-        // 8. Sinyal Keputusan Bisnis (Restock Candidates & Dead Stock)
         $restockCandidates = $equipmentAnalytics
             ->filter(fn ($row) => $row->available_now <= 1 || ($row->rent_count >= 2 && $row->demand_ratio >= 0.8))
             ->sortByDesc('demand_ratio')
@@ -232,8 +284,16 @@ class OwnerDashboardController extends Controller
             ->filter(fn ($row) => $row->rent_count === 0)
             ->values();
 
+        $monthOptions = self::MONTH_NAMES;
+
         return view('owner.dashboard', compact(
-            'range',
+            'mode',
+            'selectedMonth',
+            'selectedYear',
+            'yearFrom',
+            'yearTo',
+            'availableYears',
+            'monthOptions',
             'periodLabel',
             'prevPeriodLabel',
             'periodRentalCash',
@@ -266,135 +326,179 @@ class OwnerDashboardController extends Controller
     }
 
     /**
-     * Menentukan rentang tanggal konsisten untuk Dashboard Owner.
+     * Daftar tahun dinamis berdasarkan transaksi di database + tahun berjalan.
      */
-    private function resolveDashboardRange(string $range): array
+    private function resolveAvailableYears(): array
     {
-        $now = now();
+        $currentYear = (int) now()->year;
 
-        return match ($range) {
-            'week' => [
-                'start'     => $now->copy()->subDays(6)->startOfDay(),
-                'end'       => $now->copy()->endOfDay(),
-                'prevStart' => $now->copy()->subDays(13)->startOfDay(),
-                'prevEnd'   => $now->copy()->subDays(7)->endOfDay(),
-                'label'     => $now->copy()->subDays(6)->format('d M') . ' – ' . $now->format('d M Y'),
-                'prevLabel' => 'mgg lalu',
-            ],
-            'year' => [
-                'start'     => $now->copy()->startOfYear(),
-                'end'       => $now->copy()->endOfDay(),
-                'prevStart' => $now->copy()->subYear()->startOfYear(),
-                'prevEnd'   => $now->copy()->subYear()->endOfYear(),
-                'label'     => 'Jan – ' . $now->format('M Y'),
-                'prevLabel' => 'tahun lalu',
-            ],
-            'all' => [
-                'start'     => null,
-                'end'       => null,
-                'prevStart' => null,
-                'prevEnd'   => null,
-                'label'     => 'Semua Waktu',
-                'prevLabel' => null,
-            ],
-            default => [
-                'start'     => $now->copy()->startOfMonth(),
-                'end'       => $now->copy()->endOfDay(),
-                'prevStart' => $now->copy()->subMonthNoOverflow()->startOfMonth(),
-                'prevEnd'   => $now->copy()->subMonthNoOverflow()->endOfMonth(),
-                'label'     => $now->copy()->startOfMonth()->format('d M') . ' – ' . $now->format('d M Y'),
-                'prevLabel' => 'bln lalu',
-            ],
-        };
+        $minDates = collect([
+            Booking::min('created_at'),
+            Booking::min('start_date'),
+            Payment::min('created_at'),
+            Penalty::min('created_at'),
+        ])->filter();
+
+        $maxDates = collect([
+            Booking::max('created_at'),
+            Booking::max('start_date'),
+            Payment::max('created_at'),
+            Penalty::max('created_at'),
+        ])->filter();
+
+        $earliestYear = $minDates->isNotEmpty()
+            ? (int) Carbon::parse($minDates->min())->year
+            : $currentYear;
+
+        $latestYear = $maxDates->isNotEmpty()
+            ? (int) Carbon::parse($maxDates->max())->year
+            : $currentYear;
+
+        $minYear = min($earliestYear, $currentYear - 1);
+        $maxYear = max($latestYear, $currentYear);
+
+        return range($maxYear, $minYear);
     }
 
     /**
-     * Membangun data Grafik Tren Omzet sesuai periode atas:
-     * - week  : Harian (7 hari terakhir)
-     * - month : Mingguan (Mgg 1 - Mgg 4/5 bulan ini)
-     * - year  : Bulanan (Jan - bulan berjalan)
-     * - all   : Bulanan (12 bulan terakhir)
+     * Menentukan rentang tanggal konsisten untuk mode Harian, Bulanan, dan Tahunan.
      */
-    private function buildExecutiveTrendChart(string $range, ?Carbon $start, ?Carbon $end): array
-    {
-        $labels  = [];
-        $revenue = [];
-        $orders  = [];
+    private function resolveDashboardPeriod(
+        string $mode,
+        int $month,
+        int $year,
+        int $yearFrom,
+        int $yearTo
+    ): array {
+        if ($mode === 'monthly') {
+            $start = Carbon::create($year, 1, 1)->startOfDay();
+            $end   = Carbon::create($year, 12, 31)->endOfDay();
 
-        if ($range === 'week') {
-            $cursor = ($start ?? now()->copy()->subDays(6))->copy()->startOfDay();
-            $limit  = ($end ?? now())->copy()->startOfDay();
-
-            while ($cursor->lte($limit)) {
-                $dayStr    = $cursor->toDateString();
-                $labels[]  = $cursor->format('D, d M');
-                $revenue[] = (int) Payment::where('status', Payment::VALID)
-                    ->whereDate('created_at', $dayStr)
-                    ->sum('amount')
-                    + (int) Penalty::whereDate('created_at', $dayStr)->sum('amount');
-                $orders[]  = Booking::whereNotIn('status', self::CANCELLED_STATUSES)
-                    ->whereDate('created_at', $dayStr)
-                    ->count();
-
-                $cursor->addDay();
-            }
-        } elseif (in_array($range, ['year', 'all'], true)) {
-            $months = $range === 'year'
-                ? max(1, (int) now()->month)
-                : 12;
-            $base = $range === 'year'
-                ? now()->copy()->startOfYear()
-                : now()->copy()->startOfMonth()->subMonths(11);
-
-            for ($i = 0; $i < $months; $i++) {
-                $mStart = $base->copy()->addMonths($i)->startOfMonth();
-                $mEnd   = $mStart->copy()->endOfMonth();
-
-                $labels[]  = $mStart->format('M y');
-                $revenue[] = (int) Payment::where('status', Payment::VALID)
-                    ->whereBetween('created_at', [$mStart, $mEnd])
-                    ->sum('amount')
-                    + (int) Penalty::whereBetween('created_at', [$mStart, $mEnd])->sum('amount');
-                $orders[]  = Booking::whereNotIn('status', self::CANCELLED_STATUSES)
-                    ->whereBetween('created_at', [$mStart, $mEnd])
-                    ->count();
-            }
-        } else {
-            // Bulanan: kelompokkan per pekan (Mgg 1, Mgg 2, ...)
-            $cursor = ($start ?? now()->copy()->startOfMonth())->copy()->startOfDay();
-            $limit  = ($end ?? now())->copy()->endOfDay();
-            $weekNo = 1;
-
-            while ($cursor->lte($limit)) {
-                $bucketStart = $cursor->copy()->startOfDay();
-                $bucketEnd   = $cursor->copy()->addDays(6)->endOfDay();
-                if ($bucketEnd->gt($limit)) {
-                    $bucketEnd = $limit->copy();
-                }
-
-                $labels[]  = 'Mgg ' . $weekNo . ' (' . $bucketStart->format('d') . '–' . $bucketEnd->format('d M') . ')';
-                $revenue[] = (int) Payment::where('status', Payment::VALID)
-                    ->whereBetween('created_at', [$bucketStart, $bucketEnd])
-                    ->sum('amount')
-                    + (int) Penalty::whereBetween('created_at', [$bucketStart, $bucketEnd])->sum('amount');
-                $orders[]  = Booking::whereNotIn('status', self::CANCELLED_STATUSES)
-                    ->whereBetween('created_at', [$bucketStart, $bucketEnd])
-                    ->count();
-
-                $cursor = $bucketEnd->copy()->addSecond()->startOfDay();
-                $weekNo++;
-            }
+            return [
+                'start'     => $start,
+                'end'       => $end,
+                'prevStart' => $start->copy()->subYear()->startOfYear(),
+                'prevEnd'   => $start->copy()->subYear()->endOfYear(),
+                'label'     => 'Tahun ' . $year,
+                'prevLabel' => 'tahun ' . ($year - 1),
+            ];
         }
 
+        if ($mode === 'yearly') {
+            $start = Carbon::create($yearFrom, 1, 1)->startOfDay();
+            $end   = Carbon::create($yearTo, 12, 31)->endOfDay();
+            $label = $yearFrom === $yearTo
+                ? 'Tahun ' . $yearFrom
+                : 'Tahun ' . $yearFrom . ' - ' . $yearTo;
+
+            return [
+                'start'     => $start,
+                'end'       => $end,
+                'prevStart' => null,
+                'prevEnd'   => null,
+                'label'     => $label,
+                'prevLabel' => null,
+            ];
+        }
+
+        // Default: 'daily' (1 bulan penuh pada bulan & tahun terpilih)
+        $start = Carbon::create($year, $month, 1)->startOfDay();
+        $end   = $start->copy()->endOfMonth();
+        $prev  = $start->copy()->subMonthNoOverflow();
+
         return [
-            'labels'  => $labels,
-            'revenue' => $revenue,
-            'orders'  => $orders,
+            'start'     => $start,
+            'end'       => $end,
+            'prevStart' => $prev->copy()->startOfMonth(),
+            'prevEnd'   => $prev->copy()->endOfMonth(),
+            'label'     => self::MONTH_NAMES[$month] . ' ' . $year,
+            'prevLabel' => self::MONTH_SHORT[(int) $prev->month] . ' ' . $prev->year,
         ];
     }
 
     /**
-     * Membangun kontribusi omzet (Rupiah) per kategori sesuai periode terpilih.
+     * Membangun data Grafik Tren Omzet sesuai mode:
+     * - daily   : Per tanggal (01 - 28/30/31) pada bulan & tahun terpilih
+     * - monthly : Per bulan (Jan - Des) pada tahun terpilih
+     * - yearly  : Per tahun pada rentang tahun terpilih
+     */
+    private function buildExecutiveTrendChart(
+        string $mode,
+        int $month,
+        int $year,
+        int $yearFrom,
+        int $yearTo,
+        Carbon $start,
+        Carbon $end
+    ): array {
+        $payments = Payment::where('status', Payment::VALID)
+            ->whereBetween('created_at', [$start, $end])
+            ->get(['created_at', 'amount']);
+
+        $penalties = Penalty::whereBetween('created_at', [$start, $end])
+            ->get(['created_at', 'amount']);
+
+        $bookings = Booking::whereNotIn('status', self::CANCELLED_STATUSES)
+            ->whereBetween('created_at', [$start, $end])
+            ->get(['created_at']);
+
+        $labels        = [];
+        $tooltipLabels = [];
+        $revenue       = [];
+        $orders        = [];
+
+        if ($mode === 'monthly') {
+            $payByMonth = $payments->groupBy(fn ($p) => (int) $p->created_at->month);
+            $penByMonth = $penalties->groupBy(fn ($p) => (int) $p->created_at->month);
+            $ordByMonth = $bookings->groupBy(fn ($b) => (int) $b->created_at->month);
+
+            for ($m = 1; $m <= 12; $m++) {
+                $labels[]        = self::MONTH_SHORT[$m];
+                $tooltipLabels[] = self::MONTH_NAMES[$m] . ' ' . $year;
+                $revenue[]       = (int) ($payByMonth->get($m)?->sum('amount') ?? 0)
+                    + (int) ($penByMonth->get($m)?->sum('amount') ?? 0);
+                $orders[]        = (int) ($ordByMonth->get($m)?->count() ?? 0);
+            }
+        } elseif ($mode === 'yearly') {
+            $payByYear = $payments->groupBy(fn ($p) => (int) $p->created_at->year);
+            $penByYear = $penalties->groupBy(fn ($p) => (int) $p->created_at->year);
+            $ordByYear = $bookings->groupBy(fn ($b) => (int) $b->created_at->year);
+
+            for ($y = $yearFrom; $y <= $yearTo; $y++) {
+                $labels[]        = (string) $y;
+                $tooltipLabels[] = 'Tahun ' . $y;
+                $revenue[]       = (int) ($payByYear->get($y)?->sum('amount') ?? 0)
+                    + (int) ($penByYear->get($y)?->sum('amount') ?? 0);
+                $orders[]        = (int) ($ordByYear->get($y)?->count() ?? 0);
+            }
+        } else {
+            $payByDay = $payments->groupBy(fn ($p) => (int) $p->created_at->day);
+            $penByDay = $penalties->groupBy(fn ($p) => (int) $p->created_at->day);
+            $ordByDay = $bookings->groupBy(fn ($b) => (int) $b->created_at->day);
+
+            $daysInMonth = Carbon::create($year, $month, 1)->daysInMonth;
+
+            for ($day = 1; $day <= $daysInMonth; $day++) {
+                $dayStr          = str_pad((string) $day, 2, '0', STR_PAD_LEFT);
+                $labels[]        = $dayStr;
+                $tooltipLabels[] = $dayStr . ' ' . self::MONTH_SHORT[$month] . ' ' . $year;
+                $revenue[]       = (int) ($payByDay->get($day)?->sum('amount') ?? 0)
+                    + (int) ($penByDay->get($day)?->sum('amount') ?? 0);
+                $orders[]        = (int) ($ordByDay->get($day)?->count() ?? 0);
+            }
+        }
+
+        return [
+            'mode'          => $mode,
+            'labels'        => $labels,
+            'tooltipLabels' => $tooltipLabels,
+            'revenue'       => $revenue,
+            'orders'        => $orders,
+        ];
+    }
+
+    /**
+     * Membangun kontribusi omzet (Rupiah) per kategori (Top 5 + Lainnya agar aman untuk 8+ kategori).
      */
     private function buildCategoryRevenueBreakdown(?Carbon $start, ?Carbon $end): array
     {
@@ -433,9 +537,24 @@ class OwnerDashboardController extends Controller
             ];
         }
 
+        if ($rows->count() > 5) {
+            $others    = $rows->slice(5);
+            $otherRev  = (int) $others->sum('total_revenue');
+            $otherUnit = (int) $others->sum('total_units');
+
+            $items[] = [
+                'dot_index' => 5,
+                'name'      => 'Kategori Lainnya (' . $others->count() . ')',
+                'units'     => $otherUnit,
+                'revenue'   => $otherRev,
+                'percent'   => $totalRevenue > 0 ? (int) round(($otherRev / $divisor) * 100) : 0,
+            ];
+        }
+
         return [
-            'totalRevenue' => $totalRevenue,
-            'items'        => $items,
+            'totalRevenue'    => $totalRevenue,
+            'totalCategories' => $rows->count(),
+            'items'           => $items,
         ];
     }
 
@@ -444,7 +563,20 @@ class OwnerDashboardController extends Controller
      */
     public function report(Request $request)
     {
-        [$startDate, $endDate, $statusFilter, $periodMode, $bookings] = $this->queryFilteredReport($request);
+        [
+            $startDate,
+            $endDate,
+            $statusFilter,
+            $periodDisplay,
+            $mode,
+            $selectedMonth,
+            $selectedYear,
+            $yearFrom,
+            $yearTo,
+            $availableYears,
+            $monthOptions,
+            $bookings,
+        ] = $this->queryFilteredReport($request);
 
         // 3 Metrik Inti untuk Owner
         $validBookings = $bookings->reject(
@@ -467,16 +599,11 @@ class OwnerDashboardController extends Controller
         $periodGrandTotal = (int) $bookings->sum('grand_total');
 
         // Performa Sewa per Alat pada Periode Terpilih
-        $perfQuery = DB::table('booking_items')
+        $equipmentPerfMap = DB::table('booking_items')
             ->join('bookings', 'booking_items.booking_id', '=', 'bookings.id')
-            ->whereNotIn('bookings.status', self::CANCELLED_STATUSES);
-
-        if ($periodMode !== 'all') {
-            $perfQuery->whereDate('bookings.start_date', '>=', $startDate)
-                      ->whereDate('bookings.start_date', '<=', $endDate);
-        }
-
-        $equipmentPerfMap = $perfQuery
+            ->whereNotIn('bookings.status', self::CANCELLED_STATUSES)
+            ->whereDate('bookings.start_date', '>=', $startDate)
+            ->whereDate('bookings.start_date', '<=', $endDate)
             ->groupBy('booking_items.equipment_id')
             ->selectRaw('
                 booking_items.equipment_id,
@@ -548,7 +675,14 @@ class OwnerDashboardController extends Controller
             'startDate',
             'endDate',
             'statusFilter',
-            'periodMode',
+            'periodDisplay',
+            'mode',
+            'selectedMonth',
+            'selectedYear',
+            'yearFrom',
+            'yearTo',
+            'availableYears',
+            'monthOptions',
             'statusOptions',
             'bookings',
             'realizedIncome',
@@ -573,22 +707,29 @@ class OwnerDashboardController extends Controller
      */
     public function exportCsv(Request $request): StreamedResponse
     {
-        [$startDate, $endDate, $statusFilter, $periodMode, $bookings] = $this->queryFilteredReport($request);
+        [
+            $startDate,
+            $endDate,
+            $statusFilter,
+            $periodDisplay,
+            $mode,
+            $selectedMonth,
+            $selectedYear,
+            $yearFrom,
+            $yearTo,
+            $availableYears,
+            $monthOptions,
+            $bookings,
+        ] = $this->queryFilteredReport($request);
 
-        $fileName = $periodMode === 'all'
-            ? sprintf('laporan-wb-adventure-semua-periode-%s.csv', now()->format('Ymd'))
-            : sprintf('laporan-wb-adventure-%s-sd-%s.csv', $startDate, $endDate);
+        $fileName = sprintf('laporan-wb-adventure-%s-sd-%s.csv', $startDate, $endDate);
 
-        return response()->streamDownload(function () use ($bookings, $startDate, $endDate, $statusFilter, $periodMode) {
+        return response()->streamDownload(function () use ($bookings, $periodDisplay, $statusFilter) {
             $handle = fopen('php://output', 'w');
             fwrite($handle, "\xEF\xBB\xBF");
 
-            $periodText = $periodMode === 'all'
-                ? 'Semua Periode Transaksi'
-                : ($startDate . ' s/d ' . $endDate);
-
             fputcsv($handle, ['LAPORAN TRANSAKSI PENYEWAAN - WB ADVENTURE']);
-            fputcsv($handle, ['Periode', $periodText]);
+            fputcsv($handle, ['Periode', $periodDisplay]);
             fputcsv($handle, ['Filter Status', $statusFilter === 'all' ? 'Semua Status' : $statusFilter]);
             fputcsv($handle, ['Dicetak Pada', now()->format('d-m-Y H:i') . ' WIB']);
             fputcsv($handle, []);
@@ -667,201 +808,6 @@ class OwnerDashboardController extends Controller
         ]);
     }
 
-    private function buildKpiSparklines(int $totalStockUnits): array
-    {
-        $days = collect();
-        for ($i = 6; $i >= 0; $i--) {
-            $days->push(now()->subDays($i)->toDateString());
-        }
-
-        $start = $days->first() . ' 00:00:00';
-
-        $paymentsByDay = Payment::where('status', Payment::VALID)
-            ->where('created_at', '>=', $start)
-            ->get()
-            ->groupBy(fn ($p) => $p->created_at->toDateString());
-
-        $penaltiesByDay = Penalty::where('created_at', '>=', $start)
-            ->get()
-            ->groupBy(fn ($p) => $p->created_at->toDateString());
-
-        $bookingsByDay = Booking::whereNotIn('status', self::CANCELLED_STATUSES)
-            ->where('created_at', '>=', $start)
-            ->get()
-            ->groupBy(fn ($b) => $b->created_at->toDateString());
-
-        $customersByDay = User::where('role', 'pelanggan')
-            ->where('created_at', '>=', $start)
-            ->get()
-            ->groupBy(fn ($u) => $u->created_at->toDateString());
-
-        $revSeries  = [];
-        $ordSeries  = [];
-        $custSeries = [];
-        $utilSeries = [];
-
-        foreach ($days as $day) {
-            $rev = (int) ($paymentsByDay->get($day)?->sum('amount') ?? 0)
-                 + (int) ($penaltiesByDay->get($day)?->sum('amount') ?? 0);
-            $ord = (int) ($bookingsByDay->get($day)?->count() ?? 0);
-            $cus = (int) ($customersByDay->get($day)?->count() ?? 0);
-
-            $revSeries[]  = $rev;
-            $ordSeries[]  = $ord;
-            $custSeries[] = $cus;
-            $utilSeries[] = $totalStockUnits > 0 ? min(100, $ord * 15 + 40) : 0;
-        }
-
-        return [
-            'revenue'   => $revSeries,
-            'orders'    => $ordSeries,
-            'customers' => $custSeries,
-            'stock'     => $utilSeries,
-        ];
-    }
-
-    private function buildOverviewChartSeries(bool $fallbackToBookingPrice): array
-    {
-        $since30 = now()->subDays(29)->startOfDay();
-
-        $validPayments30 = Payment::where('status', Payment::VALID)
-            ->where('created_at', '>=', $since30)
-            ->get()
-            ->groupBy(fn ($p) => $p->created_at->toDateString());
-
-        $penalties30 = Penalty::where('created_at', '>=', $since30)
-            ->get()
-            ->groupBy(fn ($p) => $p->created_at->toDateString());
-
-        $bookings30 = Booking::whereNotIn('status', self::CANCELLED_STATUSES)
-            ->where('created_at', '>=', $since30)
-            ->get()
-            ->groupBy(fn ($b) => $b->created_at->toDateString());
-
-        $labels7  = [];
-        $rev7     = [];
-        $ord7     = [];
-        $labels30 = [];
-        $rev30    = [];
-        $ord30    = [];
-
-        for ($i = 29; $i >= 0; $i--) {
-            $dateObj = now()->subDays($i);
-            $key     = $dateObj->toDateString();
-            $label   = $dateObj->format('d M');
-
-            $verified = (int) ($validPayments30->get($key)?->sum('amount') ?? 0)
-                      + (int) ($penalties30->get($key)?->sum('amount') ?? 0);
-            $booked   = (int) ($bookings30->get($key)?->sum('total_price') ?? 0);
-            $count    = (int) ($bookings30->get($key)?->count() ?? 0);
-
-            $revenuePoint = $fallbackToBookingPrice ? $booked : $verified;
-
-            $labels30[] = $label;
-            $rev30[]    = $revenuePoint;
-            $ord30[]    = $count;
-
-            if ($i < 7) {
-                $labels7[] = $label;
-                $rev7[]    = $revenuePoint;
-                $ord7[]    = $count;
-            }
-        }
-
-        $since12m = now()->subMonths(11)->startOfMonth();
-
-        $validPayments12 = Payment::where('status', Payment::VALID)
-            ->where('created_at', '>=', $since12m)
-            ->get()
-            ->groupBy(fn ($p) => $p->created_at->format('Y-m'));
-
-        $penalties12 = Penalty::where('created_at', '>=', $since12m)
-            ->get()
-            ->groupBy(fn ($p) => $p->created_at->format('Y-m'));
-
-        $bookings12 = Booking::whereNotIn('status', self::CANCELLED_STATUSES)
-            ->where('created_at', '>=', $since12m)
-            ->get()
-            ->groupBy(fn ($b) => $b->created_at->format('Y-m'));
-
-        $labels12 = [];
-        $rev12    = [];
-        $ord12    = [];
-
-        for ($m = 11; $m >= 0; $m--) {
-            $monthObj   = now()->subMonths($m);
-            $mKey       = $monthObj->format('Y-m');
-            $labels12[] = $monthObj->format('M Y');
-
-            $verified = (int) ($validPayments12->get($mKey)?->sum('amount') ?? 0)
-                      + (int) ($penalties12->get($mKey)?->sum('amount') ?? 0);
-            $booked   = (int) ($bookings12->get($mKey)?->sum('total_price') ?? 0);
-            $count    = (int) ($bookings12->get($mKey)?->count() ?? 0);
-
-            $rev12[] = $fallbackToBookingPrice ? $booked : $verified;
-            $ord12[] = $count;
-        }
-
-        return [
-            'revenueLabel' => $fallbackToBookingPrice ? 'Nilai Sewa (Rp)' : 'Pendapatan Terverifikasi (Rp)',
-            'ranges'       => [
-                '7d'  => ['labels' => $labels7, 'revenue' => $rev7, 'orders' => $ord7],
-                '30d' => ['labels' => $labels30, 'revenue' => $rev30, 'orders' => $ord30],
-                '12m' => ['labels' => $labels12, 'revenue' => $rev12, 'orders' => $ord12],
-            ],
-        ];
-    }
-
-    private function buildCategoryBreakdown(): array
-    {
-        $rows = DB::table('booking_items')
-            ->join('bookings', 'booking_items.booking_id', '=', 'bookings.id')
-            ->join('equipment', 'booking_items.equipment_id', '=', 'equipment.id')
-            ->leftJoin('categories', 'equipment.category_id', '=', 'categories.id')
-            ->whereNotIn('bookings.status', self::CANCELLED_STATUSES)
-            ->groupBy('categories.id', 'categories.name')
-            ->selectRaw('
-                COALESCE(categories.name, "Lainnya") as name,
-                SUM(booking_items.qty) as total_units,
-                SUM(booking_items.subtotal) as total_value
-            ')
-            ->orderByDesc('total_units')
-            ->get();
-
-        if ($rows->isEmpty()) {
-            $rows = DB::table('equipment')
-                ->leftJoin('categories', 'equipment.category_id', '=', 'categories.id')
-                ->where('equipment.is_active', true)
-                ->groupBy('categories.id', 'categories.name')
-                ->selectRaw('
-                    COALESCE(categories.name, "Lainnya") as name,
-                    SUM(equipment.stock_total) as total_units,
-                    SUM(equipment.stock_total * equipment.price_per_day) as total_value
-                ')
-                ->orderByDesc('total_units')
-                ->get();
-        }
-
-        $grandUnits = max(1, (int) $rows->sum('total_units'));
-        $items      = [];
-
-        foreach ($rows->take(5) as $idx => $row) {
-            $units   = (int) $row->total_units;
-            $items[] = [
-                'dot_index' => $idx,
-                'name'      => $row->name,
-                'units'     => $units,
-                'value'     => (int) $row->total_value,
-                'percent'   => (int) round(($units / $grandUnits) * 100),
-            ];
-        }
-
-        return [
-            'totalUnits' => (int) $rows->sum('total_units'),
-            'items'      => $items,
-        ];
-    }
-
     private function calculateGrowthPercent(int $current, int $previous): ?int
     {
         if ($previous <= 0) {
@@ -888,55 +834,77 @@ class OwnerDashboardController extends Controller
         return file_exists(public_path($relativePath)) ? asset($relativePath) : null;
     }
 
-    private function makeInitials(string $name): string
-    {
-        $parts = preg_split('/\s+/', trim($name)) ?: [];
-        $first = mb_substr($parts[0] ?? 'P', 0, 1);
-        $last  = count($parts) > 1 ? mb_substr($parts[count($parts) - 1], 0, 1) : '';
-
-        return mb_strtoupper($first . $last);
-    }
-
     private function queryFilteredReport(Request $request): array
     {
-        $periodMode = (string) $request->input('period', 'month');
-        if (! in_array($periodMode, ['month', '7d', '30d', 'all', 'custom'], true)) {
-            $periodMode = 'month';
+        $mode = (string) $request->query('mode', 'daily');
+        if (! in_array($mode, ['daily', 'monthly', 'yearly', 'custom'], true)) {
+            $mode = 'daily';
         }
 
-        if ($periodMode === '7d') {
-            $startDate = now()->subDays(6)->toDateString();
-            $endDate   = now()->toDateString();
-        } elseif ($periodMode === '30d') {
-            $startDate = now()->subDays(29)->toDateString();
-            $endDate   = now()->toDateString();
-        } elseif ($periodMode === 'custom') {
+        $availableYears = $this->resolveAvailableYears();
+        $minAvailable   = min($availableYears);
+        $maxAvailable   = max($availableYears);
+
+        $selectedMonth = (int) $request->query('month', now()->month);
+        if ($selectedMonth < 1 || $selectedMonth > 12) {
+            $selectedMonth = (int) now()->month;
+        }
+
+        $selectedYear = (int) $request->query('year', now()->year);
+        if (! in_array($selectedYear, $availableYears, true)) {
+            $selectedYear = $maxAvailable;
+        }
+
+        $yearFrom = (int) $request->query('year_from', $minAvailable);
+        $yearTo   = (int) $request->query('year_to', $maxAvailable);
+        if (! in_array($yearFrom, $availableYears, true)) {
+            $yearFrom = $minAvailable;
+        }
+        if (! in_array($yearTo, $availableYears, true)) {
+            $yearTo = $maxAvailable;
+        }
+        if ($yearFrom > $yearTo) {
+            [$yearFrom, $yearTo] = [$yearTo, $yearFrom];
+        }
+
+        if ($mode === 'monthly') {
+            $startDate     = Carbon::create($selectedYear, 1, 1)->toDateString();
+            $endDate       = Carbon::create($selectedYear, 12, 31)->toDateString();
+            $periodDisplay = 'Tahun ' . $selectedYear;
+        } elseif ($mode === 'yearly') {
+            $startDate     = Carbon::create($yearFrom, 1, 1)->toDateString();
+            $endDate       = Carbon::create($yearTo, 12, 31)->toDateString();
+            $periodDisplay = $yearFrom === $yearTo
+                ? 'Tahun ' . $yearFrom
+                : 'Tahun ' . $yearFrom . ' – ' . $yearTo;
+        } elseif ($mode === 'custom') {
             $startDate = $request->filled('start_date')
-                ? Carbon::parse($request->input('start_date'))->toDateString()
+                ? Carbon::parse($request->query('start_date'))->toDateString()
                 : now()->startOfMonth()->toDateString();
             $endDate = $request->filled('end_date')
-                ? Carbon::parse($request->input('end_date'))->toDateString()
+                ? Carbon::parse($request->query('end_date'))->toDateString()
                 : now()->toDateString();
+
+            if ($startDate > $endDate) {
+                [$startDate, $endDate] = [$endDate, $startDate];
+            }
+
+            $periodDisplay = Carbon::parse($startDate)->format('d M Y') . ' – ' . Carbon::parse($endDate)->format('d M Y');
         } else {
-            // 'month' atau 'all'
-            $startDate = now()->startOfMonth()->toDateString();
-            $endDate   = now()->toDateString();
+            // Default: 'daily' (1 bulan penuh pada bulan & tahun terpilih)
+            $startObj      = Carbon::create($selectedYear, $selectedMonth, 1);
+            $startDate     = $startObj->copy()->startOfMonth()->toDateString();
+            $endDate       = $startObj->copy()->endOfMonth()->toDateString();
+            $periodDisplay = self::MONTH_NAMES[$selectedMonth] . ' ' . $selectedYear;
         }
 
-        if ($startDate > $endDate) {
-            [$startDate, $endDate] = [$endDate, $startDate];
-        }
-
-        $statusFilter = (string) $request->input('status', 'all');
+        $statusFilter = (string) $request->query('status', 'all');
 
         $query = Booking::with(['user', 'items.equipment', 'payments', 'penalties'])
             ->orderByDesc('start_date')
-            ->orderByDesc('id');
-
-        if ($periodMode !== 'all') {
-            $query->whereDate('start_date', '>=', $startDate)
-                  ->whereDate('start_date', '<=', $endDate);
-        }
+            ->orderByDesc('id')
+            ->whereDate('start_date', '>=', $startDate)
+            ->whereDate('start_date', '<=', $endDate);
 
         if ($statusFilter !== '' && $statusFilter !== 'all') {
             $query->where('status', $statusFilter);
@@ -995,7 +963,22 @@ class OwnerDashboardController extends Controller
             return $booking;
         });
 
-        return [$startDate, $endDate, $statusFilter, $periodMode, $bookings];
+        $monthOptions = self::MONTH_NAMES;
+
+        return [
+            $startDate,
+            $endDate,
+            $statusFilter,
+            $periodDisplay,
+            $mode,
+            $selectedMonth,
+            $selectedYear,
+            $yearFrom,
+            $yearTo,
+            $availableYears,
+            $monthOptions,
+            $bookings,
+        ];
     }
 
     private function statusFilterOptions(): array

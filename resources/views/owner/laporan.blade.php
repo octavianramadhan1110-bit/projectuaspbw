@@ -4,12 +4,6 @@
 @section('page-title', 'Transaksi & Stok')
 
 @section('content')
-@php
-    $periodDisplay = $periodMode === 'all'
-        ? 'Semua Waktu'
-        : \Carbon\Carbon::parse($startDate)->format('d M Y') . ' – ' . \Carbon\Carbon::parse($endDate)->format('d M Y');
-@endphp
-
 {{-- Kop Dokumen Resmi (Hanya Muncul Saat Dicetak) --}}
 <div class="d-none d-print-block owner-print-letterhead pb-3 mb-4">
     <div class="d-flex justify-content-between align-items-start gap-3">
@@ -50,7 +44,7 @@
     </table>
 </div>
 
-{{-- Baris 1: Navigasi Tab & Tombol Ekspor --}}
+{{-- Baris 1: Navigasi Tab Laporan & Tombol Ekspor --}}
 <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3 no-print">
     <div class="owner-pill-switch" role="group" aria-label="Pilih Jenis Laporan">
         <button type="button" class="owner-switch-btn active" data-report-tab="transactions">
@@ -62,7 +56,8 @@
     </div>
 
     <div class="d-flex flex-wrap align-items-center gap-2">
-        <a href="{{ route('owner.report.export-csv', ['period' => $periodMode, 'start_date' => $startDate, 'end_date' => $endDate, 'status' => $statusFilter]) }}" class="btn btn-outline-wb btn-sm rounded-pill px-3 fw-semibold">
+        <a href="{{ route('owner.report.export-csv', ['mode' => $mode, 'month' => $selectedMonth, 'year' => $selectedYear, 'year_from' => $yearFrom, 'year_to' => $yearTo, 'start_date' => $startDate, 'end_date' => $endDate, 'status' => $statusFilter]) }}"
+           class="btn btn-outline-wb btn-sm rounded-pill px-3 fw-semibold">
             <i class="bi bi-download me-1"></i> Export CSV
         </a>
         <button type="button" data-owner-print class="btn btn-wb btn-sm rounded-pill px-3 fw-semibold">
@@ -71,28 +66,99 @@
     </div>
 </div>
 
-{{-- Baris 2: Filter Ramping --}}
-<form id="ownerReportFilterForm" method="GET" action="{{ route('owner.report') }}" class="card-clean p-3 mb-4 no-print">
+{{-- Baris 2: Filter Periode Seragam dengan Dashboard (Per Bulan, Per Tahun, Lintas Tahun, Pilih Tanggal) --}}
+<div class="card-clean p-3 mb-4 no-print">
     <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
         <div class="d-flex flex-wrap align-items-center gap-2">
-            <select id="ownerPeriodSelect" name="period" class="form-select form-select-sm owner-toolbar-select" aria-label="Periode">
-                <option value="month" {{ $periodMode === 'month' ? 'selected' : '' }}>Bulan Ini</option>
-                <option value="7d" {{ $periodMode === '7d' ? 'selected' : '' }}>7 Hari Terakhir</option>
-                <option value="30d" {{ $periodMode === '30d' ? 'selected' : '' }}>30 Hari Terakhir</option>
-                <option value="all" {{ $periodMode === 'all' ? 'selected' : '' }}>Semua Waktu</option>
-                <option value="custom" {{ $periodMode === 'custom' ? 'selected' : '' }}>Pilih Tanggal...</option>
-            </select>
+            <div class="owner-range-tabs" role="group" aria-label="Pilih Mode Periode Laporan">
+                <a href="{{ route('owner.report', ['mode' => 'daily', 'month' => $selectedMonth, 'year' => $selectedYear, 'status' => $statusFilter]) }}"
+                   class="owner-range-tab {{ $mode === 'daily' ? 'active' : '' }}">Per Bulan</a>
+                <a href="{{ route('owner.report', ['mode' => 'monthly', 'year' => $selectedYear, 'status' => $statusFilter]) }}"
+                   class="owner-range-tab {{ $mode === 'monthly' ? 'active' : '' }}">Per Tahun</a>
+                <a href="{{ route('owner.report', ['mode' => 'yearly', 'year_from' => $yearFrom, 'year_to' => $yearTo, 'status' => $statusFilter]) }}"
+                   class="owner-range-tab {{ $mode === 'yearly' ? 'active' : '' }}">Lintas Tahun</a>
+                <a href="{{ route('owner.report', ['mode' => 'custom', 'start_date' => $startDate, 'end_date' => $endDate, 'status' => $statusFilter]) }}"
+                   class="owner-range-tab {{ $mode === 'custom' ? 'active' : '' }}">Pilih Tanggal</a>
+            </div>
 
-            <select id="ownerStatusSelect" name="status" class="form-select form-select-sm owner-toolbar-select" aria-label="Status">
-                @foreach ($statusOptions as $val => $label)
-                    <option value="{{ $val }}" {{ $statusFilter === $val ? 'selected' : '' }}>{{ $label }}</option>
-                @endforeach
-            </select>
+            <form id="ownerReportFilterForm"
+                  method="GET"
+                  action="{{ route('owner.report') }}"
+                  class="d-inline-flex flex-wrap align-items-center gap-2">
+                <input type="hidden" name="mode" value="{{ $mode }}">
 
-            <span class="owner-period-pill d-none d-md-inline-flex align-items-center gap-2">
-                <i class="bi bi-calendar-range text-wb-green"></i>
-                <span>{{ $periodDisplay }}</span>
-            </span>
+                @if ($mode === 'daily')
+                    <select name="month"
+                            class="form-select form-select-sm owner-period-select"
+                            data-owner-auto-submit
+                            aria-label="Pilih Bulan">
+                        @foreach ($monthOptions as $mNum => $mLabel)
+                            <option value="{{ $mNum }}" @selected($selectedMonth === $mNum)>{{ $mLabel }}</option>
+                        @endforeach
+                    </select>
+
+                    <select name="year"
+                            class="form-select form-select-sm owner-period-select"
+                            data-owner-auto-submit
+                            aria-label="Pilih Tahun">
+                        @foreach ($availableYears as $yr)
+                            <option value="{{ $yr }}" @selected($selectedYear === $yr)>{{ $yr }}</option>
+                        @endforeach
+                    </select>
+                @elseif ($mode === 'monthly')
+                    <select name="year"
+                            class="form-select form-select-sm owner-period-select"
+                            data-owner-auto-submit
+                            aria-label="Pilih Tahun">
+                        @foreach ($availableYears as $yr)
+                            <option value="{{ $yr }}" @selected($selectedYear === $yr)>Tahun {{ $yr }}</option>
+                        @endforeach
+                    </select>
+                @elseif ($mode === 'yearly')
+                    <select name="year_from"
+                            class="form-select form-select-sm owner-period-select"
+                            data-owner-auto-submit
+                            aria-label="Tahun Awal">
+                        @foreach (array_reverse($availableYears) as $yr)
+                            <option value="{{ $yr }}" @selected($yearFrom === $yr)>{{ $yr }}</option>
+                        @endforeach
+                    </select>
+                    <span class="text-muted fs-xs fw-semibold">s/d</span>
+                    <select name="year_to"
+                            class="form-select form-select-sm owner-period-select"
+                            data-owner-auto-submit
+                            aria-label="Tahun Akhir">
+                        @foreach ($availableYears as $yr)
+                            <option value="{{ $yr }}" @selected($yearTo === $yr)>{{ $yr }}</option>
+                        @endforeach
+                    </select>
+                @else
+                    <input type="date"
+                           id="start_date"
+                           name="start_date"
+                           value="{{ $startDate }}"
+                           class="form-control form-control-sm owner-date-input"
+                           aria-label="Tanggal Mulai">
+                    <span class="text-muted fs-xs fw-semibold">s/d</span>
+                    <input type="date"
+                           id="end_date"
+                           name="end_date"
+                           value="{{ $endDate }}"
+                           class="form-control form-control-sm owner-date-input"
+                           aria-label="Tanggal Selesai">
+                    <button type="submit" class="btn btn-wb btn-sm rounded-pill px-3 fw-semibold">Terapkan</button>
+                @endif
+
+                <select id="ownerStatusSelect"
+                        name="status"
+                        class="form-select form-select-sm owner-period-select"
+                        data-owner-auto-submit
+                        aria-label="Filter Status">
+                    @foreach ($statusOptions as $val => $label)
+                        <option value="{{ $val }}" @selected($statusFilter === $val)>{{ $label }}</option>
+                    @endforeach
+                </select>
+            </form>
         </div>
 
         <div class="owner-search-box">
@@ -102,15 +168,7 @@
             </div>
         </div>
     </div>
-
-    <div id="ownerCustomDateBar" class="{{ $periodMode === 'custom' ? 'd-flex' : 'd-none' }} flex-wrap align-items-center gap-2 pt-3 mt-3 border-top">
-        <span class="fs-xs text-muted fw-semibold">Rentang Tanggal:</span>
-        <input type="date" id="start_date" name="start_date" value="{{ $startDate }}" class="form-control form-control-sm owner-date-input">
-        <span class="text-muted small">–</span>
-        <input type="date" id="end_date" name="end_date" value="{{ $endDate }}" class="form-control form-control-sm owner-date-input">
-        <button type="submit" class="btn btn-wb btn-sm rounded-pill px-3 fw-semibold">Terapkan</button>
-    </div>
-</form>
+</div>
 
 {{-- Baris 3: 3 Kartu Ringkasan Minimalis (Seragam dengan Dashboard) --}}
 <div class="row g-3 mb-4 no-print">
@@ -128,7 +186,7 @@
             <div class="pt-2 border-top fs-xs text-muted">
                 Sewa Rp {{ number_format($periodVerifiedPaid, 0, ',', '.') }}
                 @if ($periodPenaltyTotal > 0)
-                    · Denda Rp {{ number_format($periodPenaltyTotal, 0, ',', '.') }}
+                    &middot; Denda Rp {{ number_format($periodPenaltyTotal, 0, ',', '.') }}
                 @endif
             </div>
         </div>
@@ -197,8 +255,8 @@
                         <td class="text-nowrap">
                             <div class="fw-bold text-dark">{{ $booking->code }}</div>
                             <div class="text-muted fs-xs">
-                                {{ optional($booking->start_date)->format('d M') }}–{{ optional($booking->end_date)->format('d M Y') }}
-                                · {{ $booking->total_days }} hr
+                                {{ optional($booking->start_date)->format('d M') }}&ndash;{{ optional($booking->end_date)->format('d M Y') }}
+                                &middot; {{ $booking->total_days }} hr
                             </div>
                         </td>
                         <td>
@@ -300,7 +358,7 @@
                                 <div>
                                     <div class="fw-semibold text-dark">{{ $row['name'] }}</div>
                                     <div class="text-muted fs-xs">
-                                        {{ $row['category_name'] }} · Rp {{ number_format($row['price_per_day'], 0, ',', '.') }}/hr
+                                        {{ $row['category_name'] }} &middot; Rp {{ number_format($row['price_per_day'], 0, ',', '.') }}/hr
                                     </div>
                                 </div>
                             </div>
@@ -332,7 +390,7 @@
                         </td>
                         <td class="text-center text-nowrap">
                             @if ($row['rent_count'] > 0)
-                                <span class="fw-semibold text-dark">{{ $row['rent_count'] }}×</span>
+                                <span class="fw-semibold text-dark">{{ $row['rent_count'] }}&times;</span>
                                 <span class="text-muted fs-xs">({{ $row['units_rented'] }} unit)</span>
                             @else
                                 <span class="text-muted fs-xs">-</span>

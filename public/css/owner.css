@@ -115,6 +115,24 @@ body {
     color: #374151;
 }
 
+.owner-period-select {
+    width: auto;
+    min-width: 96px;
+    background-color: #ffffff;
+    border: 1px solid var(--wb-border);
+    border-radius: 10px;
+    padding: 0.4rem 1.85rem 0.4rem 0.8rem;
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: #374151;
+    cursor: pointer;
+}
+
+.owner-period-select:focus {
+    border-color: var(--wb-green);
+    box-shadow: 0 0 0 0.18rem rgba(27, 67, 50, 0.12);
+}
+
 /* Kartu & Proporsi Tipografi KPI Minimalis */
 .card-clean {
     background: #FFFFFF;
@@ -350,6 +368,10 @@ body {
 
 .owner-dot-4 {
     background-color: #0D9488;
+}
+
+.owner-dot-5 {
+    background-color: #64748B;
 }
 
 .owner-category-list {

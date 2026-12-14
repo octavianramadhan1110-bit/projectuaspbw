@@ -17,34 +17,23 @@ document.addEventListener('DOMContentLoaded', function () {
         bar.style.width = value + '%';
     });
 
-    // 3. Toolbar Periode & Status pada Halaman Laporan
-    const reportForm = document.getElementById('ownerReportFilterForm');
-    const periodSelect = document.getElementById('ownerPeriodSelect');
-    const statusSelect = document.getElementById('ownerStatusSelect');
-    const customDateBar = document.getElementById('ownerCustomDateBar');
-
-    if (periodSelect && reportForm) {
-        periodSelect.addEventListener('change', function () {
-            if (periodSelect.value === 'custom') {
-                if (customDateBar) {
-                    customDateBar.classList.remove('d-none');
-                    customDateBar.classList.add('d-flex');
-                }
-            } else {
-                reportForm.submit();
-            }
+    // 3. Auto-submit Dropdown Periode/Status pada Dashboard & Laporan Owner
+    ['ownerDashboardFilterForm', 'ownerReportFilterForm'].forEach(function (formId) {
+        const form = document.getElementById(formId);
+        if (!form) {
+            return;
+        }
+        form.querySelectorAll('[data-owner-auto-submit]').forEach(function (select) {
+            select.addEventListener('change', function () {
+                form.submit();
+            });
         });
-    }
-
-    if (statusSelect && reportForm) {
-        statusSelect.addEventListener('change', function () {
-            reportForm.submit();
-        });
-    }
+    });
 
     // 4. Navigasi Tab Utama (Laporan Transaksi vs Audit Stok & Aset)
     const txSection = document.getElementById('sectionReportTransactions');
     const stockSection = document.getElementById('sectionReportStock');
+    const statusSelect = document.getElementById('ownerStatusSelect');
 
     document.querySelectorAll('[data-report-tab]').forEach(function (tabBtn) {
         tabBtn.addEventListener('click', function () {
@@ -168,13 +157,26 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     });
 
+    // 7. Switcher Tab Performa Alat (Terlaris vs Belum Disewa)
+    const perfTerlaris = document.getElementById('ownerPerfTerlaris');
+    const perfIdle = document.getElementById('ownerPerfIdle');
+    document.querySelectorAll('[data-perf-tab]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+            document.querySelectorAll('[data-perf-tab]').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            const target = btn.dataset.perfTab || 'terlaris';
+            if (perfTerlaris) perfTerlaris.classList.toggle('d-none', target !== 'terlaris');
+            if (perfIdle) perfIdle.classList.toggle('d-none', target !== 'idle');
+        });
+    });
+
     if (typeof Chart === 'undefined') {
         return;
     }
 
     Chart.defaults.font.family = "'Plus Jakarta Sans', sans-serif";
 
-    // 7. Mini Sparklines pada 4 Kartu KPI Dashboard
+    // 7b. Mini Sparklines (jika dipakai)
     document.querySelectorAll('canvas[data-sparkline]').forEach(function (canvas) {
         let values = [];
         try {
@@ -223,20 +225,7 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     });
 
-    // 7b. Switcher Tab Performa Alat (Terlaris vs Belum Disewa)
-    const perfTerlaris = document.getElementById('ownerPerfTerlaris');
-    const perfIdle = document.getElementById('ownerPerfIdle');
-    document.querySelectorAll('[data-perf-tab]').forEach(function (btn) {
-        btn.addEventListener('click', function () {
-            document.querySelectorAll('[data-perf-tab]').forEach(b => b.classList.remove('active'));
-            btn.classList.add('active');
-            const target = btn.dataset.perfTab || 'terlaris';
-            if (perfTerlaris) perfTerlaris.classList.toggle('d-none', target !== 'terlaris');
-            if (perfIdle) perfIdle.classList.toggle('d-none', target !== 'idle');
-        });
-    });
-
-    // 8. Grafik Tren Omzet Masuk (Bar Chart Tunggal Mingguan/Bulanan)
+    // 8. Grafik Tren Omzet Masuk (Harian / Bulanan / Tahunan)
     const trendCanvas = document.getElementById('ownerTrendChart');
     if (trendCanvas && trendCanvas.dataset.trendSeries) {
         let trendData = null;
@@ -248,6 +237,10 @@ document.addEventListener('DOMContentLoaded', function () {
 
         if (trendData && Array.isArray(trendData.labels)) {
             const ctx = trendCanvas.getContext('2d');
+            const mode = trendData.mode || 'daily';
+            const tooltipLabels = Array.isArray(trendData.tooltipLabels) ? trendData.tooltipLabels : trendData.labels;
+            const ordersData = Array.isArray(trendData.orders) ? trendData.orders : [];
+            const maxBarThickness = mode === 'daily' ? 16 : (mode === 'monthly' ? 28 : 48);
 
             new Chart(ctx, {
                 type: 'bar',
@@ -259,8 +252,8 @@ document.addEventListener('DOMContentLoaded', function () {
                             data: trendData.revenue || [],
                             backgroundColor: 'rgba(27, 67, 50, 0.88)',
                             hoverBackgroundColor: '#143326',
-                            borderRadius: 6,
-                            maxBarThickness: 40
+                            borderRadius: mode === 'daily' ? 4 : 6,
+                            maxBarThickness: maxBarThickness
                         }
                     ]
                 },
@@ -277,9 +270,18 @@ document.addEventListener('DOMContentLoaded', function () {
                             cornerRadius: 8,
                             displayColors: false,
                             callbacks: {
+                                title: function (items) {
+                                    if (!items || !items.length) return '';
+                                    const idx = items[0].dataIndex;
+                                    return tooltipLabels[idx] || items[0].label;
+                                },
                                 label: function (context) {
                                     const val = Number(context.parsed.y || 0);
-                                    return 'Omzet: Rp ' + val.toLocaleString('id-ID');
+                                    const ord = Number(ordersData[context.dataIndex] || 0);
+                                    return [
+                                        'Omzet: Rp ' + val.toLocaleString('id-ID'),
+                                        'Transaksi: ' + ord + ' booking'
+                                    ];
                                 }
                             }
                         }
@@ -287,7 +289,13 @@ document.addEventListener('DOMContentLoaded', function () {
                     scales: {
                         x: {
                             grid: { display: false },
-                            ticks: { color: '#64748b', font: { size: 11 } }
+                            ticks: {
+                                color: '#64748b',
+                                font: { size: 11 },
+                                maxRotation: 0,
+                                autoSkip: mode === 'daily',
+                                maxTicksLimit: mode === 'daily' ? 16 : 12
+                            }
                         },
                         y: {
                             beginAtZero: true,
@@ -309,7 +317,7 @@ document.addEventListener('DOMContentLoaded', function () {
         }
     }
 
-    // 9. Donut Chart Kontribusi Omzet (Rp) per Kategori
+    // 9. Donut Chart Kontribusi Nilai Sewa (Rp) per Kategori
     const catRevCanvas = document.getElementById('ownerCategoryRevenueChart');
     if (catRevCanvas && catRevCanvas.dataset.categoryRevenue) {
         let catRev = null;
@@ -320,7 +328,7 @@ document.addEventListener('DOMContentLoaded', function () {
         }
 
         if (catRev && Array.isArray(catRev.items) && catRev.items.length > 0) {
-            const palette = ['#1B4332', '#2563EB', '#D97706', '#7C3AED', '#0D9488'];
+            const palette = ['#1B4332', '#2563EB', '#D97706', '#7C3AED', '#0D9488', '#64748B'];
 
             new Chart(catRevCanvas.getContext('2d'), {
                 type: 'doughnut',
