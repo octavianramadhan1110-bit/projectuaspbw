@@ -19,46 +19,62 @@
                             </div>
                         </div>
 
-                        {{-- Sisi Kanan: Form Login --}}
+                        {{-- Sisi Kanan: Form Login dengan Validasi Spesifik per Field --}}
                         <div class="col-md-6 bg-white p-4 p-lg-5 d-flex flex-column justify-content-center">
                             <div class="mb-4">
                                 <h4 class="auth-title mb-1">Masuk Akun</h4>
                                 <p class="text-muted small mb-0">Gunakan email dan password yang sudah terdaftar.</p>
                             </div>
 
-                            @if ($errors->any())
-                                <div class="alert alert-danger small py-2">
-                                    {{ $errors->first() }}
-                                </div>
-                            @endif
-
-                            <form action="{{ route('login') }}" method="POST" class="auth-input">
+                            <form action="{{ route('login') }}" method="POST" class="auth-input" novalidate>
                                 @csrf
                                 <div class="mb-3">
-                                    <label class="form-label small fw-semibold">Email</label>
-                                    <div class="input-group">
+                                    <label for="loginEmail" class="form-label small fw-semibold">Email</label>
+                                    <div class="input-group @error('email') border-danger @enderror">
                                         <span class="input-group-text text-muted ps-3">
                                             <i class="bi bi-envelope"></i>
                                         </span>
-                                        <input type="email" name="email" value="{{ old('email') }}" class="form-control ps-1" placeholder="nama@email.com" required autofocus>
+                                        <input type="email"
+                                               id="loginEmail"
+                                               name="email"
+                                               value="{{ old('email') }}"
+                                               class="form-control ps-1 @error('email') is-invalid @enderror"
+                                               placeholder="nama@email.com"
+                                               required
+                                               autofocus>
                                     </div>
+                                    @error('email')
+                                        <div class="text-danger fs-xs mt-1 fw-medium">
+                                            <i class="bi bi-exclamation-circle me-1"></i>{{ $message }}
+                                        </div>
+                                    @enderror
                                 </div>
 
                                 <div class="mb-3">
-                                    <label class="form-label small fw-semibold">Password</label>
-                                    <div class="input-group">
+                                    <label for="loginPassword" class="form-label small fw-semibold">Password</label>
+                                    <div class="input-group @error('password') border-danger @enderror">
                                         <span class="input-group-text text-muted ps-3">
                                             <i class="bi bi-lock"></i>
                                         </span>
-                                        <input type="password" name="password" class="form-control ps-1" placeholder="Masukkan password" required>
+                                        <input type="password"
+                                               id="loginPassword"
+                                               name="password"
+                                               class="form-control ps-1 @error('password') is-invalid @enderror"
+                                               placeholder="Masukkan password"
+                                               required>
                                         <button type="button" class="btn btn-toggle-password text-muted pe-3" aria-label="Tampilkan atau sembunyikan password">
                                             <i class="bi bi-eye"></i>
                                         </button>
                                     </div>
+                                    @error('password')
+                                        <div class="text-danger fs-xs mt-1 fw-medium">
+                                            <i class="bi bi-exclamation-circle me-1"></i>{{ $message }}
+                                        </div>
+                                    @enderror
                                 </div>
 
                                 <div class="mb-4 form-check">
-                                    <input type="checkbox" name="remember" class="form-check-input" id="remember">
+                                    <input type="checkbox" name="remember" class="form-check-input" id="remember" {{ old('remember') ? 'checked' : '' }}>
                                     <label class="form-check-label small text-muted" for="remember">Ingat saya</label>
                                 </div>
 

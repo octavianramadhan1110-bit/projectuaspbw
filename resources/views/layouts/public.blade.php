@@ -12,7 +12,7 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
     <link rel="stylesheet" href="{{ asset('css/theme.css') }}?v={{ filemtime(public_path('css/theme.css')) }}">
-    <link rel="stylesheet" href="{{ asset('css/public.css') }}?v={{ filemtime(public_path('css/public.css')) }}">
+    <link rel="stylesheet" href="{{ asset('css/public/public.css') }}?v={{ filemtime(public_path('css/public/public.css')) }}">
 </head>
 <body>
 
@@ -142,6 +142,6 @@
     </footer>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="{{ asset('js/public.js') }}?v={{ filemtime(public_path('js/public.js')) }}"></script>
+    <script src="{{ asset('js/public/public.js') }}?v={{ filemtime(public_path('js/public/public.js')) }}"></script>
 </body>
 </html>

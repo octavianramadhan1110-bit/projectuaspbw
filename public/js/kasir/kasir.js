@@ -1,3 +1,12 @@
+/* ==========================================================================
+ * WB Adventure - Kasir Module Script
+ * Scope: resources/views/layouts/kasir.blade.php & resources/views/kasir/**
+ * Fitur:
+ * - Kalkulasi otomatis durasi sewa, subtotal (sewa vs beli putus), dan minimal DP
+ * - Toggle pelanggan terdaftar vs walk-in pada form booking manual
+ * - Kalkulasi otomatis pelunasan akhir (sisa sewa + denda telat + denda rusak)
+ * - Trigger cetak struk thermal 58mm/80mm
+ * ========================================================================== */
 document.addEventListener('DOMContentLoaded', () => {
     const formatRupiah = (angka) => {
         return 'Rp ' + Number(angka || 0).toLocaleString('id-ID');

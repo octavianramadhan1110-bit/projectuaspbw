@@ -50,16 +50,22 @@
                         <h6 class="fw-bold mb-0 text-dark">
                             Alat &amp; Item Dipilih (<span id="jumlah-jenis-item">{{ count($keranjang) }}</span> jenis)
                         </h6>
-                        <a href="{{ route('home') }}#katalog" class="btn btn-sm btn-outline-wb rounded-pill px-3">
-                            + Pilih Alat Lain
-                        </a>
+                        @if (count($keranjang) > 0)
+                            <a href="{{ route('home') }}#katalog" id="btn-pilih-alat-lain" class="btn btn-sm btn-outline-wb rounded-pill px-3">
+                                + Pilih Alat Lain
+                            </a>
+                        @endif
                     </div>
                     <div class="card-body p-0">
                         @if (empty($keranjang))
-                            <div class="text-center py-5 px-3">
-                                <h6 class="fw-semibold text-dark mt-2 mb-1">Keranjang masih kosong</h6>
-                                <p class="text-muted small mb-3">Pilih alat langsung dari katalog bergambar di beranda.</p>
-                                <a href="{{ route('home') }}#katalog" class="btn btn-wb btn-sm rounded-pill px-4">
+                            {{-- Empty state bersih tanpa tombol ganda --}}
+                            <div class="text-center py-5 px-4">
+                                <div class="text-muted mb-2">
+                                    <i class="bi bi-cart3 fs-2"></i>
+                                </div>
+                                <h6 class="fw-bold text-dark mb-1">Keranjang masih kosong</h6>
+                                <p class="text-muted small mb-3">Belum ada perlengkapan dipilih. Silakan pilih alat dari katalog.</p>
+                                <a href="{{ route('home') }}#katalog" class="btn btn-wb btn-sm rounded-pill px-4 fw-semibold">
                                     Buka Katalog Alat
                                 </a>
                             </div>
@@ -186,14 +192,23 @@
                             </div>
 
                             @if ($adaItemSewa)
+                                {{-- Jadwal Sewa Berbasis Blok 24 Jam Penuh --}}
                                 <div class="row g-2 mb-3">
                                     <div class="col-6">
-                                        <label class="form-label small fw-semibold text-dark">Tanggal Ambil</label>
+                                        <label for="tgl_sewa" class="form-label small fw-semibold text-dark">Tanggal Ambil</label>
                                         <input type="date" id="tgl_sewa" name="tanggal_sewa" class="form-control" value="{{ old('tanggal_sewa', date('Y-m-d')) }}" min="{{ date('Y-m-d') }}" required>
                                     </div>
                                     <div class="col-6">
-                                        <label class="form-label small fw-semibold text-dark">Tanggal Kembali</label>
+                                        <label for="tgl_kembali" class="form-label small fw-semibold text-dark">Tanggal Kembali</label>
                                         <input type="date" id="tgl_kembali" name="tanggal_kembali" class="form-control" value="{{ old('tanggal_kembali', date('Y-m-d', strtotime('+1 day'))) }}" min="{{ date('Y-m-d', strtotime('+1 day')) }}" required>
+                                    </div>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label for="jam_sewa" class="form-label small fw-semibold text-dark">Janji Jam Pengambilan</label>
+                                    <input type="time" id="jam_sewa" name="jam_sewa" class="form-control" value="{{ old('jam_sewa', '09:00') }}" required>
+                                    <div class="form-text fs-xs" id="info-batas-kembali">
+                                        Hitungan 1 hari = 24 jam penuh sejak jam pengambilan.
                                     </div>
                                 </div>
 
@@ -206,11 +221,18 @@
                                     </select>
                                 </div>
                             @else
-                                <div class="mb-3">
-                                    <label class="form-label small fw-semibold text-dark">Rencana Tanggal Ambil</label>
-                                    <input type="date" name="tanggal_sewa" class="form-control" value="{{ old('tanggal_sewa', date('Y-m-d')) }}" min="{{ date('Y-m-d') }}">
-                                    <div class="form-text fs-xs">Pesanan khusus <strong>Beli Putus</strong> tidak memerlukan jadwal pengembalian maupun jaminan KTP.</div>
+                                {{-- Jadwal Pengambilan Khusus Item Beli Putus --}}
+                                <div class="row g-2 mb-3">
+                                    <div class="col-7">
+                                        <label for="tgl_sewa" class="form-label small fw-semibold text-dark">Rencana Tanggal Ambil</label>
+                                        <input type="date" id="tgl_sewa" name="tanggal_sewa" class="form-control" value="{{ old('tanggal_sewa', date('Y-m-d')) }}" min="{{ date('Y-m-d') }}">
+                                    </div>
+                                    <div class="col-5">
+                                        <label for="jam_sewa" class="form-label small fw-semibold text-dark">Jam Ambil</label>
+                                        <input type="time" id="jam_sewa" name="jam_sewa" class="form-control" value="{{ old('jam_sewa', '09:00') }}">
+                                    </div>
                                 </div>
+                                <div class="form-text fs-xs mb-3">Pesanan khusus <strong>Beli Putus</strong> tidak memerlukan jadwal pengembalian maupun jaminan KTP.</div>
                             @endif
 
                             <div class="mb-4">
@@ -222,7 +244,7 @@
                                 @if ($adaItemSewa)
                                     <div class="d-flex justify-content-between small text-muted mb-1">
                                         <span>Durasi Sewa</span>
-                                        <span id="label-durasi" class="fw-semibold text-dark">1 hari</span>
+                                        <span id="label-durasi" class="fw-semibold text-dark">1 hari (24 jam)</span>
                                     </div>
                                 @endif
                                 <div class="d-flex justify-content-between align-items-center {{ $adaItemSewa ? 'pt-2 border-top' : '' }}">

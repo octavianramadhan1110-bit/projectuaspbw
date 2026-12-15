@@ -1,116 +1,133 @@
 @extends('layouts.kasir')
 
-@section('title', 'Struk Transaksi ' . $booking->code . ' - WB Adventure')
-@section('page-title', 'Struk Transaksi')
+@section('title', 'Struk Thermal ' . $booking->code . ' - WB Adventure')
+@section('page-title', 'Struk Transaksi (Thermal 58mm)')
 
 @php
-    $totalPaid = (int) $payments->sum('amount');
+    $totalPaid    = (int) $payments->sum('amount');
     $totalPenalty = (int) $penalties->sum('amount');
-    $grandTotal = (int) $booking->total_price + $totalPenalty;
-    $remaining = max(0, $grandTotal - $totalPaid);
+    $grandTotal   = (int) $booking->total_price + $totalPenalty;
+    $remaining    = max(0, $grandTotal - $totalPaid);
+    $isSaleOnly   = $items->isNotEmpty() && $items->every(fn ($i) => ($i->type ?? 'sewa') === 'jual');
 @endphp
 
 @section('content')
+{{-- Baris Kontrol Layar (Disembunyikan Otomatis Saat Cetak Thermal) --}}
 <div class="d-flex justify-content-between align-items-center mb-3 no-print">
     <a href="{{ route('kasir.transactions.show', $booking->id) }}" class="btn btn-sm btn-outline-secondary rounded-pill px-3">
-        <i class="bi bi-arrow-left me-1"></i> Kembali ke Detail Transaksi
+        <i class="bi bi-arrow-left me-1"></i> Kembali ke Detail
     </a>
     <button type="button" class="btn btn-sm btn-wb rounded-pill px-4 fw-semibold" data-print-receipt>
-        <i class="bi bi-printer me-1"></i> Cetak Struk
+        <i class="bi bi-printer me-1"></i> Cetak Struk Thermal
     </button>
 </div>
 
-<div class="card-clean p-4 mx-auto receipt-paper">
-    <div class="text-center border-bottom pb-3 mb-3">
-        <h5 class="font-display fw-bold mb-1">{{ $operational['nama_toko'] ?? 'WB Adventure Outdoor Rental' }}</h5>
-        <div class="text-muted small">{{ $operational['alamat_basecamp'] ?? 'Basecamp WB Adventure' }}</div>
-        <div class="text-muted fs-xs">
-            WhatsApp: {{ $waDisplay }} | Jam Operasional: {{ $operational['jam_operasional'] ?? '08.00 - 21.00 WIB' }}
-        </div>
+{{-- Wadah Struk Printer Thermal 58mm/80mm --}}
+<div class="receipt-thermal-paper mx-auto">
+    {{-- Header Toko --}}
+    <div class="text-center">
+        <div class="receipt-store-title">{{ strtoupper($operational['nama_toko'] ?? 'WB ADVENTURE') }}</div>
+        <div>{{ $operational['alamat_basecamp'] ?? 'Basecamp WB Adventure Subang' }}</div>
+        <div>WA: {{ $waDisplay }}</div>
+        <div>Buka: {{ $operational['jam_operasional'] ?? '08.00 - 21.00 WIB' }}</div>
     </div>
 
-    <div class="row g-2 small mb-3 p-3 receipt-meta-box">
-        <div class="col-sm-6">
-            <div><span class="text-muted">Kode Booking:</span> <strong>{{ $booking->code }}</strong></div>
-            <div><span class="text-muted">Pelanggan:</span> <strong>{{ $booking->customer_name }}</strong></div>
-            <div><span class="text-muted">No. HP:</span> {{ $booking->customer_phone ?: '-' }}</div>
-        </div>
-        <div class="col-sm-6 text-sm-end">
-            <div><span class="text-muted">Tanggal Ambil:</span> {{ \Carbon\Carbon::parse($booking->start_date)->format('d M Y') }}</div>
-            <div><span class="text-muted">Tanggal Kembali:</span> {{ \Carbon\Carbon::parse($booking->end_date)->format('d M Y') }}</div>
-            <div><span class="text-muted">Durasi:</span> {{ $booking->total_days }} hari | Status: <strong class="text-uppercase">{{ $booking->status }}</strong></div>
-        </div>
+    <div class="receipt-divider"></div>
+
+    {{-- Meta Transaksi --}}
+    <div class="receipt-meta-lines">
+        <div class="receipt-row"><span>No. Struk</span><strong>{{ $booking->code }}</strong></div>
+        <div class="receipt-row"><span>Cetak</span><span>{{ now()->format('d/m/y H:i') }}</span></div>
+        <div class="receipt-row"><span>Kasir</span><span>{{ Auth::user()->name ?? 'Kasir' }}</span></div>
+        <div class="receipt-row"><span>Pelanggan</span><span>{{ $booking->customer_name }}</span></div>
+        @if (!empty($booking->customer_phone))
+            <div class="receipt-row"><span>No. HP</span><span>{{ $booking->customer_phone }}</span></div>
+        @endif
+        @if ($isSaleOnly)
+            <div class="receipt-row"><span>Tipe</span><strong>BELI PUTUS</strong></div>
+            <div class="receipt-row"><span>Tgl Ambil</span><span>{{ \Carbon\Carbon::parse($booking->start_date)->format('d/m/Y') }}</span></div>
+        @else
+            <div class="receipt-row"><span>Ambil</span><span>{{ \Carbon\Carbon::parse($booking->start_date)->format('d/m/Y') }}</span></div>
+            <div class="receipt-row"><span>Kembali</span><span>{{ \Carbon\Carbon::parse($booking->end_date)->format('d/m/Y') }} ({{ $booking->total_days }} hr)</span></div>
+        @endif
+        <div class="receipt-row"><span>Status</span><strong class="text-uppercase">{{ $booking->status }}</strong></div>
     </div>
 
-    <div class="table-responsive mb-3">
-        <table class="table table-sm align-middle">
-            <thead class="table-light">
-                <tr class="small text-muted">
-                    <th>Perlengkapan</th>
-                    <th class="text-center">Qty</th>
-                    <th class="text-end">Harga / Hari</th>
-                    <th class="text-end">Subtotal</th>
-                </tr>
-            </thead>
-            <tbody class="small">
-                @foreach ($items as $item)
-                    <tr>
-                        <td>{{ $item->equipment_name }}</td>
-                        <td class="text-center">{{ $item->qty }}</td>
-                        <td class="text-end">Rp {{ number_format($item->price_per_day, 0, ',', '.') }}</td>
-                        <td class="text-end">Rp {{ number_format($item->subtotal, 0, ',', '.') }}</td>
-                    </tr>
-                @endforeach
-            </tbody>
-        </table>
+    <div class="receipt-divider"></div>
+
+    {{-- Daftar Item Format Ringkas Thermal --}}
+    <div class="receipt-items">
+        @foreach ($items as $item)
+            @php $isSaleItem = ($item->type ?? 'sewa') === 'jual'; @endphp
+            <div class="receipt-item-block">
+                <div class="receipt-item-name">
+                    {{ $item->equipment_name }}{{ $isSaleItem ? ' [BELI]' : '' }}
+                </div>
+                <div class="receipt-row">
+                    <span>
+                        {{ $item->qty }} x Rp {{ number_format($item->price_per_day, 0, ',', '.') }}{{ $isSaleItem ? '' : ' x ' . $booking->total_days . 'hr' }}
+                    </span>
+                    <span>Rp {{ number_format($item->subtotal, 0, ',', '.') }}</span>
+                </div>
+            </div>
+        @endforeach
     </div>
 
+    {{-- Rincian Denda (Jika Ada) --}}
     @if ($penalties->isNotEmpty())
-        <div class="mb-3">
-            <h6 class="fw-bold fs-xs text-uppercase text-danger mb-2">Rincian Denda</h6>
-            <table class="table table-sm mb-0 small">
-                <tbody>
-                    @foreach ($penalties as $pen)
-                        <tr>
-                            <td class="text-capitalize">{{ $pen->type }} &mdash; {{ $pen->note }}</td>
-                            <td class="text-end text-danger fw-semibold">Rp {{ number_format($pen->amount, 0, ',', '.') }}</td>
-                        </tr>
-                    @endforeach
-                </tbody>
-            </table>
-        </div>
+        <div class="receipt-divider"></div>
+        <div class="receipt-section-title">RINCIAN DENDA</div>
+        @foreach ($penalties as $pen)
+            <div class="receipt-item-block">
+                <div class="receipt-row">
+                    <span class="text-uppercase">{{ $pen->type }}</span>
+                    <span>Rp {{ number_format($pen->amount, 0, ',', '.') }}</span>
+                </div>
+                @if (!empty($pen->note))
+                    <div class="receipt-item-sub">{{ $pen->note }}</div>
+                @endif
+            </div>
+        @endforeach
     @endif
 
-    <div class="border-top pt-3 small">
-        <div class="d-flex justify-content-between mb-1">
-            <span class="text-muted">Subtotal Sewa ({{ $booking->total_days }} hari)</span>
+    <div class="receipt-divider"></div>
+
+    {{-- Ringkasan Total Pembayaran --}}
+    <div class="receipt-totals">
+        <div class="receipt-row">
+            <span>{{ $isSaleOnly ? 'Subtotal' : 'Sewa (' . $booking->total_days . ' hr)' }}</span>
             <span>Rp {{ number_format($booking->total_price, 0, ',', '.') }}</span>
         </div>
         @if ($totalPenalty > 0)
-            <div class="d-flex justify-content-between mb-1">
-                <span class="text-muted">Total Denda</span>
-                <span class="text-danger">Rp {{ number_format($totalPenalty, 0, ',', '.') }}</span>
+            <div class="receipt-row">
+                <span>Total Denda</span>
+                <span>Rp {{ number_format($totalPenalty, 0, ',', '.') }}</span>
             </div>
         @endif
-        <div class="d-flex justify-content-between fw-bold fs-6 border-top pt-2 mt-2">
-            <span>Total Tagihan</span>
+        <div class="receipt-row receipt-grand-total">
+            <span>TOTAL</span>
             <span>Rp {{ number_format($grandTotal, 0, ',', '.') }}</span>
         </div>
-        <div class="d-flex justify-content-between mt-1">
-            <span class="text-muted">Pembayaran Terverifikasi</span>
-            <span class="text-wb-green fw-semibold">Rp {{ number_format($totalPaid, 0, ',', '.') }}</span>
+        <div class="receipt-row">
+            <span>Dibayar</span>
+            <span>Rp {{ number_format($totalPaid, 0, ',', '.') }}</span>
         </div>
-        <div class="d-flex justify-content-between mt-1">
-            <span class="text-muted">Sisa / Kekurangan</span>
-            <span class="fw-bold {{ $remaining > 0 ? 'text-danger' : 'text-wb-green' }}">
-                Rp {{ number_format($remaining, 0, ',', '.') }}
-            </span>
+        <div class="receipt-row receipt-status-pay">
+            <span>{{ $remaining > 0 ? 'SISA BAYAR' : 'STATUS BAYAR' }}</span>
+            <strong>{{ $remaining > 0 ? 'Rp ' . number_format($remaining, 0, ',', '.') : 'LUNAS' }}</strong>
         </div>
     </div>
 
-    <div class="border-top mt-4 pt-3 text-center text-muted fs-xs">
-        <div>Syarat jaminan pengambilan: {{ $operational['syarat_jaminan'] ?? 'KTP Asli' }}.</div>
-        <div>Terima kasih telah menyewa di {{ $operational['nama_toko'] ?? 'WB Adventure' }}. Dicetak oleh {{ Auth::user()->name ?? 'Kasir' }} pada {{ now()->format('d M Y H:i') }}.</div>
+    <div class="receipt-divider"></div>
+
+    {{-- Footer Struk --}}
+    <div class="text-center receipt-footer">
+        @if (!$isSaleOnly)
+            <div>Jaminan: {{ $operational['syarat_jaminan'] ?? 'KTP Asli' }}</div>
+            <div>Hitungan sewa per 24 jam penuh.</div>
+        @endif
+        <div class="mt-1">Terima kasih telah berbelanja</div>
+        <div>di {{ $operational['nama_toko'] ?? 'WB Adventure' }}!</div>
     </div>
 </div>
 @endsection

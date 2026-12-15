@@ -15,6 +15,15 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
+/**
+ * KasirDashboardController
+ * Menangani operasional harian role Kasir:
+ * - Ringkasan dashboard operasional & daftar transaksi
+ * - Verifikasi bukti pembayaran pelanggan & pencatatan pembayaran manual (counter/WA)
+ * - Input booking manual (terdaftar/walk-in) lengkap dengan janji jam pengambilan
+ * - Serah terima alat (dengan stempel waktu aktual) & pengembalian berbasis blok 24 jam
+ * - Cetak struk thermal 58mm/80mm
+ */
 class KasirDashboardController extends Controller
 {
     public function index()
@@ -40,7 +49,7 @@ class KasirDashboardController extends Controller
 
         $overdueCount = $bookingsWithMeta
             ->whereIn('status', ['ongoing', 'diambil'])
-            ->filter(fn ($b) => !$b->is_sale_only && Setting::calculateLateDays($b->end_date) > 0)
+            ->filter(fn ($b) => !$b->is_sale_only && $this->calculate24HourLateDays($b) > 0)
             ->count();
 
         $operational        = Setting::operationalInfo();
@@ -136,7 +145,8 @@ class KasirDashboardController extends Controller
 
         $isSaleOnly  = $items->isNotEmpty() && $items->every(fn ($i) => ($i->type ?? 'sewa') === Equipment::TYPE_JUAL);
         $rentalPrice = (int) $items->where('type', '!=', Equipment::TYPE_JUAL)->sum('subtotal');
-        $lateDays    = $isSaleOnly ? 0 : Setting::calculateLateDays($booking->end_date);
+        // Hitung keterlambatan berbasis blok 24 jam penuh (menggunakan jam serah terima aktual / janji jam ambil)
+        $lateDays    = $isSaleOnly ? 0 : $this->calculate24HourLateDays($booking);
         $autoLateFee = $isSaleOnly ? 0 : Setting::calculateLateFee($rentalPrice, (int) $booking->total_days, $lateDays);
         $operational = Setting::operationalInfo();
         $customerCancelCount = DB::table('bookings')
@@ -349,8 +359,10 @@ class KasirDashboardController extends Controller
         $alamatKtp   = trim((string) ($validated['alamat_ktp'] ?? ''));
         $kondisi     = trim((string) ($validated['catatan_kondisi'] ?? ''));
 
+        // Catat stempel waktu serah terima aktual [Serah Terima - dd/mm/YYYY HH:ii] sebagai acuan batas 24 jam
         $stampParts = [
-            '[Serah Terima Kasir ' . Auth::user()->name . ' - ' . now()->format('d/m/Y H:i') . '] Jaminan diterima: ' . $jaminanDiterima
+            '[Serah Terima - ' . now()->format('d/m/Y H:i') . '] Kasir: ' . Auth::user()->name
+            . ' | Jaminan diterima: ' . $jaminanDiterima
             . ($noIdentitas !== '' ? ' (' . $noIdentitas . ')' : ''),
         ];
         if ($alamatKtp !== '') {
@@ -612,6 +624,7 @@ class KasirDashboardController extends Controller
             'walkin_phone'  => ['required_if:customer_mode,walkin', 'nullable', 'string', 'max:20'],
             'start_date'    => ['required', 'date'],
             'end_date'      => ['required', 'date', 'after_or_equal:start_date'],
+            'jam_sewa'      => ['nullable', 'date_format:H:i'],
             'jaminan'       => ['nullable', 'string', 'max:100'],
             'catatan'       => ['nullable', 'string', 'max:300'],
             'paid_amount'   => ['nullable', 'integer', 'min:0'],
@@ -633,9 +646,13 @@ class KasirDashboardController extends Controller
 
         $startDate = Carbon::parse($validated['start_date'])->toDateString();
         $endDate   = Carbon::parse($validated['end_date'])->toDateString();
-        $totalDays = max(1, Carbon::parse($startDate)->diffInDays(Carbon::parse($endDate)));
+        $jamSewa   = (string) ($validated['jam_sewa'] ?: '09:00');
+        // Hitung durasi sewa per blok 24 jam penuh berdasarkan janji jam pengambilan
+        $startAt   = Carbon::parse($startDate . ' ' . $jamSewa);
+        $endAt     = Carbon::parse($endDate . ' ' . $jamSewa);
+        $totalDays = max(1, (int) ceil(max(24, $startAt->diffInHours($endAt)) / 24));
 
-        $bookingId = DB::transaction(function () use ($validated, $selectedItems, $startDate, $endDate, $totalDays) {
+        $bookingId = DB::transaction(function () use ($validated, $selectedItems, $startDate, $endDate, $jamSewa, $totalDays) {
             if ($validated['customer_mode'] === 'walkin') {
                 $slugPhone = preg_replace('/\D+/', '', (string) $validated['walkin_phone']) ?: Str::random(6);
                 $walkinEmail = 'walkin.' . $slugPhone . '@wbadventure.local';
@@ -699,7 +716,7 @@ class KasirDashboardController extends Controller
                 ? (trim((string) ($validated['jaminan'] ?? '')) ?: 'KTP Asli')
                 : 'Tanpa Jaminan (Sale Only)';
 
-            $notes = 'Input Manual Kasir (' . Auth::user()->name . ') | Jaminan: ' . $jaminan;
+            $notes = 'Input Manual Kasir (' . Auth::user()->name . ') | Jam Ambil: ' . $jamSewa . ' | Jaminan: ' . $jaminan;
             if (!empty($validated['catatan'])) {
                 $notes .= ' | Catatan: ' . trim($validated['catatan']);
             }
@@ -792,7 +809,8 @@ class KasirDashboardController extends Controller
                 $rentalPrice = (int) $bItems->where('type', '!=', Equipment::TYPE_JUAL)->sum('subtotal');
                 $baseAmount  = $rentalPrice > 0 ? $rentalPrice : (int) $b->total_price;
 
-                $b->late_days      = Setting::calculateLateDays($b->end_date);
+                // Hitung keterlambatan per blok 24 jam penuh sejak jam serah terima / jam ambil
+                $b->late_days      = $this->calculate24HourLateDays($b);
                 $b->auto_late_fee  = Setting::calculateLateFee($baseAmount, (int) $b->total_days, $b->late_days);
                 $b->paid_amount    = $paid;
                 $b->remaining_sewa = max(0, (int) $b->total_price - $paid);
@@ -838,7 +856,8 @@ class KasirDashboardController extends Controller
             ->sum('subtotal');
         $baseAmount  = $rentalPrice > 0 ? $rentalPrice : (int) $booking->total_price;
 
-        $lateDays        = Setting::calculateLateDays($booking->end_date);
+        // Hitung hari keterlambatan berbasis blok 24 jam penuh
+        $lateDays        = $this->calculate24HourLateDays($booking);
         $dendaTelat      = $request->filled('denda_telat')
             ? (int) $validated['denda_telat']
             : Setting::calculateLateFee($baseAmount, (int) $booking->total_days, $lateDays);
@@ -990,6 +1009,44 @@ class KasirDashboardController extends Controller
 
             return $b;
         });
+    }
+
+    /**
+     * Menghitung keterlambatan pengembalian alat berdasarkan blok 24 jam penuh.
+     *
+     * Aturan bisnis:
+     * - Batas kembali = (start_date + jam aktual [Serah Terima ...] atau fallback Jam Ambil: HH:ii, default 09:00) + (total_days * 24 jam).
+     * - Selama waktu sekarang <= batas kembali, keterlambatan = 0 hari.
+     * - Jika melewati batas jam tersebut, keterlambatan dihitung per blok 24 jam dibulatkan ke atas (ceil).
+     */
+    private function calculate24HourLateDays(object $booking): int
+    {
+        if (empty($booking->start_date)) {
+            return 0;
+        }
+
+        $rawNotes   = (string) ($booking->notes ?? '');
+        $pickupTime = '09:00';
+
+        // Prioritas 1: jam aktual dari stempel serah terima kasir [Serah Terima ... - dd/mm/YYYY HH:ii]
+        if (preg_match('/\[Serah Terima[^\]]*?-\s*\d{2}\/\d{2}\/\d{4}\s+(\d{2}:\d{2})\]/i', $rawNotes, $match)) {
+            $pickupTime = $match[1];
+        } elseif (preg_match('/Jam Ambil:\s*(\d{2}:\d{2})/i', $rawNotes, $match)) {
+            // Prioritas 2: janji jam pengambilan dari form booking pelanggan / kasir
+            $pickupTime = $match[1];
+        }
+
+        $startDate = Carbon::parse($booking->start_date)->toDateString();
+        $totalDays = max(1, (int) ($booking->total_days ?? 1));
+        $deadline  = Carbon::parse($startDate . ' ' . $pickupTime)->addHours($totalDays * 24);
+
+        if (now()->lte($deadline)) {
+            return 0;
+        }
+
+        $lateMinutes = $deadline->diffInMinutes(now());
+
+        return max(1, (int) ceil($lateMinutes / (24 * 60)));
     }
 
     /**

@@ -253,7 +253,7 @@ h6,
             rgba(21, 41, 27, 0.72) 25%,
             rgba(21, 41, 27, 0.15) 70%
         ),
-        url('../images/gambar-hero.jpg');
+        url('../../images/gambar-hero.jpg');
     background-size: cover;
     background-position: center bottom;
     min-height: 72vh;
@@ -555,7 +555,7 @@ h6,
             rgba(21, 41, 27, 0.18) 74%,
             rgba(21, 41, 27, 0.04) 100%
         ),
-        url('../images/gambar-hero.jpg');
+        url('../../images/gambar-hero.jpg');
     background-size: cover;
     background-position: center bottom;
 }
@@ -978,7 +978,7 @@ h6,
                 rgba(21, 41, 27, 0.56) 65%,
                 rgba(21, 41, 27, 0.45) 100%
             ),
-            url('../images/gambar-hero.jpg');
+            url('../../images/gambar-hero.jpg');
         background-size: cover;
         background-position: center bottom;
     }
@@ -1022,13 +1022,13 @@ h6,
 .auth-banner-login {
     background-image:
         linear-gradient(180deg, rgba(15, 28, 19, 0.05) 45%, rgba(15, 28, 19, 0.78) 100%),
-        url('../images/form/login.jpg');
+        url('../../images/form/login.jpg');
 }
 
 .auth-banner-register {
     background-image:
         linear-gradient(180deg, rgba(15, 28, 19, 0.05) 45%, rgba(15, 28, 19, 0.78) 100%),
-        url('../images/form/register.jpg');
+        url('../../images/form/register.jpg');
 }
 
 .auth-banner-title {

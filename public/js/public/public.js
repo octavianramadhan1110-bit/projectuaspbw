@@ -329,7 +329,8 @@ function initCustomerBookingActions() {
 }
 
 /**
- * Mengatur kalkulasi durasi, subtotal, dan sinkronisasi qty keranjang di halaman /booking.
+ * Mengatur kalkulasi durasi berbasis blok 24 jam penuh, subtotal item (sewa vs beli putus),
+ * pembaruan batas waktu pengembalian secara real-time, serta sinkronisasi qty keranjang.
  */
 function initCustomerCartPage() {
     const container = document.getElementById('cart-page-container');
@@ -339,34 +340,56 @@ function initCustomerCartPage() {
     const csrfToken = container.dataset.csrfToken || '';
     const tglSewaEl = document.getElementById('tgl_sewa');
     const tglKembaliEl = document.getElementById('tgl_kembali');
+    const jamSewaEl = document.getElementById('jam_sewa');
+    const infoBatasEl = document.getElementById('info-batas-kembali');
     const totalEl = document.getElementById('total-harga');
     const labelDurasi = document.getElementById('label-durasi');
     const barisItems = document.querySelectorAll('.baris-keranjang');
 
+    const namaBulan = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+
+    /**
+     * Memastikan tanggal kembali minimal H+1 dari tanggal ambil agar durasi minimal 1 blok 24 jam.
+     */
     function sinkronBatasTanggal() {
         if (!tglSewaEl || !tglKembaliEl || !tglSewaEl.value) return;
-        const ambil = new Date(tglSewaEl.value);
+        const ambil = new Date(tglSewaEl.value + 'T00:00:00');
         ambil.setDate(ambil.getDate() + 1);
-        const minKembali = ambil.toISOString().split('T')[0];
+        const yyyy = ambil.getFullYear();
+        const mm = String(ambil.getMonth() + 1).padStart(2, '0');
+        const dd = String(ambil.getDate()).padStart(2, '0');
+        const minKembali = `${yyyy}-${mm}-${dd}`;
         tglKembaliEl.min = minKembali;
         if (tglKembaliEl.value < minKembali) {
             tglKembaliEl.value = minKembali;
         }
     }
 
+    /**
+     * Menghitung durasi sewa per blok 24 jam penuh, info batas kembali, dan subtotal keranjang.
+     */
     function hitungKeranjang() {
         sinkronBatasTanggal();
 
         let durasi = 1;
-        if (tglSewaEl && tglKembaliEl) {
-            const d1 = new Date(tglSewaEl.value);
-            const d2 = new Date(tglKembaliEl.value);
-            const diff = Math.ceil((d2 - d1) / (1000 * 60 * 60 * 24));
-            durasi = diff > 0 ? diff : 1;
+        const jamAmbil = (jamSewaEl && jamSewaEl.value) ? jamSewaEl.value : '09:00';
+
+        if (tglSewaEl && tglKembaliEl && tglSewaEl.value && tglKembaliEl.value) {
+            const startDt = new Date(`${tglSewaEl.value}T${jamAmbil}:00`);
+            const endDt = new Date(`${tglKembaliEl.value}T${jamAmbil}:00`);
+            const selisihJam = (endDt - startDt) / (1000 * 60 * 60);
+            durasi = Math.max(1, Math.ceil(selisihJam / 24));
+
+            if (infoBatasEl && !Number.isNaN(startDt.getTime())) {
+                const batasKembali = new Date(startDt.getTime() + durasi * 24 * 60 * 60 * 1000);
+                const tglText = `${String(batasKembali.getDate()).padStart(2, '0')} ${namaBulan[batasKembali.getMonth()]} ${batasKembali.getFullYear()}`;
+                const jamText = `${String(batasKembali.getHours()).padStart(2, '0')}:${String(batasKembali.getMinutes()).padStart(2, '0')}`;
+                infoBatasEl.textContent = `Hitungan 1 hari = 24 jam penuh. Durasi ${durasi} hari (${durasi * 24} jam) — batas kembali: ${tglText} pukul ${jamText} WIB.`;
+            }
         }
 
         if (labelDurasi) {
-            labelDurasi.textContent = durasi + ' hari';
+            labelDurasi.textContent = `${durasi} hari (${durasi * 24} jam)`;
         }
 
         let grandTotal = 0;
@@ -377,6 +400,7 @@ function initCustomerCartPage() {
             const tipe = (baris.dataset.tipe || 'sewa').toLowerCase();
             const qty = Math.max(1, parseInt(baris.dataset.qty, 10) || 1);
 
+            // Item sewa dikali durasi hari (24 jam/hari), item beli putus dibayar sekali
             const subtotal = tipe === 'sewa' ? harga * qty * durasi : harga * qty;
             baris.querySelector('.subtotal-baris').textContent = 'Rp ' + subtotal.toLocaleString('id-ID');
             grandTotal += subtotal;
@@ -429,6 +453,10 @@ function initCustomerCartPage() {
 
     if (tglSewaEl) tglSewaEl.addEventListener('change', hitungKeranjang);
     if (tglKembaliEl) tglKembaliEl.addEventListener('change', hitungKeranjang);
+    if (jamSewaEl) {
+        jamSewaEl.addEventListener('change', hitungKeranjang);
+        jamSewaEl.addEventListener('input', hitungKeranjang);
+    }
 
     hitungKeranjang();
 }

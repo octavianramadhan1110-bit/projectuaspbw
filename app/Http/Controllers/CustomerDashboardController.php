@@ -13,6 +13,14 @@ use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
+/**
+ * CustomerDashboardController
+ * Menangani seluruh fitur role Pelanggan:
+ * - Dashboard riwayat sewa & pembaruan profil
+ * - Keranjang belanja session (sync AJAX, tambah, hapus)
+ * - Checkout pesanan (pembedaan Sewa per 24 jam vs Beli Putus, anti-spam pending/cancel)
+ * - Upload, edit, dan hapus bukti pembayaran (pending) serta edit/pembatalan booking
+ */
 class CustomerDashboardController extends Controller
 {
     public function index()
@@ -232,6 +240,12 @@ class CustomerDashboardController extends Controller
         return redirect()->route('customer.booking')->with('success', 'Item dihapus dari keranjang.');
     }
 
+    /**
+     * Memproses checkout keranjang pelanggan menjadi data booking di database.
+     * - Memisahkan validasi & kalkulasi antara item Sewa (per blok 24 jam) vs Beli Putus (1x bayar).
+     * - Menyimpan janji jam pengambilan (Jam Ambil: HH:ii) ke kolom notes sebagai acuan batas 24 jam.
+     * - Menerapkan perlindungan anti-spam (maks. 2 pesanan pending & maks. 3 pembatalan per hari).
+     */
     public function storeBooking(Request $request)
     {
         $keranjang = session()->get('keranjang', []);
@@ -241,6 +255,7 @@ class CustomerDashboardController extends Controller
                 ->withErrors(['keranjang' => 'Keranjang masih kosong. Pilih alat terlebih dahulu.']);
         }
 
+        // Cek apakah keranjang memuat minimal 1 item sewa (bukan murni beli putus)
         $adaItemSewa = collect($keranjang)->contains(
             fn ($item) => $this->normalizeItemType((string) ($item['tipe'] ?? 'sewa')) === Equipment::TYPE_SEWA
         );
@@ -249,27 +264,38 @@ class CustomerDashboardController extends Controller
             $request->validate([
                 'tanggal_sewa'    => ['required', 'date', 'after_or_equal:today'],
                 'tanggal_kembali' => ['required', 'date', 'after:tanggal_sewa'],
+                'jam_sewa'        => ['required', 'date_format:H:i'],
                 'jaminan'         => ['required', 'string', 'max:100'],
                 'catatan'         => ['nullable', 'string', 'max:500'],
             ], [
                 'tanggal_sewa.after_or_equal' => 'Tanggal ambil tidak boleh sebelum hari ini.',
                 'tanggal_kembali.after'       => 'Tanggal kembali minimal 1 hari setelah tanggal ambil.',
+                'jam_sewa.required'           => 'Janji jam pengambilan wajib diisi.',
+                'jam_sewa.date_format'        => 'Format jam pengambilan harus HH:MM (contoh: 09:00).',
             ]);
 
             $startDate = Carbon::parse($request->tanggal_sewa)->toDateString();
             $endDate   = Carbon::parse($request->tanggal_kembali)->toDateString();
-            $totalDays = max(1, Carbon::parse($startDate)->diffInDays(Carbon::parse($endDate)));
+            $jamSewa   = (string) $request->input('jam_sewa', '09:00');
+            // Hitung durasi berdasarkan selisih blok 24 jam penuh sejak jam pengambilan
+            $startAt   = Carbon::parse($startDate . ' ' . $jamSewa);
+            $endAt     = Carbon::parse($endDate . ' ' . $jamSewa);
+            $totalDays = max(1, (int) ceil(max(24, $startAt->diffInHours($endAt)) / 24));
             $jaminan   = $request->jaminan;
         } else {
             $request->validate([
                 'tanggal_sewa' => ['nullable', 'date', 'after_or_equal:today'],
+                'jam_sewa'     => ['nullable', 'date_format:H:i'],
                 'catatan'      => ['nullable', 'string', 'max:500'],
+            ], [
+                'jam_sewa.date_format' => 'Format jam pengambilan harus HH:MM (contoh: 09:00).',
             ]);
 
             $startDate = $request->filled('tanggal_sewa')
                 ? Carbon::parse($request->tanggal_sewa)->toDateString()
                 : now()->toDateString();
             $endDate   = Carbon::parse($startDate)->addDay()->toDateString();
+            $jamSewa   = (string) ($request->input('jam_sewa') ?: '09:00');
             $totalDays = 1;
             $jaminan   = 'Pembelian Item (Sale Only)';
         }
@@ -301,7 +327,7 @@ class CustomerDashboardController extends Controller
             );
         }
 
-        $bookingId = DB::transaction(function () use ($keranjang, $user, $startDate, $endDate, $totalDays, $jaminan, $request) {
+        $bookingId = DB::transaction(function () use ($keranjang, $user, $startDate, $endDate, $jamSewa, $totalDays, $jaminan, $request) {
             $preparedItems = [];
             $totalPrice    = 0;
 
@@ -363,10 +389,15 @@ class CustomerDashboardController extends Controller
 
             $code = 'WB-' . now()->format('Ymd') . '-' . strtoupper(Str::random(4));
 
-            $notes = 'Jaminan: ' . $jaminan;
+            // Gabungkan jam ambil, jaminan, dan catatan tambahan ke kolom notes tanpa mengubah migrasi
+            $noteParts = [
+                'Jam Ambil: ' . $jamSewa,
+                'Jaminan: ' . $jaminan,
+            ];
             if ($request->filled('catatan')) {
-                $notes .= ' | Catatan: ' . trim($request->catatan);
+                $noteParts[] = 'Catatan: ' . trim($request->catatan);
             }
+            $notes = implode(' | ', $noteParts);
 
             $id = DB::table('bookings')->insertGetId([
                 'code'        => $code,
@@ -764,7 +795,7 @@ class CustomerDashboardController extends Controller
                 return $eq;
             });
 
-        [$jaminanValue, $catatanValue] = $this->parseBookingNotes((string) ($booking->notes ?? ''));
+        [$jaminanValue, $catatanValue, $jamSewaValue] = $this->parseBookingNotes((string) ($booking->notes ?? ''));
         $operational = Setting::operationalInfo();
 
         return view('customer.booking-edit', compact(
@@ -774,10 +805,14 @@ class CustomerDashboardController extends Controller
             'currentQtyMap',
             'jaminanValue',
             'catatanValue',
+            'jamSewaValue',
             'operational'
         ));
     }
 
+    /**
+     * Memperbarui jadwal, jam pengambilan, jaminan, dan daftar unit pada pesanan berstatus Menunggu Pembayaran.
+     */
     public function updateBooking(Request $request, int $id)
     {
         $booking = $this->findOwnedBookingOrFail($id);
@@ -790,6 +825,7 @@ class CustomerDashboardController extends Controller
         $validated = $request->validate([
             'tanggal_sewa'    => ['required', 'date', 'after_or_equal:today'],
             'tanggal_kembali' => ['required', 'date', 'after:tanggal_sewa'],
+            'jam_sewa'        => ['nullable', 'date_format:H:i'],
             'jaminan'         => ['required', 'string', 'max:100'],
             'catatan'         => ['nullable', 'string', 'max:500'],
             'items'           => ['required', 'array'],
@@ -797,6 +833,7 @@ class CustomerDashboardController extends Controller
         ], [
             'tanggal_sewa.after_or_equal' => 'Tanggal ambil tidak boleh sebelum hari ini.',
             'tanggal_kembali.after'       => 'Tanggal kembali minimal 1 hari setelah tanggal ambil.',
+            'jam_sewa.date_format'        => 'Format jam pengambilan harus HH:MM (contoh: 09:00).',
         ]);
 
         $selectedItems = collect($validated['items'])
@@ -807,14 +844,23 @@ class CustomerDashboardController extends Controller
             return back()->withInput()->with('error', 'Pilih minimal 1 unit alat untuk menyimpan perubahan pesanan.');
         }
 
+        [, , $existingJamSewa] = $this->parseBookingNotes((string) ($booking->notes ?? ''));
+        $jamSewa   = (string) ($validated['jam_sewa'] ?? $existingJamSewa ?: '09:00');
         $startDate = Carbon::parse($validated['tanggal_sewa'])->toDateString();
         $endDate   = Carbon::parse($validated['tanggal_kembali'])->toDateString();
-        $totalDays = max(1, Carbon::parse($startDate)->diffInDays(Carbon::parse($endDate)));
+        // Hitung durasi sewa berbasis blok 24 jam penuh
+        $startAt   = Carbon::parse($startDate . ' ' . $jamSewa);
+        $endAt     = Carbon::parse($endDate . ' ' . $jamSewa);
+        $totalDays = max(1, (int) ceil(max(24, $startAt->diffInHours($endAt)) / 24));
 
-        $notes = 'Jaminan: ' . trim($validated['jaminan']);
+        $noteParts = [
+            'Jam Ambil: ' . $jamSewa,
+            'Jaminan: ' . trim($validated['jaminan']),
+        ];
         if (!empty($validated['catatan'])) {
-            $notes .= ' | Catatan: ' . trim($validated['catatan']);
+            $noteParts[] = 'Catatan: ' . trim($validated['catatan']);
         }
+        $notes = implode(' | ', $noteParts);
 
         DB::transaction(function () use ($booking, $selectedItems, $startDate, $endDate, $totalDays, $notes) {
             $locked = DB::table('bookings')->where('id', $booking->id)->lockForUpdate()->first();
@@ -934,10 +980,14 @@ class CustomerDashboardController extends Controller
             && !$this->hasActivePayment((int) $booking->id);
     }
 
+    /**
+     * Memecah kolom bookings.notes terstruktur menjadi [jaminan, catatan, jam_ambil].
+     */
     private function parseBookingNotes(string $notes): array
     {
         $jaminan = '';
         $catatan = '';
+        $jamAmbil = '09:00';
 
         foreach (explode('|', $notes) as $part) {
             $trimmed = trim($part);
@@ -945,10 +995,15 @@ class CustomerDashboardController extends Controller
                 $jaminan = trim(Str::after($trimmed, 'Jaminan:'));
             } elseif (Str::startsWith($trimmed, 'Catatan:')) {
                 $catatan = trim(Str::after($trimmed, 'Catatan:'));
+            } elseif (Str::startsWith($trimmed, 'Jam Ambil:')) {
+                $parsedJam = trim(Str::after($trimmed, 'Jam Ambil:'));
+                if (preg_match('/^\d{2}:\d{2}$/', $parsedJam)) {
+                    $jamAmbil = $parsedJam;
+                }
             }
         }
 
-        return [$jaminan ?: 'KTP Asli', $catatan];
+        return [$jaminan ?: 'KTP Asli', $catatan, $jamAmbil];
     }
 
     private function resolvePaymentSummary($payments, string $bookingStatus = '', int $grandTotal = 0): array

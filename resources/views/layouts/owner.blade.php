@@ -11,7 +11,7 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
     <link rel="stylesheet" href="{{ asset('css/theme.css') }}?v={{ filemtime(public_path('css/theme.css')) }}">
-    <link rel="stylesheet" href="{{ asset('css/owner.css') }}?v={{ filemtime(public_path('css/owner.css')) }}">
+    <link rel="stylesheet" href="{{ asset('css/owner/owner.css') }}?v={{ filemtime(public_path('css/owner/owner.css')) }}">
 </head>
 <body>
 
@@ -114,6 +114,6 @@
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
-<script src="{{ asset('js/owner.js') }}?v={{ filemtime(public_path('js/owner.js')) }}"></script>
+<script src="{{ asset('js/owner/owner.js') }}?v={{ filemtime(public_path('js/owner/owner.js')) }}"></script>
 </body>
 </html>

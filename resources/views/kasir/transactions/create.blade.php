@@ -84,6 +84,14 @@
                     </div>
                 </div>
 
+                {{-- Janji jam pengambilan untuk acuan hitungan 24 jam penuh --}}
+                <div class="mb-3">
+                    <label for="jamSewa" class="form-label small fw-semibold">Janji Jam Pengambilan</label>
+                    <input type="time" name="jam_sewa" id="jamSewa"
+                           value="{{ old('jam_sewa', '09:00') }}" class="form-control form-control-sm" required>
+                    <small class="text-muted fs-xs">Acuan awal batas pengembalian berbasis 24 jam (diperbarui saat serah terima aktual).</small>
+                </div>
+
                 <div class="mb-3">
                     <label for="jaminanInput" class="form-label small fw-semibold">Jaminan Identitas (Alat Sewa)</label>
                     <input type="text" name="jaminan" id="jaminanInput"

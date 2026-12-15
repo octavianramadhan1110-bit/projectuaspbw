@@ -76,6 +76,17 @@
                             </div>
 
                             <div class="mb-3">
+                                <label for="editJamSewa" class="form-label small fw-semibold text-dark">Janji Jam Pengambilan</label>
+                                <input type="time"
+                                       name="jam_sewa"
+                                       id="editJamSewa"
+                                       value="{{ old('jam_sewa', $jamSewaValue ?? '09:00') }}"
+                                       class="form-control form-control-sm"
+                                       required>
+                                <div class="form-text fs-xs">Hitungan sewa berlaku per 24 jam penuh sejak jam pengambilan.</div>
+                            </div>
+
+                            <div class="mb-3">
                                 <label for="editJaminan" class="form-label small fw-semibold text-dark">Jaminan Pengambilan</label>
                                 <input type="text"
                                        name="jaminan"
