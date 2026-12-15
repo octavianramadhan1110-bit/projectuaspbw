@@ -26,6 +26,24 @@
                                 <p class="text-muted small mb-0">Gunakan email dan password yang sudah terdaftar.</p>
                             </div>
 
+                            @if (session('info'))
+                                <div class="alert alert-info border-0 small py-2 mb-3 rounded-3">
+                                    <i class="bi bi-info-circle-fill me-1"></i>{{ session('info') }}
+                                </div>
+                            @endif
+
+                            @if (session('error'))
+                                <div class="alert alert-warning border-0 small py-2 mb-3 rounded-3">
+                                    <i class="bi bi-exclamation-triangle-fill me-1"></i>{{ session('error') }}
+                                </div>
+                            @endif
+
+                            @if (session('success'))
+                                <div class="alert alert-success border-0 small py-2 mb-3 rounded-3">
+                                    <i class="bi bi-check-circle-fill me-1"></i>{{ session('success') }}
+                                </div>
+                            @endif
+
                             <form action="{{ route('login') }}" method="POST" class="auth-input" novalidate>
                                 @csrf
                                 <div class="mb-3">

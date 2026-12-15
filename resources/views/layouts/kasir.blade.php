@@ -72,11 +72,8 @@
                 <h5 class="fw-bold mb-0 text-dark">@yield('page-title', 'Ringkasan Operasional Kasir')</h5>
             </div>
 
-            <div class="d-flex align-items-center gap-3">
-                <span class="text-muted d-none d-sm-inline kasir-topbar-date">
-                    <i class="bi bi-calendar3 me-1"></i>{{ now()->format('d M Y') }}
-                </span>
-                <span class="badge rounded-pill px-3 py-2 bg-wb-green-soft">
+            <div class="d-flex align-items-center">
+                <span class="badge rounded-pill px-3 py-2 bg-wb-green-soft fw-semibold">
                     <i class="bi bi-person-badge me-1"></i> {{ Auth::user()->name ?? 'Kasir' }}
                 </span>
             </div>

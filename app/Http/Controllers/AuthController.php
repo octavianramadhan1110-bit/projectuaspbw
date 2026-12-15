@@ -44,7 +44,7 @@ class AuthController extends Controller
 
         if (!$user) {
             return back()
-                ->withErrors(['email' => 'Email tidak terdaftar atau salah.'])
+                ->withErrors(['email' => 'Email dan Password salah.'])
                 ->withInput($request->only('email'));
         }
 

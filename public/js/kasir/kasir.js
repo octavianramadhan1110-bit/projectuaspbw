@@ -27,10 +27,12 @@ document.addEventListener('DOMContentLoaded', () => {
         const recalcSummary = () => {
             let days = 1;
             if (startDateInput?.value && endDateInput?.value) {
-                const start = new Date(startDateInput.value + 'T00:00:00');
-                const end = new Date(endDateInput.value + 'T00:00:00');
-                const diff = Math.round((end - start) / 86400000);
-                days = Math.max(1, diff > 0 ? diff : 1);
+                const [sy, sm, sd] = startDateInput.value.split('-').map(Number);
+                const [ey, em, ed] = endDateInput.value.split('-').map(Number);
+                const start = new Date(sy, sm - 1, sd, 0, 0, 0);
+                const end = new Date(ey, em - 1, ed, 0, 0, 0);
+                const diffHours = (end.getTime() - start.getTime()) / (1000 * 60 * 60);
+                days = Math.max(1, Math.ceil(diffHours / 24));
             }
 
             let rentalDailyTotal = 0;
@@ -211,6 +213,18 @@ document.addEventListener('DOMContentLoaded', () => {
             if (lateFeeInput) lateFeeInput.value = lateFee;
             if (damageFeeInput) damageFeeInput.value = 0;
             syncModalTotal();
+        });
+    }
+
+    // Modal Lightbox Bukti Pembayaran Kasir
+    const kasirProofModal = document.getElementById('kasirProofLightboxModal');
+    if (kasirProofModal) {
+        kasirProofModal.addEventListener('show.bs.modal', (event) => {
+            const trigger = event.relatedTarget;
+            const img = document.getElementById('kasirProofLightboxImg');
+            if (img && trigger?.dataset?.proofSrc) {
+                img.setAttribute('src', trigger.dataset.proofSrc);
+            }
         });
     }
 

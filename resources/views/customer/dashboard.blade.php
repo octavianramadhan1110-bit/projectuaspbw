@@ -1,4 +1,4 @@
-@extends('layouts.public')
+@extends('layouts.customer')
 
 @section('title', 'Pesanan Saya - WB Adventure')
 
@@ -9,14 +9,16 @@
     $userInitial         = strtoupper(mb_substr($user->name ?? 'P', 0, 1));
     $sidebarWaText       = urlencode("Halo Admin WB Adventure, saya {$user->name} ingin menanyakan informasi penyewaan alat.");
 
+    // Label status seragam lintas Pelanggan & Kasir:
+    // Belum Bayar -> Menunggu Cek Kasir -> Siap Diambil -> Sedang Disewa -> Selesai / Dibatalkan
     $statusMap = [
-        'pending'             => ['label' => 'Menunggu Konfirmasi', 'class' => 'bg-warning bg-opacity-10 text-warning-emphasis border border-warning border-opacity-25'],
-        'menunggu_pembayaran' => ['label' => 'Menunggu Pembayaran', 'class' => 'bg-warning bg-opacity-10 text-warning-emphasis border border-warning border-opacity-25'],
-        'menunggu_verifikasi' => ['label' => 'Menunggu Verifikasi', 'class' => 'bg-warning bg-opacity-10 text-warning-emphasis border border-warning border-opacity-25'],
-        'confirmed'           => ['label' => 'Terkonfirmasi', 'class' => 'bg-primary bg-opacity-10 text-primary border border-primary border-opacity-25'],
-        'dikonfirmasi'        => ['label' => 'Terkonfirmasi', 'class' => 'bg-primary bg-opacity-10 text-primary border border-primary border-opacity-25'],
-        'ongoing'             => ['label' => 'Sedang Dipinjam', 'class' => 'bg-info bg-opacity-10 text-info-emphasis border border-info border-opacity-25'],
-        'diambil'             => ['label' => 'Sedang Dipinjam', 'class' => 'bg-info bg-opacity-10 text-info-emphasis border border-info border-opacity-25'],
+        'pending'             => ['label' => 'Belum Bayar', 'class' => 'bg-warning bg-opacity-10 text-warning-emphasis border border-warning border-opacity-25'],
+        'menunggu_pembayaran' => ['label' => 'Belum Bayar', 'class' => 'bg-warning bg-opacity-10 text-warning-emphasis border border-warning border-opacity-25'],
+        'menunggu_verifikasi' => ['label' => 'Menunggu Cek Kasir', 'class' => 'bg-warning bg-opacity-10 text-warning-emphasis border border-warning border-opacity-25'],
+        'confirmed'           => ['label' => 'Siap Diambil', 'class' => 'bg-primary bg-opacity-10 text-primary border border-primary border-opacity-25'],
+        'dikonfirmasi'        => ['label' => 'Siap Diambil', 'class' => 'bg-primary bg-opacity-10 text-primary border border-primary border-opacity-25'],
+        'ongoing'             => ['label' => 'Sedang Disewa', 'class' => 'bg-info bg-opacity-10 text-info-emphasis border border-info border-opacity-25'],
+        'diambil'             => ['label' => 'Sedang Disewa', 'class' => 'bg-info bg-opacity-10 text-info-emphasis border border-info border-opacity-25'],
         'completed'           => ['label' => 'Selesai', 'class' => 'bg-success bg-opacity-10 text-success border border-success border-opacity-25'],
         'selesai'             => ['label' => 'Selesai', 'class' => 'bg-success bg-opacity-10 text-success border border-success border-opacity-25'],
         'cancelled'           => ['label' => 'Dibatalkan', 'class' => 'bg-danger bg-opacity-10 text-danger border border-danger border-opacity-25'],
@@ -24,10 +26,10 @@
     ];
 
     $paymentLabelMap = [
-        'valid'    => ['label' => 'Bayar Terverifikasi', 'class' => 'text-success'],
-        'verified' => ['label' => 'Bayar Terverifikasi', 'class' => 'text-success'],
-        'ditolak'  => ['label' => 'Bukti Bayar Ditolak', 'class' => 'text-danger'],
-        'rejected' => ['label' => 'Bukti Bayar Ditolak', 'class' => 'text-danger'],
+        'valid'    => ['label' => 'Terverifikasi', 'class' => 'text-success'],
+        'verified' => ['label' => 'Terverifikasi', 'class' => 'text-success'],
+        'ditolak'  => ['label' => 'Bukti Ditolak', 'class' => 'text-danger'],
+        'rejected' => ['label' => 'Bukti Ditolak', 'class' => 'text-danger'],
         'pending'  => ['label' => 'Menunggu Cek Kasir', 'class' => 'text-warning-emphasis'],
         'menunggu' => ['label' => 'Menunggu Cek Kasir', 'class' => 'text-warning-emphasis'],
     ];
@@ -145,7 +147,7 @@
                         </div>
                     </div>
                     <p class="text-muted fs-xs mb-3">
-                        Ada kendala jadwal pengambilan atau perubahan alat? Hubungi Admin basecamp langsung.
+                        Butuh bantuan jadwal atau perubahan alat? Hubungi Admin basecamp.
                     </p>
                     <a href="{{ $waBaseUrl }}?text={{ $sidebarWaText }}"
                        target="_blank"
@@ -165,7 +167,7 @@
                         <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
                             <div>
                                 <h4 class="fw-bold text-dark mb-1">Pesanan Saya</h4>
-                                <p class="text-muted small mb-0">Pantau jadwal pengambilan, pembayaran, dan status sewa alat outdoor kamu.</p>
+                                <p class="text-muted small mb-0">Pantau status sewa, jadwal, dan pembayaran.</p>
                             </div>
                             <a href="{{ route('home') }}#katalog" class="btn btn-wb btn-sm fw-semibold px-4 py-2 rounded-pill shadow-sm">
                                 <i class="bi bi-plus-lg me-1"></i> Sewa Alat
@@ -178,7 +180,7 @@
                                 <div class="card shadow-sm rounded-4 p-3 bg-white h-100 customer-stat-card">
                                     <div class="d-flex align-items-center justify-content-between">
                                         <div>
-                                            <div class="text-muted small mb-1">Menunggu Konfirmasi</div>
+                                            <div class="text-muted small mb-1">Belum Bayar / Cek Kasir</div>
                                             <div class="fs-3 fw-bold text-wb-orange lh-1">{{ $stats['booking'] ?? 0 }}</div>
                                         </div>
                                         <span class="customer-stat-icon bg-wb-orange-soft">
@@ -191,7 +193,7 @@
                                 <div class="card shadow-sm rounded-4 p-3 bg-white h-100 customer-stat-card">
                                     <div class="d-flex align-items-center justify-content-between">
                                         <div>
-                                            <div class="text-muted small mb-1">Sedang Dipinjam</div>
+                                            <div class="text-muted small mb-1">Sedang Disewa</div>
                                             <div class="fs-3 fw-bold text-wb-green lh-1">{{ $stats['dipinjam'] ?? 0 }}</div>
                                         </div>
                                         <span class="customer-stat-icon bg-wb-green-soft">
@@ -204,7 +206,7 @@
                                 <div class="card shadow-sm rounded-4 p-3 bg-white h-100 customer-stat-card">
                                     <div class="d-flex align-items-center justify-content-between">
                                         <div>
-                                            <div class="text-muted small mb-1">Sewa Selesai</div>
+                                            <div class="text-muted small mb-1">Selesai</div>
                                             <div class="fs-3 fw-bold text-dark lh-1">{{ $stats['selesai'] ?? 0 }}</div>
                                         </div>
                                         <span class="customer-stat-icon bg-light text-secondary">
@@ -228,13 +230,11 @@
                             <div class="alert alert-warning border-0 shadow-sm rounded-4 p-3 mb-4 small d-flex flex-wrap justify-content-between align-items-center gap-2">
                                 <div>
                                     <i class="bi bi-exclamation-triangle-fill text-wb-orange me-2"></i>
-                                    <strong>Tagihan Belum Lunas:</strong> Kamu memiliki <strong>{{ $unpaidBookings->count() }}</strong> pesanan dengan sisa tagihan
-                                    <strong>Rp {{ number_format($unpaidBookings->sum('remaining_amount'), 0, ',', '.') }}</strong>.
-                                    Pelunasan dapat dilakukan via <strong>Transfer / QRIS</strong> (di halaman Detail) atau <strong>Cash (Tunai)</strong> di basecamp saat ambil/kembali alat.
+                                    <strong>Sisa Tagihan:</strong> {{ $unpaidBookings->count() }} pesanan · <strong>Rp {{ number_format($unpaidBookings->sum('remaining_amount'), 0, ',', '.') }}</strong> (dilunasi di basecamp).
                                 </div>
                                 @if ($unpaidBookings->count() === 1)
                                     <a href="{{ route('customer.booking.show', $unpaidBookings->first()->id) }}" class="btn btn-sm btn-wb rounded-pill px-3 fw-semibold">
-                                        Lihat &amp; Lunasi
+                                        Lihat Detail
                                     </a>
                                 @endif
                             </div>
@@ -275,9 +275,9 @@
                                 @else
                                     <div class="d-flex flex-wrap gap-2 mb-4" id="booking-status-filters">
                                         <button type="button" class="btn btn-sm rounded-pill px-3 btn-filter btn-booking-filter active" data-status="all">Semua</button>
-                                        <button type="button" class="btn btn-sm rounded-pill px-3 btn-filter btn-booking-filter" data-status="pending">Menunggu</button>
-                                        <button type="button" class="btn btn-sm rounded-pill px-3 btn-filter btn-booking-filter" data-status="confirmed">Terkonfirmasi</button>
-                                        <button type="button" class="btn btn-sm rounded-pill px-3 btn-filter btn-booking-filter" data-status="ongoing">Dipinjam</button>
+                                        <button type="button" class="btn btn-sm rounded-pill px-3 btn-filter btn-booking-filter" data-status="pending">Belum Bayar / Cek Kasir</button>
+                                        <button type="button" class="btn btn-sm rounded-pill px-3 btn-filter btn-booking-filter" data-status="confirmed">Siap Diambil</button>
+                                        <button type="button" class="btn btn-sm rounded-pill px-3 btn-filter btn-booking-filter" data-status="ongoing">Sedang Disewa</button>
                                         <button type="button" class="btn btn-sm rounded-pill px-3 btn-filter btn-booking-filter" data-status="completed">Selesai</button>
                                         <button type="button" class="btn btn-sm rounded-pill px-3 btn-filter btn-booking-filter" data-status="cancelled">Dibatalkan</button>
                                     </div>
@@ -289,17 +289,19 @@
                                                     'label' => ucfirst(str_replace('_', ' ', (string) $item->status)),
                                                     'class' => 'bg-secondary bg-opacity-10 text-secondary border border-secondary border-opacity-25',
                                                 ];
-                                                $payInfo = $item->payment_status
-                                                    ? ($paymentLabelMap[$item->payment_status] ?? ['label' => ucfirst($item->payment_status), 'class' => 'text-muted'])
-                                                    : ['label' => 'Belum Upload Bayar', 'class' => 'text-muted'];
-
-                                                $startFormatted = $item->start_date ? \Carbon\Carbon::parse($item->start_date)->format('d M Y') : '-';
-                                                $endFormatted   = $item->end_date ? \Carbon\Carbon::parse($item->end_date)->format('d M Y') : '-';
-                                                $createdText    = $item->created_at ? \Carbon\Carbon::parse($item->created_at)->format('d M Y, H:i') : '-';
+                                                $startFormatted  = $item->start_date ? \Carbon\Carbon::parse($item->start_date)->format('d M Y') : '-';
+                                                $endFormatted    = $item->end_date ? \Carbon\Carbon::parse($item->end_date)->format('d M Y') : '-';
+                                                $createdText     = $item->created_at ? \Carbon\Carbon::parse($item->created_at)->format('d M Y, H:i') : '-';
                                                 $isPending       = in_array($item->status, $pendingStatuses, true);
                                                 $isConfirmed     = in_array($item->status, $confirmedStatuses, true);
                                                 $isCancelled     = in_array($item->status, ['cancelled', 'dibatalkan'], true);
                                                 $hasPaymentProof = in_array($item->payment_status, ['pending', 'menunggu', 'valid', 'verified'], true);
+                                                if ($isPending && $hasPaymentProof) {
+                                                    $badge['label'] = 'Menunggu Cek Kasir';
+                                                }
+                                                $payInfo = $item->payment_status
+                                                    ? ($paymentLabelMap[$item->payment_status] ?? ['label' => ucfirst($item->payment_status), 'class' => 'text-muted'])
+                                                    : ['label' => 'Belum Bayar', 'class' => 'text-muted'];
                                                 $statusGroup    = match ($item->status) {
                                                     'pending', 'menunggu_pembayaran', 'menunggu_verifikasi' => 'pending',
                                                     'confirmed', 'dikonfirmasi' => 'confirmed',

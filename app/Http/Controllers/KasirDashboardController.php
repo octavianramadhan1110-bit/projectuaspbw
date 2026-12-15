@@ -443,9 +443,10 @@ class KasirDashboardController extends Controller
                 return $eq;
             });
 
-        $operational = Setting::operationalInfo();
+        $jamSewaValue = $this->extractPickupTime($booking->notes ?? '');
+        $operational  = Setting::operationalInfo();
 
-        return view('kasir.transactions.edit', compact('booking', 'equipments', 'currentQtyMap', 'operational'));
+        return view('kasir.transactions.edit', compact('booking', 'equipments', 'currentQtyMap', 'jamSewaValue', 'operational'));
     }
 
     public function updateTransaction(Request $request, int $id)
@@ -461,11 +462,13 @@ class KasirDashboardController extends Controller
         $validated = $request->validate([
             'start_date' => ['required', 'date'],
             'end_date'   => ['required', 'date', 'after_or_equal:start_date'],
+            'jam_sewa'   => ['nullable', 'date_format:H:i'],
             'catatan'    => ['nullable', 'string', 'max:300'],
             'items'      => ['required', 'array'],
             'items.*'    => ['nullable', 'integer', 'min:0'],
         ], [
             'end_date.after_or_equal' => 'Tanggal kembali tidak boleh sebelum tanggal ambil.',
+            'jam_sewa.date_format'    => 'Format jam pengambilan harus HH:MM (contoh: 09:00).',
         ]);
 
         $selectedItems = collect($validated['items'])
@@ -476,12 +479,16 @@ class KasirDashboardController extends Controller
             return back()->withInput()->with('error', 'Pilih minimal 1 unit alat pada transaksi.');
         }
 
-        $startDate = Carbon::parse($validated['start_date'])->toDateString();
-        $endDate   = Carbon::parse($validated['end_date'])->toDateString();
-        $totalDays = max(1, Carbon::parse($startDate)->diffInDays(Carbon::parse($endDate)));
-        $extraNote = trim((string) ($validated['catatan'] ?? ''));
+        $startDate   = Carbon::parse($validated['start_date'])->toDateString();
+        $endDate     = Carbon::parse($validated['end_date'])->toDateString();
+        $jamSewa     = (string) ($validated['jam_sewa'] ?: $this->extractPickupTime($booking->notes ?? ''));
+        $startAt     = Carbon::parse($startDate . ' ' . $jamSewa);
+        $endAt       = Carbon::parse($endDate . ' ' . $jamSewa);
+        $diffMinutes = max(1440, $startAt->diffInMinutes($endAt, false));
+        $totalDays   = max(1, (int) ceil($diffMinutes / 1440));
+        $extraNote   = trim((string) ($validated['catatan'] ?? ''));
 
-        DB::transaction(function () use ($booking, $selectedItems, $startDate, $endDate, $totalDays, $extraNote) {
+        DB::transaction(function () use ($booking, $selectedItems, $startDate, $endDate, $jamSewa, $totalDays, $extraNote) {
             $locked = DB::table('bookings')->where('id', $booking->id)->lockForUpdate()->first();
             abort_if(!$locked, 404);
 
@@ -549,7 +556,9 @@ class KasirDashboardController extends Controller
 
             $revStamp = '[Revisi Kasir ' . Auth::user()->name . ' - ' . now()->format('d/m/Y H:i') . ']'
                 . ($extraNote !== '' ? ': ' . $extraNote : '');
-            $updatedNotes = $locked->notes ? ($locked->notes . ' | ' . $revStamp) : $revStamp;
+            // Pastikan "Jam Ambil: HH:ii" tetap tersimpan dan diperbarui konsisten saat edit transaksi
+            $baseNotes    = $this->upsertPickupTimeNote($locked->notes ?? '', $jamSewa);
+            $updatedNotes = $baseNotes !== '' ? ($baseNotes . ' | ' . $revStamp) : $revStamp;
 
             DB::table('bookings')
                 ->where('id', $booking->id)
@@ -644,13 +653,14 @@ class KasirDashboardController extends Controller
             return back()->withInput()->with('error', 'Pilih minimal 1 unit alat untuk membuat transaksi.');
         }
 
-        $startDate = Carbon::parse($validated['start_date'])->toDateString();
-        $endDate   = Carbon::parse($validated['end_date'])->toDateString();
-        $jamSewa   = (string) ($validated['jam_sewa'] ?: '09:00');
-        // Hitung durasi sewa per blok 24 jam penuh berdasarkan janji jam pengambilan
-        $startAt   = Carbon::parse($startDate . ' ' . $jamSewa);
-        $endAt     = Carbon::parse($endDate . ' ' . $jamSewa);
-        $totalDays = max(1, (int) ceil(max(24, $startAt->diffInHours($endAt)) / 24));
+        $startDate   = Carbon::parse($validated['start_date'])->toDateString();
+        $endDate     = Carbon::parse($validated['end_date'])->toDateString();
+        $jamSewa     = (string) ($validated['jam_sewa'] ?: '09:00');
+        // Hitung durasi sewa per blok 24 jam penuh (aman untuk durasi 8+ hari)
+        $startAt     = Carbon::parse($startDate . ' ' . $jamSewa);
+        $endAt       = Carbon::parse($endDate . ' ' . $jamSewa);
+        $diffMinutes = max(1440, $startAt->diffInMinutes($endAt, false));
+        $totalDays   = max(1, (int) ceil($diffMinutes / 1440));
 
         $bookingId = DB::transaction(function () use ($validated, $selectedItems, $startDate, $endDate, $jamSewa, $totalDays) {
             if ($validated['customer_mode'] === 'walkin') {
@@ -1009,6 +1019,35 @@ class KasirDashboardController extends Controller
 
             return $b;
         });
+    }
+
+    /**
+     * Mengekstrak janji jam pengambilan (Jam Ambil: HH:ii) dari kolom notes.
+     */
+    private function extractPickupTime(?string $notes, string $default = '09:00'): string
+    {
+        if (preg_match('/Jam Ambil:\s*(\d{2}:\d{2})/i', (string) $notes, $match)) {
+            return $match[1];
+        }
+
+        return $default;
+    }
+
+    /**
+     * Memastikan catatan "Jam Ambil: HH:ii" tetap ada atau diperbarui tanpa menghilangkan log lainnya.
+     */
+    private function upsertPickupTimeNote(?string $notes, string $jamSewa): string
+    {
+        $raw = trim((string) $notes);
+        if ($raw === '') {
+            return 'Jam Ambil: ' . $jamSewa;
+        }
+
+        if (preg_match('/Jam Ambil:\s*\d{2}:\d{2}/i', $raw)) {
+            return (string) preg_replace('/Jam Ambil:\s*\d{2}:\d{2}/i', 'Jam Ambil: ' . $jamSewa, $raw, 1);
+        }
+
+        return 'Jam Ambil: ' . $jamSewa . ' | ' . $raw;
     }
 
     /**

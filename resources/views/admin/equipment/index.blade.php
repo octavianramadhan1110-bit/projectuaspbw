@@ -91,12 +91,12 @@
 
                     <div class="mt-auto pt-2 border-top d-flex justify-content-between align-items-center">
                         <div>
-                            <span class="fw-bold text-wb-orange">Rp {{ number_format($item->price_per_day, 0, ',', '.') }}</span>
+                            <span class="fw-bold text-dark">Rp {{ number_format($item->price_per_day, 0, ',', '.') }}</span>
                             <small class="text-muted">{{ $isSaleOnly ? '/unit' : '/24j' }}</small>
                         </div>
 
                         <div class="d-flex gap-1">
-                            <button type="button" class="btn btn-sm btn-outline-primary" data-bs-toggle="modal" data-bs-target="#editEquipmentModal{{ $item->id }}">
+                            <button type="button" class="btn btn-sm btn-outline-wb" data-bs-toggle="modal" data-bs-target="#editEquipmentModal{{ $item->id }}">
                                 <i class="bi bi-pencil"></i>
                             </button>
                             <button type="button"

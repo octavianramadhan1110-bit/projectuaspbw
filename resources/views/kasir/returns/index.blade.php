@@ -26,9 +26,9 @@
             <h6 class="fw-bold text-dark mb-0">Daftar Sewa Sedang Berjalan</h6>
             <small class="text-muted">
                 @if ($dendaTipe === 'persentase')
-                    Acuan denda otomatis dari Admin: <strong>{{ $tarifPersen }}%</strong> dari tarif sewa harian per hari terlambat (toleransi hari yang sama).
+                    Acuan denda otomatis: <strong>{{ $tarifPersen }}%</strong> tarif harian per blok 24 jam lewat batas kembali.
                 @else
-                    Acuan denda otomatis dari Admin: <strong>Rp {{ number_format($tarifNominal, 0, ',', '.') }}</strong> per hari terlambat (toleransi hari yang sama).
+                    Acuan denda otomatis: <strong>Rp {{ number_format($tarifNominal, 0, ',', '.') }}</strong> per blok 24 jam lewat batas kembali.
                 @endif
             </small>
         </div>
@@ -53,16 +53,16 @@
             <tbody>
                 @forelse ($activeRentals as $item)
                     <tr>
-                        <td class="fw-semibold small">{{ $item->code }}</td>
+                        <td class="fw-semibold small text-nowrap">{{ $item->code }}</td>
                         <td>
                             <div class="fw-semibold small text-dark">{{ $item->customer_name }}</div>
                             <div class="text-muted fs-xs">{{ $item->customer_phone ?: '-' }}</div>
                         </td>
-                        <td class="small">
+                        <td class="small text-nowrap">
                             <div>{{ \Carbon\Carbon::parse($item->end_date)->format('d M Y') }}</div>
                             <span class="text-muted fs-xs">Mulai {{ \Carbon\Carbon::parse($item->start_date)->format('d M Y') }} ({{ $item->total_days }} hr)</span>
                         </td>
-                        <td class="small">
+                        <td class="small text-nowrap">
                             <div class="fw-semibold">Rp {{ number_format($item->total_price, 0, ',', '.') }}</div>
                             @if (($item->remaining_sewa ?? 0) > 0)
                                 <span class="text-wb-orange fs-xs fw-semibold">Sisa: Rp {{ number_format($item->remaining_sewa, 0, ',', '.') }}</span>
@@ -70,21 +70,21 @@
                                 <span class="text-wb-green fs-xs fw-semibold">Lunas Sewa</span>
                             @endif
                         </td>
-                        <td>
+                        <td class="text-nowrap">
                             @if ($item->late_days > 0)
                                 <span class="badge bg-danger-subtle text-danger-emphasis">
-                                    Terlambat {{ $item->late_days }} hari
+                                    Telat {{ $item->late_days }} hr
                                 </span>
                             @else
                                 <span class="badge bg-success-subtle text-success-emphasis">
-                                    Belum / Tepat Waktu
+                                    Tepat Waktu
                                 </span>
                             @endif
                         </td>
-                        <td class="fw-semibold small {{ $item->auto_late_fee > 0 ? 'text-danger' : 'text-muted' }}">
+                        <td class="fw-semibold small text-nowrap {{ $item->auto_late_fee > 0 ? 'text-danger' : 'text-muted' }}">
                             Rp {{ number_format($item->auto_late_fee, 0, ',', '.') }}
                         </td>
-                        <td class="text-end">
+                        <td class="text-end text-nowrap">
                             <div class="d-inline-flex gap-2">
                                 @if (!empty($item->wa_url))
                                     <a href="{{ $item->wa_url }}" target="_blank" rel="noopener"

@@ -15,6 +15,12 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
+/**
+ * OwnerDashboardController
+ * Panel eksekutif Owner untuk memantau KPI omzet masuk, piutang,
+ * grafik tren (mingguan/bulanan/tahunan/semua waktu), kontribusi kategori,
+ * performa alat, serta laporan transaksi & audit stok (Export CSV & Cetak).
+ */
 class OwnerDashboardController extends Controller
 {
     private const CANCELLED_STATUSES = [
@@ -334,14 +340,12 @@ class OwnerDashboardController extends Controller
 
         $minDates = collect([
             Booking::min('created_at'),
-            Booking::min('start_date'),
             Payment::min('created_at'),
             Penalty::min('created_at'),
         ])->filter();
 
         $maxDates = collect([
             Booking::max('created_at'),
-            Booking::max('start_date'),
             Payment::max('created_at'),
             Penalty::max('created_at'),
         ])->filter();
@@ -563,20 +567,7 @@ class OwnerDashboardController extends Controller
      */
     public function report(Request $request)
     {
-        [
-            $startDate,
-            $endDate,
-            $statusFilter,
-            $periodDisplay,
-            $mode,
-            $selectedMonth,
-            $selectedYear,
-            $yearFrom,
-            $yearTo,
-            $availableYears,
-            $monthOptions,
-            $bookings,
-        ] = $this->queryFilteredReport($request);
+        [$startDate, $endDate, $statusFilter, $periodMode, $bookings] = $this->queryFilteredReport($request);
 
         // 3 Metrik Inti untuk Owner
         $validBookings = $bookings->reject(
@@ -599,11 +590,16 @@ class OwnerDashboardController extends Controller
         $periodGrandTotal = (int) $bookings->sum('grand_total');
 
         // Performa Sewa per Alat pada Periode Terpilih
-        $equipmentPerfMap = DB::table('booking_items')
+        $perfQuery = DB::table('booking_items')
             ->join('bookings', 'booking_items.booking_id', '=', 'bookings.id')
-            ->whereNotIn('bookings.status', self::CANCELLED_STATUSES)
-            ->whereDate('bookings.start_date', '>=', $startDate)
-            ->whereDate('bookings.start_date', '<=', $endDate)
+            ->whereNotIn('bookings.status', self::CANCELLED_STATUSES);
+
+        if ($periodMode !== 'all') {
+            $perfQuery->whereDate('bookings.start_date', '>=', $startDate)
+                      ->whereDate('bookings.start_date', '<=', $endDate);
+        }
+
+        $equipmentPerfMap = $perfQuery
             ->groupBy('booking_items.equipment_id')
             ->selectRaw('
                 booking_items.equipment_id,
@@ -675,14 +671,7 @@ class OwnerDashboardController extends Controller
             'startDate',
             'endDate',
             'statusFilter',
-            'periodDisplay',
-            'mode',
-            'selectedMonth',
-            'selectedYear',
-            'yearFrom',
-            'yearTo',
-            'availableYears',
-            'monthOptions',
+            'periodMode',
             'statusOptions',
             'bookings',
             'realizedIncome',
@@ -707,29 +696,22 @@ class OwnerDashboardController extends Controller
      */
     public function exportCsv(Request $request): StreamedResponse
     {
-        [
-            $startDate,
-            $endDate,
-            $statusFilter,
-            $periodDisplay,
-            $mode,
-            $selectedMonth,
-            $selectedYear,
-            $yearFrom,
-            $yearTo,
-            $availableYears,
-            $monthOptions,
-            $bookings,
-        ] = $this->queryFilteredReport($request);
+        [$startDate, $endDate, $statusFilter, $periodMode, $bookings] = $this->queryFilteredReport($request);
 
-        $fileName = sprintf('laporan-wb-adventure-%s-sd-%s.csv', $startDate, $endDate);
+        $fileName = $periodMode === 'all'
+            ? sprintf('laporan-wb-adventure-semua-periode-%s.csv', now()->format('Ymd'))
+            : sprintf('laporan-wb-adventure-%s-sd-%s.csv', $startDate, $endDate);
 
-        return response()->streamDownload(function () use ($bookings, $periodDisplay, $statusFilter) {
+        return response()->streamDownload(function () use ($bookings, $startDate, $endDate, $statusFilter, $periodMode) {
             $handle = fopen('php://output', 'w');
             fwrite($handle, "\xEF\xBB\xBF");
 
+            $periodText = $periodMode === 'all'
+                ? 'Semua Periode Transaksi'
+                : ($startDate . ' s/d ' . $endDate);
+
             fputcsv($handle, ['LAPORAN TRANSAKSI PENYEWAAN - WB ADVENTURE']);
-            fputcsv($handle, ['Periode', $periodDisplay]);
+            fputcsv($handle, ['Periode', $periodText]);
             fputcsv($handle, ['Filter Status', $statusFilter === 'all' ? 'Semua Status' : $statusFilter]);
             fputcsv($handle, ['Dicetak Pada', now()->format('d-m-Y H:i') . ' WIB']);
             fputcsv($handle, []);
@@ -836,75 +818,44 @@ class OwnerDashboardController extends Controller
 
     private function queryFilteredReport(Request $request): array
     {
-        $mode = (string) $request->query('mode', 'daily');
-        if (! in_array($mode, ['daily', 'monthly', 'yearly', 'custom'], true)) {
-            $mode = 'daily';
+        $periodMode = (string) $request->input('period', 'month');
+        if (! in_array($periodMode, ['month', '7d', '30d', 'all', 'custom'], true)) {
+            $periodMode = 'month';
         }
 
-        $availableYears = $this->resolveAvailableYears();
-        $minAvailable   = min($availableYears);
-        $maxAvailable   = max($availableYears);
-
-        $selectedMonth = (int) $request->query('month', now()->month);
-        if ($selectedMonth < 1 || $selectedMonth > 12) {
-            $selectedMonth = (int) now()->month;
-        }
-
-        $selectedYear = (int) $request->query('year', now()->year);
-        if (! in_array($selectedYear, $availableYears, true)) {
-            $selectedYear = $maxAvailable;
-        }
-
-        $yearFrom = (int) $request->query('year_from', $minAvailable);
-        $yearTo   = (int) $request->query('year_to', $maxAvailable);
-        if (! in_array($yearFrom, $availableYears, true)) {
-            $yearFrom = $minAvailable;
-        }
-        if (! in_array($yearTo, $availableYears, true)) {
-            $yearTo = $maxAvailable;
-        }
-        if ($yearFrom > $yearTo) {
-            [$yearFrom, $yearTo] = [$yearTo, $yearFrom];
-        }
-
-        if ($mode === 'monthly') {
-            $startDate     = Carbon::create($selectedYear, 1, 1)->toDateString();
-            $endDate       = Carbon::create($selectedYear, 12, 31)->toDateString();
-            $periodDisplay = 'Tahun ' . $selectedYear;
-        } elseif ($mode === 'yearly') {
-            $startDate     = Carbon::create($yearFrom, 1, 1)->toDateString();
-            $endDate       = Carbon::create($yearTo, 12, 31)->toDateString();
-            $periodDisplay = $yearFrom === $yearTo
-                ? 'Tahun ' . $yearFrom
-                : 'Tahun ' . $yearFrom . ' – ' . $yearTo;
-        } elseif ($mode === 'custom') {
+        if ($periodMode === '7d') {
+            $startDate = now()->subDays(6)->toDateString();
+            $endDate   = now()->toDateString();
+        } elseif ($periodMode === '30d') {
+            $startDate = now()->subDays(29)->toDateString();
+            $endDate   = now()->toDateString();
+        } elseif ($periodMode === 'custom') {
             $startDate = $request->filled('start_date')
-                ? Carbon::parse($request->query('start_date'))->toDateString()
+                ? Carbon::parse($request->input('start_date'))->toDateString()
                 : now()->startOfMonth()->toDateString();
             $endDate = $request->filled('end_date')
-                ? Carbon::parse($request->query('end_date'))->toDateString()
+                ? Carbon::parse($request->input('end_date'))->toDateString()
                 : now()->toDateString();
-
-            if ($startDate > $endDate) {
-                [$startDate, $endDate] = [$endDate, $startDate];
-            }
-
-            $periodDisplay = Carbon::parse($startDate)->format('d M Y') . ' – ' . Carbon::parse($endDate)->format('d M Y');
         } else {
-            // Default: 'daily' (1 bulan penuh pada bulan & tahun terpilih)
-            $startObj      = Carbon::create($selectedYear, $selectedMonth, 1);
-            $startDate     = $startObj->copy()->startOfMonth()->toDateString();
-            $endDate       = $startObj->copy()->endOfMonth()->toDateString();
-            $periodDisplay = self::MONTH_NAMES[$selectedMonth] . ' ' . $selectedYear;
+            // 'month' atau 'all'
+            $startDate = now()->startOfMonth()->toDateString();
+            $endDate   = now()->toDateString();
         }
 
-        $statusFilter = (string) $request->query('status', 'all');
+        if ($startDate > $endDate) {
+            [$startDate, $endDate] = [$endDate, $startDate];
+        }
+
+        $statusFilter = (string) $request->input('status', 'all');
 
         $query = Booking::with(['user', 'items.equipment', 'payments', 'penalties'])
             ->orderByDesc('start_date')
-            ->orderByDesc('id')
-            ->whereDate('start_date', '>=', $startDate)
-            ->whereDate('start_date', '<=', $endDate);
+            ->orderByDesc('id');
+
+        if ($periodMode !== 'all') {
+            $query->whereDate('start_date', '>=', $startDate)
+                  ->whereDate('start_date', '<=', $endDate);
+        }
 
         if ($statusFilter !== '' && $statusFilter !== 'all') {
             $query->where('status', $statusFilter);
@@ -963,22 +914,7 @@ class OwnerDashboardController extends Controller
             return $booking;
         });
 
-        $monthOptions = self::MONTH_NAMES;
-
-        return [
-            $startDate,
-            $endDate,
-            $statusFilter,
-            $periodDisplay,
-            $mode,
-            $selectedMonth,
-            $selectedYear,
-            $yearFrom,
-            $yearTo,
-            $availableYears,
-            $monthOptions,
-            $bookings,
-        ];
+        return [$startDate, $endDate, $statusFilter, $periodMode, $bookings];
     }
 
     private function statusFilterOptions(): array

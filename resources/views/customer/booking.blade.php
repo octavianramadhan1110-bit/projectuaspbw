@@ -1,4 +1,4 @@
-@extends('layouts.public')
+@extends('layouts.customer')
 
 @section('title', 'Keranjang - WB Adventure')
 
@@ -142,28 +142,25 @@
                     </div>
                 </div>
 
-                {{-- Panel informasi pendukung di bawah tabel agar kiri-kanan seimbang --}}
+                {{-- Ketentuan Ringkas 1 Baris --}}
                 <div class="card border-0 shadow-sm rounded-4 bg-white">
-                    <div class="card-body p-4">
-                        <div class="fw-bold small text-dark mb-2">Ketentuan Singkat Pengambilan</div>
-                        <div class="row g-3 small text-muted">
+                    <div class="card-body p-3 px-4">
+                        <div class="row g-2 small text-muted">
                             <div class="col-md-4">
-                                <div class="fw-semibold text-dark">Durasi &amp; Beli Putus</div>
-                                <div>Alat sewa dihitung per 24 jam; item <strong>Beli Putus</strong> dibayar sekali tanpa dikali hari.</div>
+                                <strong class="text-dark d-block">Hitungan 24 Jam</strong>
+                                Sewa per 24 jam penuh; Beli Putus 1× bayar.
                             </div>
                             <div class="col-md-4">
-                                <div class="fw-semibold text-dark">Identitas Jaminan</div>
-                                <div>{{ $operational['syarat_jaminan'] ?? 'Wajib membawa KTP / SIM / KTM asli saat serah terima.' }} (khusus alat sewa).</div>
+                                <strong class="text-dark d-block">Syarat Jaminan</strong>
+                                {{ $operational['syarat_jaminan'] ?? 'KTP / SIM asli' }} (khusus alat sewa).
                             </div>
                             <div class="col-md-4">
-                                <div class="fw-semibold text-dark">Pengembalian</div>
-                                <div>
-                                    @if (($operational['denda_tipe'] ?? 'persentase') === 'persentase')
-                                        Toleransi di tanggal yang sama; lewat hari dikenakan denda {{ $operational['denda_persen'] ?? 50 }}% tarif/hari.
-                                    @else
-                                        Toleransi di tanggal yang sama; lewat hari dikenakan denda Rp {{ number_format($operational['denda_telat_per_hari'] ?? 15000, 0, ',', '.') }}/hari.
-                                    @endif
-                                </div>
+                                <strong class="text-dark d-block">Denda Keterlambatan</strong>
+                                @if (($operational['denda_tipe'] ?? 'persentase') === 'persentase')
+                                    {{ $operational['denda_persen'] ?? 50 }}% tarif/hari per blok 24 jam lewat batas.
+                                @else
+                                    Rp {{ number_format($operational['denda_telat_per_hari'] ?? 15000, 0, ',', '.') }}/hari per blok 24 jam lewat batas.
+                                @endif
                             </div>
                         </div>
                     </div>
@@ -175,7 +172,7 @@
                 <div class="card border-0 shadow-sm rounded-4 overflow-hidden h-100">
                     <div class="card-header p-4 border-0 booking-header-wb">
                         <div class="fs-5 fw-bold text-white mb-1">Ringkasan Pesanan</div>
-                        <div class="small booking-subtext-light">Lengkapi jadwal pengambilan pesanan kamu.</div>
+                        <div class="small booking-subtext-light">Tentukan jadwal &amp; jam pengambilan.</div>
                     </div>
                     <div class="card-body p-4 d-flex flex-column justify-content-between">
                         <form action="{{ route('customer.booking.store') }}" method="POST">

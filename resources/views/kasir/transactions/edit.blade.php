@@ -46,6 +46,13 @@
                 </div>
 
                 <div class="mb-3">
+                    <label for="editJamSewa" class="form-label small fw-semibold">Janji Jam Pengambilan</label>
+                    <input type="time" name="jam_sewa" id="editJamSewa"
+                           value="{{ old('jam_sewa', $jamSewaValue ?? '09:00') }}"
+                           class="form-control form-control-sm" required>
+                </div>
+
+                <div class="mb-3">
                     <label for="editCatatanKasir" class="form-label small fw-semibold">Alasan / Catatan Revisi Kasir (Opsional)</label>
                     <textarea name="catatan" id="editCatatanKasir" rows="2" class="form-control form-control-sm"
                               placeholder="Misal: Pelanggan tambah 1 sleeping bag dan geser tanggal kembali">{{ old('catatan') }}</textarea>

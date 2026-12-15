@@ -4,10 +4,12 @@
 @section('page-title', 'Ringkasan Transaksi & Operasional')
 
 @php
+    // Label status seragam lintas Pelanggan & Kasir:
+    // Belum Bayar -> Menunggu Cek Kasir -> Siap Diambil -> Sedang Disewa -> Selesai / Dibatalkan
     $statusBadgeMap = [
-        'pending'             => ['bg-warning-subtle text-warning-emphasis', 'Menunggu Bayar'],
-        'menunggu_pembayaran' => ['bg-warning-subtle text-warning-emphasis', 'Menunggu Bayar'],
-        'menunggu_verifikasi' => ['bg-warning-subtle text-warning-emphasis', 'Verifikasi'],
+        'pending'             => ['bg-warning-subtle text-warning-emphasis', 'Belum Bayar'],
+        'menunggu_pembayaran' => ['bg-warning-subtle text-warning-emphasis', 'Belum Bayar'],
+        'menunggu_verifikasi' => ['bg-warning-subtle text-warning-emphasis', 'Menunggu Cek Kasir'],
         'confirmed'           => ['bg-info-subtle text-info-emphasis', 'Siap Diambil'],
         'dikonfirmasi'        => ['bg-info-subtle text-info-emphasis', 'Siap Diambil'],
         'ongoing'             => ['bg-primary-subtle text-primary-emphasis', 'Sedang Disewa'],
@@ -88,7 +90,7 @@
                 <span class="fw-bold text-dark">Perlu Tindak Lanjut Kasir:</span>
                 @if (($pendingVerifCount ?? 0) > 0)
                     <span class="badge bg-white text-dark border fw-semibold ms-1">
-                        {{ $pendingVerifCount }} bukti bayar menunggu verifikasi
+                        {{ $pendingVerifCount }} bukti bayar menunggu cek kasir
                     </span>
                 @endif
                 @if (($overdueCount ?? 0) > 0)
@@ -120,7 +122,7 @@
             <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom">
                 <div>
                     <h6 class="fw-bold text-dark mb-0">Transaksi Aktif Terbaru</h6>
-                    <small class="text-muted">Booking berjalan yang menunggu verifikasi, ambil, atau kembali</small>
+                    <small class="text-muted">Booking aktif yang menunggu cek kasir, ambil, atau kembali</small>
                 </div>
                 <a href="{{ route('kasir.transactions.index') }}" class="text-decoration-none small fw-semibold text-wb-green">
                     Lihat Semua &rarr;
@@ -143,6 +145,9 @@
                         @forelse ($latestTransactions as $trx)
                             @php
                                 [$badgeClass, $statusLabel] = $statusBadgeMap[$trx->status] ?? ['bg-secondary-subtle text-secondary', ucfirst((string) $trx->status)];
+                                if (in_array($trx->status, ['pending', 'menunggu_pembayaran'], true) && in_array($trx->payment_status, ['pending', 'menunggu'], true)) {
+                                    $statusLabel = 'Menunggu Cek Kasir';
+                                }
                             @endphp
                             <tr>
                                 <td class="fw-semibold small">{{ $trx->code }}</td>

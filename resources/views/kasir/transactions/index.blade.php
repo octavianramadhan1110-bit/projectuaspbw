@@ -4,10 +4,12 @@
 @section('page-title', 'Daftar Transaksi & Verifikasi')
 
 @php
+    // Label status seragam lintas Pelanggan & Kasir:
+    // Belum Bayar -> Menunggu Cek Kasir -> Siap Diambil -> Sedang Disewa -> Selesai / Dibatalkan
     $statusBadgeMap = [
-        'pending'             => ['bg-warning-subtle text-warning-emphasis', 'Menunggu Bayar'],
-        'menunggu_pembayaran' => ['bg-warning-subtle text-warning-emphasis', 'Menunggu Bayar'],
-        'menunggu_verifikasi' => ['bg-warning-subtle text-warning-emphasis', 'Verifikasi'],
+        'pending'             => ['bg-warning-subtle text-warning-emphasis', 'Belum Bayar'],
+        'menunggu_pembayaran' => ['bg-warning-subtle text-warning-emphasis', 'Belum Bayar'],
+        'menunggu_verifikasi' => ['bg-warning-subtle text-warning-emphasis', 'Menunggu Cek Kasir'],
         'confirmed'           => ['bg-info-subtle text-info-emphasis', 'Siap Diambil'],
         'dikonfirmasi'        => ['bg-info-subtle text-info-emphasis', 'Siap Diambil'],
         'ongoing'             => ['bg-primary-subtle text-primary-emphasis', 'Sedang Disewa'],
@@ -20,7 +22,7 @@
 
     $filterTabs = [
         'all'       => 'Semua',
-        'pending'   => 'Menunggu',
+        'pending'   => 'Belum Bayar / Cek Kasir',
         'confirmed' => 'Siap Diambil',
         'ongoing'   => 'Sedang Disewa',
         'completed' => 'Selesai',
@@ -81,6 +83,9 @@
                 @forelse ($transactions as $trx)
                     @php
                         [$badgeClass, $statusLabel] = $statusBadgeMap[$trx->status] ?? ['bg-secondary-subtle text-secondary', ucfirst((string) $trx->status)];
+                        if (in_array($trx->status, ['pending', 'menunggu_pembayaran'], true) && in_array($trx->payment_status, ['pending', 'menunggu'], true)) {
+                            $statusLabel = 'Menunggu Cek Kasir';
+                        }
                         $isSaleOnlyTrx = (bool) ($trx->is_sale_only ?? false);
                     @endphp
                     <tr>

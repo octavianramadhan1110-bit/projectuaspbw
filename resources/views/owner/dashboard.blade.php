@@ -71,9 +71,8 @@
         </form>
     </div>
 
-    <a href="{{ route('owner.report', ['mode' => $mode, 'month' => $selectedMonth, 'year' => $selectedYear, 'year_from' => $yearFrom, 'year_to' => $yearTo]) }}"
-       class="btn btn-wb btn-sm rounded-pill px-3 py-2 fw-semibold">
-        <i class="bi bi-file-earmark-bar-graph me-1"></i> Laporan &amp; Ekspor
+    <a href="{{ route('owner.report') }}" class="btn btn-wb btn-sm rounded-pill px-3 py-2 fw-semibold">
+        <i class="bi bi-file-earmark-bar-graph me-1"></i> Laporan & Ekspor
     </a>
 </div>
 
@@ -97,7 +96,7 @@
                 <span class="text-muted">
                     Sewa Rp {{ number_format($periodRentalCash, 0, ',', '.') }}
                     @if ($periodPenaltyCash > 0)
-                        &middot; Denda Rp {{ number_format($periodPenaltyCash, 0, ',', '.') }}
+                        · Denda Rp {{ number_format($periodPenaltyCash, 0, ',', '.') }}
                     @endif
                 </span>
                 @if (! is_null($revenueGrowthPct) && $prevPeriodLabel)
@@ -168,7 +167,7 @@
     <div class="col-12 col-sm-6 col-xl-3">
         <div class="card-clean owner-stat-card p-3 p-xl-4 h-100 d-flex flex-column justify-content-between">
             <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
-                <span class="owner-kpi-label">Penyewa Aktif &amp; Retensi</span>
+                <span class="owner-kpi-label">Penyewa Aktif & Retensi</span>
                 <span class="owner-kpi-icon owner-icon-slate">
                     <i class="bi bi-people"></i>
                 </span>
@@ -272,7 +271,7 @@
     <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
         <div>
             <h6 class="fw-bold text-dark mb-0">Performa Alat</h6>
-            <div class="fs-xs text-muted">Evaluasi penyumbang omzet terbesar &amp; alat belum bergerak periode {{ $periodLabel }}</div>
+            <div class="fs-xs text-muted">Evaluasi penyumbang omzet terbesar & alat belum bergerak periode {{ $periodLabel }}</div>
         </div>
 
         <div class="d-flex flex-wrap align-items-center gap-2">
@@ -285,8 +284,7 @@
                 </button>
             </div>
 
-            <a href="{{ route('owner.report', ['mode' => $mode, 'month' => $selectedMonth, 'year' => $selectedYear, 'year_from' => $yearFrom, 'year_to' => $yearTo]) }}"
-               class="btn btn-sm btn-outline-wb rounded-pill px-3">
+            <a href="{{ route('owner.report') }}" class="btn btn-sm btn-outline-wb rounded-pill px-3">
                 Audit Stok <i class="bi bi-arrow-right ms-1"></i>
             </a>
         </div>
@@ -323,7 +321,7 @@
                             </div>
                         </td>
                         <td class="text-center text-nowrap">
-                            <span class="fw-semibold text-dark">{{ $item->rent_count }}&times;</span>
+                            <span class="fw-semibold text-dark">{{ $item->rent_count }}×</span>
                             <span class="text-muted fs-xs">({{ $item->units_rented }} unit)</span>
                         </td>
                         <td class="text-center text-nowrap">
@@ -394,7 +392,7 @@
                             </span>
                         </td>
                         <td class="text-end">
-                            <span class="badge rounded-pill bg-light text-muted border fs-xs">0&times; disewa</span>
+                            <span class="badge rounded-pill bg-light text-muted border fs-xs">0× disewa</span>
                         </td>
                     </tr>
                 @empty

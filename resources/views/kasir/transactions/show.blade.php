@@ -4,13 +4,14 @@
 @section('page-title', 'Detail Transaksi ' . $booking->code)
 
 @php
-    // Pemetaan label & warna badge status transaksi
+    // Pemetaan label status seragam lintas Pelanggan & Kasir:
+    // Belum Bayar -> Menunggu Cek Kasir -> Siap Diambil -> Sedang Disewa -> Selesai / Dibatalkan
     $statusBadgeMap = [
-        'pending'             => ['bg-warning-subtle text-warning-emphasis', 'Menunggu Bayar'],
-        'menunggu_pembayaran' => ['bg-warning-subtle text-warning-emphasis', 'Menunggu Bayar'],
-        'menunggu_verifikasi' => ['bg-warning-subtle text-warning-emphasis', 'Perlu Verifikasi'],
-        'confirmed'           => ['bg-info-subtle text-info-emphasis', 'Terkonfirmasi'],
-        'dikonfirmasi'        => ['bg-info-subtle text-info-emphasis', 'Terkonfirmasi'],
+        'pending'             => ['bg-warning-subtle text-warning-emphasis', 'Belum Bayar'],
+        'menunggu_pembayaran' => ['bg-warning-subtle text-warning-emphasis', 'Belum Bayar'],
+        'menunggu_verifikasi' => ['bg-warning-subtle text-warning-emphasis', 'Menunggu Cek Kasir'],
+        'confirmed'           => ['bg-info-subtle text-info-emphasis', 'Siap Diambil'],
+        'dikonfirmasi'        => ['bg-info-subtle text-info-emphasis', 'Siap Diambil'],
         'ongoing'             => ['bg-primary-subtle text-primary-emphasis', 'Sedang Disewa'],
         'diambil'             => ['bg-primary-subtle text-primary-emphasis', 'Sedang Disewa'],
         'completed'           => ['bg-success-subtle text-success-emphasis', 'Selesai'],
@@ -19,6 +20,10 @@
         'dibatalkan'          => ['bg-danger-subtle text-danger-emphasis', 'Dibatalkan'],
     ];
     [$badgeClass, $statusLabel] = $statusBadgeMap[$booking->status] ?? ['bg-secondary-subtle text-secondary', ucfirst((string) $booking->status)];
+    $hasPendingProof = $payments->contains(fn ($p) => in_array($p->status, ['pending', 'menunggu'], true));
+    if (in_array($booking->status, ['pending', 'menunggu_pembayaran'], true) && $hasPendingProof) {
+        $statusLabel = 'Menunggu Cek Kasir';
+    }
 
     // Deteksi jenis transaksi: murni beli putus vs memiliki item sewa
     $isSaleOnlyOrder = $isSaleOnly ?? ($items->isNotEmpty() && $items->every(fn ($i) => ($i->type ?? 'sewa') === 'jual'));
@@ -226,14 +231,19 @@
                             <i class="bi bi-cash-coin me-1"></i> Dicatat langsung oleh kasir.
                         </div>
                     @elseif (!empty($pay->proof_path))
-                        {{-- Thumbnail bukti transfer proporsional (max-height 180px), klik untuk ukuran penuh --}}
+                        {{-- Thumbnail bukti transfer proporsional (max-height 180px), klik untuk lightbox modal --}}
                         <div class="my-2">
-                            <a href="{{ asset($pay->proof_path) }}" target="_blank" rel="noopener" class="d-inline-block payment-proof-link" title="Buka gambar ukuran penuh">
+                            <button type="button"
+                                    class="btn p-0 border-0 bg-transparent payment-proof-link"
+                                    data-bs-toggle="modal"
+                                    data-bs-target="#kasirProofLightboxModal"
+                                    data-proof-src="{{ asset($pay->proof_path) }}"
+                                    title="Perbesar gambar bukti bayar">
                                 <img src="{{ asset($pay->proof_path) }}" alt="Bukti Pembayaran {{ $booking->code }}"
                                      class="payment-proof-thumb">
-                            </a>
+                            </button>
                             <div class="fs-xs text-muted mt-1">
-                                <i class="bi bi-zoom-in me-1"></i>Klik gambar untuk melihat ukuran penuh
+                                <i class="bi bi-zoom-in me-1"></i>Klik gambar untuk memperbesar
                             </div>
                         </div>
                     @endif
@@ -581,6 +591,21 @@
                 </div>
             @endif
         @endif
+    </div>
+</div>
+
+{{-- Modal Lightbox Preview Bukti Pembayaran --}}
+<div class="modal fade" id="kasirProofLightboxModal" tabindex="-1" aria-labelledby="kasirProofLightboxLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content border-0 shadow rounded-4 overflow-hidden">
+            <div class="modal-header border-bottom py-2 px-3">
+                <h6 class="modal-title fw-bold small text-dark" id="kasirProofLightboxLabel">Bukti Pembayaran {{ $booking->code }}</h6>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
+            </div>
+            <div class="modal-body p-3 bg-light text-center">
+                <img id="kasirProofLightboxImg" src="" alt="Bukti Pembayaran" class="img-fluid rounded-3 proof-lightbox-img">
+            </div>
+        </div>
     </div>
 </div>
 @endsection

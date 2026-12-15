@@ -277,11 +277,12 @@ class CustomerDashboardController extends Controller
             $startDate = Carbon::parse($request->tanggal_sewa)->toDateString();
             $endDate   = Carbon::parse($request->tanggal_kembali)->toDateString();
             $jamSewa   = (string) $request->input('jam_sewa', '09:00');
-            // Hitung durasi berdasarkan selisih blok 24 jam penuh sejak jam pengambilan
-            $startAt   = Carbon::parse($startDate . ' ' . $jamSewa);
-            $endAt     = Carbon::parse($endDate . ' ' . $jamSewa);
-            $totalDays = max(1, (int) ceil(max(24, $startAt->diffInHours($endAt)) / 24));
-            $jaminan   = $request->jaminan;
+            // Hitung durasi berdasarkan selisih blok 24 jam penuh (aman untuk durasi 1, 8, hingga 30+ hari)
+            $startAt     = Carbon::parse($startDate . ' ' . $jamSewa);
+            $endAt       = Carbon::parse($endDate . ' ' . $jamSewa);
+            $diffMinutes = max(1440, $startAt->diffInMinutes($endAt, false));
+            $totalDays   = max(1, (int) ceil($diffMinutes / 1440));
+            $jaminan     = $request->jaminan;
         } else {
             $request->validate([
                 'tanggal_sewa' => ['nullable', 'date', 'after_or_equal:today'],
@@ -845,13 +846,14 @@ class CustomerDashboardController extends Controller
         }
 
         [, , $existingJamSewa] = $this->parseBookingNotes((string) ($booking->notes ?? ''));
-        $jamSewa   = (string) ($validated['jam_sewa'] ?? $existingJamSewa ?: '09:00');
-        $startDate = Carbon::parse($validated['tanggal_sewa'])->toDateString();
-        $endDate   = Carbon::parse($validated['tanggal_kembali'])->toDateString();
-        // Hitung durasi sewa berbasis blok 24 jam penuh
-        $startAt   = Carbon::parse($startDate . ' ' . $jamSewa);
-        $endAt     = Carbon::parse($endDate . ' ' . $jamSewa);
-        $totalDays = max(1, (int) ceil(max(24, $startAt->diffInHours($endAt)) / 24));
+        $jamSewa     = (string) ($validated['jam_sewa'] ?? $existingJamSewa ?: '09:00');
+        $startDate   = Carbon::parse($validated['tanggal_sewa'])->toDateString();
+        $endDate     = Carbon::parse($validated['tanggal_kembali'])->toDateString();
+        // Hitung durasi sewa berbasis blok 24 jam penuh (mendukung durasi 8 hari atau lebih)
+        $startAt     = Carbon::parse($startDate . ' ' . $jamSewa);
+        $endAt       = Carbon::parse($endDate . ' ' . $jamSewa);
+        $diffMinutes = max(1440, $startAt->diffInMinutes($endAt, false));
+        $totalDays   = max(1, (int) ceil($diffMinutes / 1440));
 
         $noteParts = [
             'Jam Ambil: ' . $jamSewa,
@@ -1045,7 +1047,7 @@ class CustomerDashboardController extends Controller
             }
 
             return [
-                'label' => 'Belum Upload Bukti Bayar',
+                'label' => 'Belum Bayar',
                 'class' => 'bg-secondary bg-opacity-10 text-secondary',
             ];
         }
@@ -1058,7 +1060,7 @@ class CustomerDashboardController extends Controller
         }
 
         return [
-            'label' => 'Menunggu Verifikasi Kasir',
+            'label' => 'Menunggu Cek Kasir',
             'class' => 'bg-warning bg-opacity-10 text-warning-emphasis',
         ];
     }

@@ -3,6 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@yield('title', 'Admin Panel - WB Adventure')</title>
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -73,11 +74,8 @@
                 <h5 class="fw-bold mb-0 text-dark">@yield('page-title', 'Dashboard Admin')</h5>
             </div>
 
-            <div class="d-flex align-items-center gap-3">
-                <span class="text-muted d-none d-sm-inline admin-topbar-date">
-                    <i class="bi bi-calendar3 me-1"></i>{{ now()->format('d M Y') }}
-                </span>
-                <span class="badge rounded-pill px-3 py-2 bg-wb-green-soft">
+            <div class="d-flex align-items-center">
+                <span class="badge rounded-pill px-3 py-2 bg-wb-green-soft fw-semibold">
                     <i class="bi bi-shield-check me-1"></i> {{ Auth::user()->name }}
                 </span>
             </div>
@@ -130,10 +128,13 @@
             <a href="{{ route('admin.users.index') }}" class="sidebar-link mb-1 {{ request()->routeIs('admin.users.*') ? 'active' : '' }}"><i class="bi bi-people"></i> Manajemen User</a>
             <a href="{{ route('admin.settings.index') }}" class="sidebar-link mb-1 {{ request()->routeIs('admin.settings.*') ? 'active' : '' }}"><i class="bi bi-gear"></i> Pengaturan</a>
         </div>
-        <form action="{{ route('logout') }}" method="POST" class="border-top pt-2">
-            @csrf
-            <button type="submit" class="sidebar-link sidebar-logout-btn w-100 border-0 bg-transparent"><i class="bi bi-box-arrow-left"></i> Keluar</button>
-        </form>
+        <div class="border-top pt-2">
+            <a href="{{ url('/') }}" class="sidebar-link mb-1"><i class="bi bi-box-arrow-up-right"></i> Lihat Beranda</a>
+            <form action="{{ route('logout') }}" method="POST">
+                @csrf
+                <button type="submit" class="sidebar-link sidebar-logout-btn w-100 border-0 bg-transparent"><i class="bi bi-box-arrow-left"></i> Keluar</button>
+            </form>
+        </div>
     </div>
 </div>
 

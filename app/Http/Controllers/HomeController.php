@@ -7,6 +7,11 @@ use App\Models\Equipment;
 use App\Models\Setting;
 use Illuminate\Support\Str;
 
+/**
+ * HomeController
+ * Menangani halaman beranda publik (`/`), tampilan profil basecamp,
+ * 8 kategori utama, dan katalog alat aktif beserta sisa stok hari ini.
+ */
 class HomeController extends Controller
 {
     /**
