@@ -284,9 +284,7 @@
                 </button>
             </div>
 
-            <a href="{{ route('owner.report') }}" class="btn btn-sm btn-outline-wb rounded-pill px-3">
-                Audit Stok <i class="bi bi-arrow-right ms-1"></i>
-            </a>
+        
         </div>
     </div>
 
