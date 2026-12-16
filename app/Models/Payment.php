@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
+// Model catatan pembayaran dan verifikasi bukti transfer/tunai oleh Kasir.
 class Payment extends Model
 {
     public const MENUNGGU = 'menunggu';
@@ -20,11 +21,13 @@ class Payment extends Model
         'verified_at' => 'datetime',
     ];
 
+    // Relasi ke transaksi booking yang dibayar.
     public function booking(): BelongsTo
     {
         return $this->belongsTo(Booking::class);
     }
 
+    // Relasi ke akun Kasir/Admin yang memverifikasi pembayaran.
     public function verifier(): BelongsTo
     {
         return $this->belongsTo(User::class, 'verified_by');

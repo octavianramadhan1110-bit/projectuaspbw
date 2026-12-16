@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
+// Model transaksi penyewaan dan pembelian perlengkapan outdoor.
 class Booking extends Model
 {
     public const MENUNGGU_PEMBAYARAN = 'menunggu_pembayaran';
@@ -32,21 +33,25 @@ class Booking extends Model
         'end_date'   => 'date',
     ];
 
+    // Relasi ke akun pelanggan pemilik booking.
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
     }
 
+    // Relasi ke daftar rincian item alat yang dipesan.
     public function items(): HasMany
     {
         return $this->hasMany(BookingItem::class);
     }
 
+    // Relasi ke riwayat bukti & catatan pembayaran booking.
     public function payments(): HasMany
     {
         return $this->hasMany(Payment::class);
     }
 
+    // Relasi ke catatan denda keterlambatan atau kerusakan alat.
     public function penalties(): HasMany
     {
         return $this->hasMany(Penalty::class);

@@ -7,8 +7,10 @@ use App\Models\Setting;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 
+// Mengelola halaman dan pembaruan pengaturan operasional, denda, rekening, dan QRIS.
 class SettingController extends Controller
 {
+    // Ambil data pengaturan toko, rekening bank/e-wallet, dan QRIS untuk form Admin.
     public function index()
     {
         $settings = array_merge(
@@ -24,6 +26,7 @@ class SettingController extends Controller
         return view('admin.settings.index', compact('settings', 'accounts', 'qris'));
     }
 
+    // Validasi input dan simpan seluruh perubahan pengaturan ke tabel settings.
     public function update(Request $request)
     {
         $validated = $request->validate([
@@ -54,6 +57,7 @@ class SettingController extends Controller
             'qris_image.max'                   => 'Ukuran gambar QRIS maksimal 2 MB.',
         ]);
 
+        // Simpan pengaturan teks tunggal (nama toko, kontak, aturan denda, dan DP minimal).
         $scalarKeys = [
             'nama_toko',
             'no_wa',

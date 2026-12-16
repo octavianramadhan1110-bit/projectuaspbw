@@ -254,3 +254,73 @@ body {
     height: 64px;
     object-fit: cover;
 }
+
+/* Semantic Utility Classes untuk Clean Blade (Modul Admin) */
+.admin-kpi-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 0.5rem;
+}
+
+.admin-card-header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.5rem;
+    padding-bottom: 0.5rem;
+    margin-bottom: 1rem;
+    border-bottom: 1px solid var(--wb-border);
+}
+
+.admin-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 1rem;
+}
+
+.admin-btn-add {
+    padding: 0.45rem 0.95rem;
+    font-weight: 600;
+}
+
+.setting-label {
+    font-size: 0.875rem;
+    font-weight: 600;
+    margin-bottom: 0.35rem;
+}
+
+.setting-sub-label {
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: #6B7280;
+    margin-bottom: 0.25rem;
+}
+
+.admin-eq-card {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+.admin-eq-body {
+    padding: 1rem;
+    display: flex;
+    flex-direction: column;
+    flex-grow: 1;
+}
+
+.admin-eq-foot {
+    margin-top: auto;
+    padding-top: 0.5rem;
+    border-top: 1px solid var(--wb-border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}

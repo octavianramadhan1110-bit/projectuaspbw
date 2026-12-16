@@ -590,3 +590,79 @@ body {
         font-weight: 600;
     }
 }
+
+/* Semantic Utility Classes untuk Clean Blade (Modul Owner) */
+.owner-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.owner-filter-group {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.owner-inline-form {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.owner-kpi-box {
+    padding: 1rem;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+}
+
+.owner-panel-card {
+    padding: 1rem;
+}
+
+@media (min-width: 1200px) {
+    .owner-kpi-box,
+    .owner-panel-card {
+        padding: 1.5rem;
+    }
+}
+
+.owner-kpi-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 0.5rem;
+    margin-bottom: 0.5rem;
+}
+
+.owner-kpi-foot {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.25rem;
+    padding-top: 0.5rem;
+    border-top: 1px solid var(--wb-border);
+    font-size: 0.78rem;
+}
+
+.owner-panel-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 1rem;
+}
+
+.owner-action-pill {
+    border-radius: 50rem;
+    padding: 0.42rem 0.95rem;
+    font-weight: 600;
+}

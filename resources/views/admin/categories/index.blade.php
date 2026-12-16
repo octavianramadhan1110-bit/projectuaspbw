@@ -4,13 +4,14 @@
 @section('page-title', 'Kategori Perlengkapan')
 
 @section('content')
+{{-- Panel Utama Daftar Kategori Alat --}}
 <div class="card-clean p-4">
-    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <div class="admin-toolbar">
         <div>
             <h6 class="fw-bold mb-0">Daftar Kategori</h6>
             <small class="text-muted">Kelompokkan peralatan camping untuk mempermudah filter pelanggan.</small>
         </div>
-        <button type="button" class="btn btn-sm btn-wb px-3 py-2 fw-semibold"
+        <button type="button" class="btn btn-sm btn-wb admin-btn-add"
                 data-bs-toggle="modal" data-bs-target="#addCategoryModal">
             <i class="bi bi-plus-lg me-1"></i> Tambah Kategori
         </button>

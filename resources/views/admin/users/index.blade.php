@@ -4,8 +4,9 @@
 @section('page-title', 'Manajemen Pengguna & Staf')
 
 @section('content')
+{{-- Panel Utama Manajemen Pengguna & Staf --}}
 <div class="card-clean p-4">
-    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <div class="admin-toolbar">
         {{-- Filter Role --}}
         <div class="d-flex flex-wrap gap-1">
             @php $activeRole = request('role', ''); @endphp
@@ -26,7 +27,7 @@
             </a>
         </div>
 
-        <button type="button" class="btn btn-sm btn-wb px-3 py-2 fw-semibold"
+        <button type="button" class="btn btn-sm btn-wb admin-btn-add"
                 data-bs-toggle="modal" data-bs-target="#addUserModal">
             <i class="bi bi-person-plus me-1"></i> Tambah User / Staf
         </button>

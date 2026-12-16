@@ -62,26 +62,28 @@
         {{-- TAB 1: IDENTITAS & KONTAK --}}
         <div class="tab-pane fade {{ $activeTab === 'identitas' ? 'show active' : '' }}" id="pane-identitas" role="tabpanel">
             <div class="card-clean p-4">
-                <div class="mb-3 pb-2 border-bottom">
-                    <h6 class="fw-bold text-dark mb-1">Identitas &amp; Kontak Basecamp</h6>
-                    <small class="text-muted">Dipakai di halaman beranda, footer, dan tombol WhatsApp pelanggan.</small>
+                <div class="admin-card-header">
+                    <div>
+                        <h6 class="fw-bold text-dark mb-1">Identitas &amp; Kontak Basecamp</h6>
+                        <small class="text-muted">Dipakai di halaman beranda, footer, dan tombol WhatsApp pelanggan.</small>
+                    </div>
                 </div>
 
                 <div class="row g-3">
                     <div class="col-md-6">
-                        <label class="form-label small fw-semibold">Nama Usaha</label>
+                        <label class="form-label setting-label">Nama Usaha</label>
                         <input type="text" name="nama_toko" class="form-control" value="{{ old('nama_toko', $settings['nama_toko']) }}" required>
                     </div>
                     <div class="col-md-6">
-                        <label class="form-label small fw-semibold">WhatsApp Admin (Awali 62)</label>
+                        <label class="form-label setting-label">WhatsApp Admin (Awali 62)</label>
                         <input type="text" name="no_wa" class="form-control" value="{{ old('no_wa', $settings['no_wa']) }}" required>
                     </div>
                     <div class="col-md-6">
-                        <label class="form-label small fw-semibold">Jam Operasional</label>
+                        <label class="form-label setting-label">Jam Operasional</label>
                         <input type="text" name="jam_operasional" class="form-control" value="{{ old('jam_operasional', $settings['jam_operasional']) }}" required>
                     </div>
                     <div class="col-md-6">
-                        <label class="form-label small fw-semibold">Alamat Basecamp</label>
+                        <label class="form-label setting-label">Alamat Basecamp</label>
                         <input type="text" name="alamat_basecamp" class="form-control" value="{{ old('alamat_basecamp', $settings['alamat_basecamp']) }}" required>
                     </div>
                 </div>
@@ -91,14 +93,16 @@
         {{-- TAB 2: ATURAN SEWA & DENDA --}}
         <div class="tab-pane fade {{ $activeTab === 'aturan' ? 'show active' : '' }}" id="pane-aturan" role="tabpanel">
             <div class="card-clean p-4">
-                <div class="mb-3 pb-2 border-bottom">
-                    <h6 class="fw-bold text-dark mb-1">Aturan Sewa, DP &amp; Denda</h6>
-                    <small class="text-muted">Ketentuan minimal DP pembayaran, syarat jaminan, dan hitungan denda telat.</small>
+                <div class="admin-card-header">
+                    <div>
+                        <h6 class="fw-bold text-dark mb-1">Aturan Sewa, DP &amp; Denda</h6>
+                        <small class="text-muted">Ketentuan minimal DP pembayaran, syarat jaminan, dan hitungan denda telat.</small>
+                    </div>
                 </div>
 
                 <div class="row g-3">
                     <div class="col-md-6">
-                        <label class="form-label small fw-semibold">Skema Denda Telat</label>
+                        <label class="form-label setting-label">Skema Denda Telat</label>
                         <select id="dendaTipeSelect" name="denda_tipe" class="form-select" required>
                             <option value="persentase" {{ $dendaTipe === 'persentase' ? 'selected' : '' }}>Persentase dari Tarif Harian (%)</option>
                             <option value="nominal" {{ $dendaTipe === 'nominal' ? 'selected' : '' }}>Nominal Tetap / Hari (Rp)</option>
@@ -151,7 +155,7 @@
                 <div class="row g-4">
                     {{-- Kiri: Daftar Rekening --}}
                     <div class="col-lg-7 admin-settings-divider-lg">
-                        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                        <div class="admin-toolbar">
                             <div>
                                 <h6 class="fw-bold text-dark mb-0">Rekening Bank &amp; E-Wallet</h6>
                                 <small class="text-muted">Pisahkan masing-masing rekening agar jelas bagi pelanggan.</small>
@@ -174,7 +178,7 @@
                                     </div>
                                     <div class="row g-2">
                                         <div class="col-md-4">
-                                            <label class="form-label fs-xs fw-semibold text-muted mb-1">Bank / E-Wallet</label>
+                                            <label class="form-label setting-sub-label">Bank / E-Wallet</label>
                                             <input type="text"
                                                    name="accounts[{{ $idx }}][bank]"
                                                    class="form-control form-control-sm input-account-bank"
@@ -183,7 +187,7 @@
                                                    required>
                                         </div>
                                         <div class="col-md-4">
-                                            <label class="form-label fs-xs fw-semibold text-muted mb-1">Nomor Rekening / HP</label>
+                                            <label class="form-label setting-sub-label">Nomor Rekening / HP</label>
                                             <input type="text"
                                                    name="accounts[{{ $idx }}][nomor]"
                                                    class="form-control form-control-sm input-account-nomor"
@@ -192,7 +196,7 @@
                                                    required>
                                         </div>
                                         <div class="col-md-4">
-                                            <label class="form-label fs-xs fw-semibold text-muted mb-1">Atas Nama</label>
+                                            <label class="form-label setting-sub-label">Atas Nama</label>
                                             <input type="text"
                                                    name="accounts[{{ $idx }}][atas_nama]"
                                                    class="form-control form-control-sm input-account-atas-nama"

@@ -8,7 +8,7 @@
 <div class="row g-3 mb-4">
     <div class="col-6 col-xl-3">
         <div class="card-clean admin-stat-card p-3 h-100">
-            <div class="d-flex justify-content-between align-items-center mb-2 gap-2">
+            <div class="admin-kpi-head">
                 <span class="text-muted small fw-semibold">Jenis Alat</span>
                 <span class="admin-kpi-icon bg-wb-green-soft"><i class="bi bi-backpack2"></i></span>
             </div>
@@ -26,7 +26,7 @@
 
     <div class="col-6 col-xl-3">
         <div class="card-clean admin-stat-card p-3 h-100">
-            <div class="d-flex justify-content-between align-items-center mb-2 gap-2">
+            <div class="admin-kpi-head">
                 <span class="text-muted small fw-semibold">Stok Gudang</span>
                 <span class="admin-kpi-icon bg-wb-green-soft"><i class="bi bi-boxes"></i></span>
             </div>
@@ -44,7 +44,7 @@
 
     <div class="col-6 col-xl-3">
         <div class="card-clean admin-stat-card p-3 h-100">
-            <div class="d-flex justify-content-between align-items-center mb-2 gap-2">
+            <div class="admin-kpi-head">
                 <span class="text-muted small fw-semibold">Kategori Alat</span>
                 <span class="admin-kpi-icon bg-light text-secondary"><i class="bi bi-tags"></i></span>
             </div>
@@ -55,7 +55,7 @@
 
     <div class="col-6 col-xl-3">
         <div class="card-clean admin-stat-card p-3 h-100">
-            <div class="d-flex justify-content-between align-items-center mb-2 gap-2">
+            <div class="admin-kpi-head">
                 <span class="text-muted small fw-semibold">Pengguna</span>
                 <span class="admin-kpi-icon bg-light text-secondary"><i class="bi bi-people"></i></span>
             </div>
@@ -97,7 +97,7 @@
     {{-- Kiri (5 Kolom): Distribusi Stok per Kategori --}}
     <div class="col-lg-5">
         <div class="card-clean p-4 h-100">
-            <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom">
+            <div class="admin-card-header">
                 <div>
                     <h6 class="fw-bold text-dark mb-0">Distribusi Stok per Kategori</h6>
                     <small class="text-muted">Proporsi unit gudang tiap kelompok alat</small>
@@ -133,7 +133,7 @@
     {{-- Kanan (7 Kolom): Inventaris Terbaru --}}
     <div class="col-lg-7">
         <div class="card-clean p-4 h-100">
-            <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom">
+            <div class="admin-card-header">
                 <div>
                     <h6 class="fw-bold text-dark mb-0">Inventaris Terbaru</h6>
                     <small class="text-muted">Perbandingan stok tersedia hari ini vs total gudang</small>

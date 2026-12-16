@@ -45,7 +45,7 @@
 </div>
 
 {{-- Baris 1: Navigasi Tab Laporan & Tombol Ekspor --}}
-<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3 no-print">
+<div class="owner-toolbar mb-3 no-print">
     <div class="owner-pill-switch" role="group" aria-label="Pilih Jenis Laporan">
         <button type="button" class="owner-switch-btn active" data-report-tab="transactions">
             Transaksi <span class="ms-1 opacity-75">({{ $bookings->count() }})</span>
@@ -55,12 +55,12 @@
         </button>
     </div>
 
-    <div class="d-flex flex-wrap align-items-center gap-2">
+    <div class="owner-filter-group">
         <a href="{{ route('owner.report.export-csv', ['mode' => $mode, 'month' => $selectedMonth, 'year' => $selectedYear, 'year_from' => $yearFrom, 'year_to' => $yearTo, 'start_date' => $startDate, 'end_date' => $endDate, 'status' => $statusFilter]) }}"
-           class="btn btn-outline-wb btn-sm rounded-pill px-3 fw-semibold">
+           class="btn btn-outline-wb btn-sm owner-action-pill">
             <i class="bi bi-download me-1"></i> Export CSV
         </a>
-        <button type="button" data-owner-print class="btn btn-wb btn-sm rounded-pill px-3 fw-semibold">
+        <button type="button" data-owner-print class="btn btn-wb btn-sm owner-action-pill">
             <i class="bi bi-printer me-1"></i> Cetak Laporan
         </button>
     </div>
@@ -68,8 +68,8 @@
 
 {{-- Baris 2: Filter Periode Seragam dengan Dashboard (Per Bulan, Per Tahun, Lintas Tahun, Pilih Tanggal) --}}
 <div class="card-clean p-3 mb-4 no-print">
-    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
-        <div class="d-flex flex-wrap align-items-center gap-2">
+    <div class="owner-toolbar">
+        <div class="owner-filter-group">
             <div class="owner-range-tabs" role="group" aria-label="Pilih Mode Periode Laporan">
                 <a href="{{ route('owner.report', ['mode' => 'daily', 'month' => $selectedMonth, 'year' => $selectedYear, 'status' => $statusFilter]) }}"
                    class="owner-range-tab {{ $mode === 'daily' ? 'active' : '' }}">Per Bulan</a>
@@ -84,7 +84,7 @@
             <form id="ownerReportFilterForm"
                   method="GET"
                   action="{{ route('owner.report') }}"
-                  class="d-inline-flex flex-wrap align-items-center gap-2">
+                  class="owner-inline-form">
                 <input type="hidden" name="mode" value="{{ $mode }}">
 
                 @if ($mode === 'daily')
@@ -173,8 +173,8 @@
 {{-- Baris 3: 3 Kartu Ringkasan Minimalis (Seragam dengan Dashboard) --}}
 <div class="row g-3 mb-4 no-print">
     <div class="col-12 col-md-4">
-        <div class="card-clean owner-stat-card p-3 p-xl-4 h-100 d-flex flex-column justify-content-between">
-            <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+        <div class="card-clean owner-stat-card owner-kpi-box">
+            <div class="owner-kpi-head">
                 <span class="owner-kpi-label">Uang Masuk</span>
                 <span class="owner-kpi-icon bg-wb-green-soft">
                     <i class="bi bi-cash-stack"></i>
@@ -193,8 +193,8 @@
     </div>
 
     <div class="col-12 col-md-4">
-        <div class="card-clean owner-stat-card p-3 p-xl-4 h-100 d-flex flex-column justify-content-between">
-            <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+        <div class="card-clean owner-stat-card owner-kpi-box">
+            <div class="owner-kpi-head">
                 <span class="owner-kpi-label">Belum Lunas</span>
                 <span class="owner-kpi-icon {{ $unpaidReceivable > 0 ? 'bg-wb-orange-soft' : 'bg-wb-green-soft' }}">
                     <i class="bi bi-hourglass-split"></i>
@@ -210,8 +210,8 @@
     </div>
 
     <div class="col-12 col-md-4">
-        <div class="card-clean owner-stat-card p-3 p-xl-4 h-100 d-flex flex-column justify-content-between">
-            <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+        <div class="card-clean owner-stat-card owner-kpi-box">
+            <div class="owner-kpi-head">
                 <span class="owner-kpi-label">Total Transaksi</span>
                 <span class="owner-kpi-icon owner-icon-slate">
                     <i class="bi bi-receipt"></i>
@@ -229,8 +229,8 @@
 </div>
 
 {{-- Tabel A: Data Transaksi --}}
-<div id="sectionReportTransactions" class="card-clean p-3 p-xl-4 mb-4 owner-report-section">
-    <div class="d-flex justify-content-between align-items-center mb-3">
+<div id="sectionReportTransactions" class="card-clean owner-panel-card mb-4 owner-report-section">
+    <div class="owner-panel-head">
         <div>
             <h6 class="fw-bold text-dark mb-0">Data Transaksi</h6>
             <div class="fs-xs text-muted">Daftar penyewaan periode {{ $periodDisplay }}</div>
@@ -315,8 +315,8 @@
 </div>
 
 {{-- Tabel B: Stok & Performa Alat --}}
-<div id="sectionReportStock" class="card-clean p-3 p-xl-4 mb-4 owner-report-section d-none">
-    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+<div id="sectionReportStock" class="card-clean owner-panel-card mb-4 owner-report-section d-none">
+    <div class="owner-panel-head">
         <div>
             <h6 class="fw-bold text-dark mb-0">Stok &amp; Performa Alat</h6>
             <div class="fs-xs text-muted">Ketersediaan hari ini &amp; omzet periode {{ $periodDisplay }}</div>

@@ -8,6 +8,7 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Laravel\Sanctum\HasApiTokens;
 
+// Model akun pengguna sistem dengan pemisahan role (owner, admin, kasir, pelanggan).
 class User extends Authenticatable
 {
     use HasApiTokens, HasFactory, Notifiable;

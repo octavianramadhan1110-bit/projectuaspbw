@@ -32,7 +32,7 @@
         </div>
 
         <div class="col-lg-4 text-lg-end">
-            <button type="button" class="btn btn-sm btn-wb px-3 py-2 fw-semibold"
+            <button type="button" class="btn btn-sm btn-wb admin-btn-add"
                     data-bs-toggle="modal" data-bs-target="#addEquipmentModal">
                 <i class="bi bi-plus-lg me-1"></i> Tambah Alat Baru
             </button>
@@ -53,7 +53,8 @@
             }
         @endphp
         <div class="col-12 col-sm-6 col-xl-3">
-            <div class="card-clean h-100 d-flex flex-column overflow-hidden">
+            <div class="card-clean admin-eq-card">
+                {{-- Thumbnail & Badge Stok Real-time --}}
                 <div class="position-relative bg-light equipment-thumb-wrap">
                     @if ($photoUrl)
                         <img src="{{ $photoUrl }}" alt="{{ $item->name }}" class="w-100 h-100 object-fit-cover">
@@ -73,7 +74,8 @@
                     </span>
                 </div>
 
-                <div class="p-3 d-flex flex-column flex-grow-1">
+                {{-- Informasi Kategori, Nama, Deskripsi & Harga --}}
+                <div class="admin-eq-body">
                     <div class="d-flex align-items-center justify-content-between gap-1 mb-1">
                         <small class="fw-bold text-uppercase text-wb-green equipment-category">
                             {{ $item->category->name ?? 'Tanpa Kategori' }}
@@ -89,7 +91,7 @@
                         {{ \Illuminate\Support\Str::limit($item->description ?? 'Tidak ada deskripsi.', 75) }}
                     </p>
 
-                    <div class="mt-auto pt-2 border-top d-flex justify-content-between align-items-center">
+                    <div class="admin-eq-foot">
                         <div>
                             <span class="fw-bold text-dark">Rp {{ number_format($item->price_per_day, 0, ',', '.') }}</span>
                             <small class="text-muted">{{ $isSaleOnly ? '/unit' : '/24j' }}</small>
