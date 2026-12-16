@@ -69,14 +69,14 @@
 
 {{-- Baris 2: Alert Stok Menipis (hanya muncul jika ada unit tersedia <= 2) --}}
 @if ($lowStockItems->isNotEmpty())
-    <div class="admin-low-stock-alert p-3 mb-4 d-flex flex-wrap justify-content-between align-items-center gap-3">
+    <div class="admin-low-stock-alert admin-low-stock-bar">
         <div class="d-flex align-items-start gap-2 small">
             <i class="bi bi-exclamation-triangle-fill text-wb-orange mt-1"></i>
             <div>
                 <span class="fw-bold text-dark">Perhatian Stok Menipis:</span>
                 <span class="text-muted">
                     @foreach ($lowStockItems->take(4) as $low)
-                        <span class="badge bg-white text-dark border fw-semibold ms-1">
+                        <span class="badge admin-low-stock-badge">
                             {{ $low->name }} ({{ $low->available_stock }} unit)
                         </span>
                     @endforeach

@@ -9,7 +9,8 @@ html {
 }
 
 body {
-    color: var(--wb-text);
+    color: #0F172A;
+    background-color: #F8FAFC;
 }
 
 section[id] {
@@ -44,7 +45,7 @@ h6,
     background-color: rgba(255, 255, 255, 0.94);
     backdrop-filter: blur(10px);
     -webkit-backdrop-filter: blur(10px);
-    border-bottom: 1px solid #eceff3;
+    border-bottom: 1px solid #E2E8F0;
     min-height: 70px;
     transition: box-shadow 0.2s ease, background-color 0.2s ease;
 }
@@ -1124,5 +1125,15 @@ h6,
     background-color: var(--wb-green-hover);
     border-color: var(--wb-green-hover);
     color: #ffffff;
+}
+
+/* Angka Sejajar (Tabular Nums) untuk Tarif, Stok, & Keranjang Publik */
+.harga-produk,
+.badge-stok,
+.badge-stok-clean,
+.keunggulan-strip-num,
+.step-num-clean,
+#float-cart-total {
+    font-variant-numeric: tabular-nums;
 }
 

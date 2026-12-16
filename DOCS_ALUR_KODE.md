@@ -1,6 +1,6 @@
 # Panduan Alur Kode & Arsitektur — WB Adventure Outdoor Rental
 
-Dokumen ini menjadi referensi teknis utama untuk memahami struktur proyek Laravel **WB Adventure**, keterkaitan antar tabel database, alur kerja 4 role (**Pelanggan**, **Kasir**, **Admin**, **Owner**), logika bisnis inti, dan daftar route aktif.
+Dokumen ini menjadi referensi teknis utama untuk memahami struktur proyek Laravel **WB Adventure**, keterkaitan antar tabel database, alur kerja 4 role (**Pelanggan**, **Kasir**, **Admin**, **Owner**), arsitektur UI/CSS, logika bisnis inti, dan daftar route aktif.
 
 ---
 
@@ -21,20 +21,23 @@ app/
 │   │   └── Admin/
 │   │       ├── DashboardController.php         # Ringkasan inventaris, kategori, user, dan peringatan stok menipis
 │   │       ├── CategoryController.php          # CRUD 8 kategori perlengkapan
-│   │       ├── EquipmentController.php         # CRUD inventaris alat (sewa vs beli putus) & upload/path foto
+│   │       ├── EquipmentController.php         # CRUD inventaris alat (prioritas pilihan type sewa/jual + fallback kategori)
 │   │       ├── UserController.php              # CRUD akun staff (owner/admin/kasir) & pelanggan
 │   │       └── SettingController.php           # Pengaturan basecamp, rekening, QRIS, minimal DP, & skema denda
 │   └── Middleware/
+│       ├── RedirectIfAuthenticated.php         # Pengalihan user yang sudah login ke beranda sesuai RouteServiceProvider
 │       └── RoleMiddleware.php                  # Proteksi route berdasarkan kolom users.role
-└── Models/
-    ├── User.php                                # Akun pengguna (pelanggan, kasir, admin, owner)
-    ├── Category.php                            # Kategori perlengkapan outdoor
-    ├── Equipment.php                           # Master alat (TYPE_SEWA / TYPE_JUAL) + activeBookedQuantities()
-    ├── Booking.php                             # Header pesanan / transaksi + konstanta status
-    ├── BookingItem.php                         # Detail item per booking (membedakan tipe 'sewa' vs 'jual')
-    ├── Payment.php                             # Bukti pembayaran & status verifikasi (pending/valid/ditolak)
-    ├── Penalty.php                             # Catatan denda keterlambatan & kerusakan alat
-    └── Setting.php                             # Konfigurasi operasional dinamis (key-value)
+├── Models/
+│   ├── User.php                                # Akun pengguna (pelanggan, kasir, admin, owner)
+│   ├── Category.php                            # Kategori perlengkapan outdoor
+│   ├── Equipment.php                           # Master alat (TYPE_SEWA / TYPE_JUAL) & sumber tunggal ACTIVE_BOOKING_STATUSES
+│   ├── Booking.php                             # Header pesanan / transaksi + konstanta status (tanpa konstanta stok duplikat)
+│   ├── BookingItem.php                         # Detail item per booking (membedakan tipe 'sewa' vs 'jual')
+│   ├── Payment.php                             # Bukti pembayaran & status verifikasi (menunggu/valid/ditolak)
+│   ├── Penalty.php                             # Catatan denda keterlambatan & kerusakan alat
+│   └── Setting.php                             # Konfigurasi operasional dinamis (key-value)
+└── Providers/
+    └── EventServiceProvider.php                # Registrasi event/listener aplikasi (import bersih tanpa use tak terpakai)
 ```
 
 ### B. Views (Terpisah per Role — Tanpa Inline CSS/JS)
@@ -43,10 +46,10 @@ resources/views/
 ├── layouts/
 │   ├── public.blade.php                        # Layout Beranda Publik (/) & Auth (/login, /register)
 │   ├── customer.blade.php                      # Layout Khusus Pelanggan (/dashboard, /booking, /booking/{id}, edit)
-│   ├── admin.blade.php                         # Layout Panel Admin (sidebar putih)
+│   ├── admin.blade.php                         # Layout Panel Admin (sidebar putih + semantic shell classes)
 │   ├── kasir.blade.php                         # Layout Panel Kasir (sidebar putih + mode cetak thermal)
 │   └── owner.blade.php                         # Layout Panel Owner (sidebar putih + Chart.js)
-├── public/                                     # Beranda / Storefront & Katalog Alat
+├── public/                                     # Beranda / Storefront & Katalog Alat (komentar Blade {{-- ... --}})
 ├── Auth/                                       # login.blade.php & register.blade.php
 ├── customer/                                   # dashboard, booking (keranjang), booking-detail, booking-edit
 ├── kasir/                                      # dashboard, transactions (index, create, show, edit), returns, receipt (thermal)
@@ -59,16 +62,16 @@ Seluruh pemanggilan CSS/JS di layout menggunakan cache-busting `?v={{ filemtime(
 ```text
 public/
 ├── css/
-│   ├── theme.css                               # Design tokens global (warna brand, tipografi, badge, tombol)
-│   ├── admin/admin.css                         # Styling Panel Admin + thumbnail alat (.equipment-thumb-wrap)
-│   ├── kasir/kasir.css                         # Styling Panel Kasir, thumbnail bukti bayar 180px, & @media print 58mm
-│   ├── owner/owner.css                         # Styling Panel Owner, chart, & format cetak laporan
-│   ├── customer/customer.css                   # Styling Area Pelanggan (Pesanan Saya, Keranjang, Detail, Edit)
-│   └── public/public.css                       # Styling Beranda publik (.foto-produk-wrap, .foto-produk-clean) & Auth
+│   ├── theme.css                               # Design tokens global (DESIGN.md: #F8FAFC, #E2E8F0, #0F172A, tabular-nums)
+│   ├── admin/admin.css                         # Styling Panel Admin, ikon KPI transparan, & class semantik ekstraksi Blade
+│   ├── kasir/kasir.css                         # Styling Panel Kasir, nested box datar, thumbnail 180px, & @media print 58mm
+│   ├── owner/owner.css                         # Styling Panel Owner, chart, tabel cetak tanpa grid vertikal, & class semantik
+│   ├── customer/customer.css                   # Styling Area Pelanggan, ikon KPI transparan, & nested box datar
+│   └── public/public.css                       # Styling Beranda publik (.foto-produk-wrap, .foto-produk-clean), tabular-nums, & Auth
 ├── js/
 │   ├── admin/admin.js                          # Interaksi modal & form Admin
 │   ├── kasir/kasir.js                          # Kalkulator transaksi manual/edit, serah terima, pengembalian, cetak struk
-│   ├── owner/owner.js                          # Chart.js tren omzet, donut kontribusi kategori, filter laporan & modal detail
+│   ├── owner/owner.js                          # Chart.js tren omzet, donut kontribusi kategori, filter laporan, tab ?tab=stock & modal
 │   ├── customer/customer.js                    # Hitungan 24 jam (lokal WIB), keranjang AJAX, stepper edit, modal bukti bayar
 │   └── public/public.js                        # Filter katalog beranda, keranjang AJAX beranda, toggle password login/register
 └── images/alat/                                # 71 foto PNG terstruktur dalam 13 subfolder huruf kecil kebab-case
@@ -127,43 +130,50 @@ Database memiliki **8 kategori** dan **37 item prototype** (terdiri dari item se
 
 ### 3. Role Admin (`admin`)
 1. **Dashboard (`/admin/dashboard`):** Ringkasan total alat, kategori, akun pengguna, dan indikator stok menipis.
-2. **Inventaris Alat (`/admin/alat`):** CRUD alat, foto (`images/alat/...` atau upload baru), stok, harga, status aktif, dan jenis (`sewa` / `jual`).
+2. **Inventaris Alat (`/admin/alat`):** CRUD alat, foto (`images/alat/...` atau upload baru), stok, harga, status aktif, dan jenis (`sewa` / `jual`). Pada `EquipmentController::store()` dan `update()`, field `type` memprioritaskan pilihan admin (`$validated['type']`) terlebih dahulu, dengan fallback ke slug kategori `'beli'` → `'jual'` atau default `'sewa'`.
 3. **Kategori (`/admin/kategori`):** CRUD kategori yang tampil sebagai filter di Beranda.
 4. **User (`/admin/users`):** CRUD akun `owner`, `admin`, `kasir`, dan `pelanggan`.
 5. **Pengaturan (`/admin/pengaturan`):** Nama toko, alamat basecamp, jam buka, WhatsApp, rekening bank, gambar QRIS, % minimal DP, syarat jaminan, dan skema denda.
 
 ### 4. Role Owner (`owner`)
 1. **Dashboard Eksekutif (`/owner/dashboard`):**
-   - Filter periode global: **Mingguan** (Senin–Minggu), **Bulanan** (per minggu/bulan), **Tahunan** (12 bulan Jan–Des), **Semua Waktu** (lintas tahun).
+   - Filter periode global: **Harian** (per bulan), **Bulanan** (per tahun), dan **Tahunan** (lintas tahun).
    - 4 KPI: **Omzet Masuk**, **Piutang / Belum Lunas**, **Total Transaksi & AOV**, **Penyewa Aktif & Retensi (Repeat Rate)**.
-   - Grafik **Tren Omzet** (Chart.js), Donut **Kontribusi Omzet per Kategori**, dan Tabel **Performa Alat** (*Terlaris* & *Belum Disewa*).
+   - Grafik **Tren Omzet** (Chart.js), Donut **Kontribusi Omzet per Kategori**, dan Tabel **Performa Alat** (*Terlaris* & *Belum Disewa*, lengkap dengan pintasan **Audit Stok** menuju `/owner/laporan?tab=stock`).
 2. **Laporan Transaksi & Stok (`/owner/laporan`):**
-   - Filter periode/tanggal custom, status transaksi, dan pencarian.
-   - **Export CSV** (`/owner/laporan/export-csv`) siap buka di Excel & **Cetak Laporan** resmi dengan tanda tangan Owner.
+   - Filter periode (**Per Bulan**, **Per Tahun**, **Lintas Tahun**, **Pilih Tanggal** custom berbasis `bookings.start_date`), status transaksi, dan pencarian cepat.
+   - **Export CSV** (`/owner/laporan/export-csv`) melakukan destrukturisasi 6 variabel dari `queryFilteredReport()` (`$startDate`, `$endDate`, `$statusFilter`, `$periodMode`, `$bookings`, `$periodMeta`) sehingga nama file dan label periode CSV sinkron dengan filter `start_date`.
+   - **Cetak Laporan** resmi (`@media print` tanpa grid vertikal) dengan kop surat dan kolom tanda tangan Owner.
 
 ---
 
 ## 4. Penjelasan Teknis Fitur Inti
 
-### A. Validasi Login Spesifik & Anti-419 (`AuthController` & `Handler.php`)
+### A. Arsitektur CSS & Standar Visual (`DESIGN.md`)
+- **Palet & Tipografi Global (`public/css/theme.css`):** Menggunakan latar kanvas `#F8FAFC`, permukaan kartu `#FFFFFF`, border `#E2E8F0`, teks utama `#0F172A`, primary Deep Forest Green `#1B4332`, dan status semantik (`#15803D` valid, `#D97706` peringatan, `#DC2626` denda/batal).
+- **Angka Sejajar (`tabular-nums`):** Diterapkan di seluruh modul (`theme.css`, `admin.css`, `owner.css`, `kasir.css`, `customer.css`, `public.css`) untuk KPI, tarif sewa, subtotal, dan tabel agar kolom angka rata kanan secara presisi.
+- **Anti-Slop & Clean Blade:** Ikon KPI pada Admin, Kasir, Owner, dan Pelanggan memakai `background: transparent` tanpa kotak warna berlebihan; struktur *nested box* pada pengaturan multi-rekening, detail transaksi kasir, riwayat bayar pelanggan, dan modal owner dihaluskan menjadi pemisah garis tipis; serta utility class Bootstrap yang berulang diekstrak ke CSS eksternal per role.
+
+### B. Validasi Login Spesifik & Anti-419 (`AuthController` & `Handler.php`)
 - **Cek Bertahap:** `User::where('email', ...)->first()` dicek lebih dulu; jika tidak ada → error di `email` (*"Email dan Password salah."*). Jika email ada tapi `Hash::check()` gagal → error di `password` (*"Password yang Anda masukkan salah."*) dengan input email tetap dipertahankan.
 - **Anti-419 (`app/Exceptions/Handler.php`):** Menangkap `TokenMismatchException` agar saat sesi kedaluwarsa (mis. klik Logout terlalu lama), user langsung diarahkan ke `/login` dengan pesan ramah.
 
-### B. Standar Alur Label Status Seragam (Pelanggan & Kasir)
+### C. Standar Alur Label Status Seragam (Pelanggan & Kasir)
 `Belum Bayar` (`pending` tanpa bukti) → `Menunggu Cek Kasir` (`pending` ada bukti) → `Siap Diambil` (`confirmed`) → `Sedang Disewa` (`ongoing`) → `Selesai` (`completed`) / `Dibatalkan` (`cancelled`).
 
-### C. Pemisahan Item Sewa vs Beli Putus (`Equipment::TYPE_SEWA` vs `TYPE_JUAL`)
+### D. Pemisahan Item Sewa vs Beli Putus & Manajemen Stok Terpusat
 - **Harga:** Item `sewa` = `price_per_day × qty × total_days`; Item `jual` = `price_per_day × qty` (1× bayar).
 - **Stok Aktif (`Equipment::activeBookedQuantities`):**
+  - Konstanta duplikat `Booking::STATUS_MENAHAN_STOK` telah dihapus dari `Booking.php`, sehingga pengecekan status aktif terpusat sepenuhnya di `Equipment::ACTIVE_BOOKING_STATUSES`.
   - Item `sewa`: hanya mengurangi stok selama status aktif pada rentang tanggal yang beririsan (`start_date < end AND end_date > start`), lalu otomatis kembali tersedia setelah `completed` / `cancelled`.
   - Item `jual` (seperti **Gas Portabel**, **hand warmer**, **Emergency Blanket**): mengurangi stok secara permanen untuk semua booking yang tidak dibatalkan.
 
-### D. Hitungan Durasi & Denda Berbasis Blok 24 Jam Penuh
+### E. Hitungan Durasi & Denda Berbasis Blok 24 Jam Penuh
 - `jam_sewa` (`HH:ii`) disimpan pada `bookings.notes` sebagai `Jam Ambil: HH:ii` tanpa mengubah skema tabel `bookings`.
 - Saat serah terima, Kasir menambah stempel `[Serah Terima - dd/mm/YYYY HH:ii]`.
 - `calculate24HourLateDays($booking)`: Batas kembali = `(start_date + jam aktual [Serah Terima ...] atau fallback Jam Ambil) + (total_days × 24 jam)`. Lewat batas = `ceil(lateMinutes / 1440)` hari × tarif denda (`Setting::calculateLateFee`).
 
-### E. Struk Printer Thermal 58mm / 80mm
+### F. Struk Printer Thermal 58mm / 80mm
 - `kasir/receipt.blade.php` + `public/css/kasir/kasir.css` memakai `@page { size: 58mm auto; margin: 0; }`, menyembunyikan elemen navigasi (`.no-print`), dan mengunci `.receipt-thermal-paper` selebar `58mm` dengan font monospace & garis `dashed`.
 
 ---

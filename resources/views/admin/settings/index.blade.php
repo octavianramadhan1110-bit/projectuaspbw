@@ -160,7 +160,7 @@
                                 <h6 class="fw-bold text-dark mb-0">Rekening Bank &amp; E-Wallet</h6>
                                 <small class="text-muted">Pisahkan masing-masing rekening agar jelas bagi pelanggan.</small>
                             </div>
-                            <button type="button" id="addAccountRowBtn" class="btn btn-sm btn-outline-wb rounded-pill px-3 fw-semibold">
+                            <button type="button" id="addAccountRowBtn" class="btn btn-sm btn-outline-wb admin-btn-outline-pill">
                                 <i class="bi bi-plus-lg me-1"></i> Tambah Rekening
                             </button>
                         </div>
@@ -171,7 +171,7 @@
                                     <div class="d-flex justify-content-between align-items-center mb-2">
                                         <span class="badge bg-wb-green-soft account-row-num">#{{ $idx + 1 }}</span>
                                         <button type="button"
-                                                class="btn btn-sm btn-outline-danger rounded-pill px-2 py-0 btn-remove-account"
+                                                class="btn btn-sm btn-outline-danger admin-btn-remove-acc btn-remove-account"
                                                 {{ count($displayAccounts) <= 1 ? 'disabled' : '' }}>
                                             <i class="bi bi-trash me-1"></i> Hapus
                                         </button>
@@ -260,7 +260,7 @@
     </div>
 
     <div class="mt-4 d-flex justify-content-end">
-        <button type="submit" class="btn btn-wb rounded-pill px-4 py-2 fw-semibold">
+        <button type="submit" class="btn btn-wb admin-btn-save-pill">
             <i class="bi bi-save me-1"></i> Simpan Semua Pengaturan
         </button>
     </div>
@@ -270,7 +270,7 @@
     <div class="account-row-card p-3">
         <div class="d-flex justify-content-between align-items-center mb-2">
             <span class="badge bg-wb-green-soft account-row-num">#__INDEX__</span>
-            <button type="button" class="btn btn-sm btn-outline-danger rounded-pill px-2 py-0 btn-remove-account">
+            <button type="button" class="btn btn-sm btn-outline-danger admin-btn-remove-acc btn-remove-account">
                 <i class="bi bi-trash me-1"></i> Hapus
             </button>
         </div>

@@ -110,7 +110,7 @@
                                     <td class="fw-semibold small text-dark">
                                         {{ $eq->name }}
                                         @if ($isSaleEq)
-                                            <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle ms-1 fs-xs">Beli Putus</span>
+                                            <span class="badge kasir-sale-badge">Beli Putus</span>
                                         @endif
                                     </td>
                                     <td><span class="text-muted fs-xs">{{ $eq->category->name ?? '-' }}</span></td>

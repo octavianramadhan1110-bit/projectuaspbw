@@ -26,7 +26,7 @@
 
 {{-- Ringkasan Cetak --}}
 <div class="d-none d-print-block mb-4">
-    <table class="table table-bordered table-sm mb-0 owner-print-summary-table">
+    <table class="table table-sm mb-0 owner-print-summary-table">
         <thead>
             <tr>
                 <th class="text-center">Uang Masuk</th>
@@ -282,7 +282,7 @@
                         </td>
                         <td class="text-end no-print">
                             <button type="button"
-                                    class="btn btn-sm owner-detail-btn rounded-pill px-2"
+                                    class="btn btn-sm owner-detail-btn owner-detail-pill"
                                     data-bs-toggle="modal"
                                     data-bs-target="#ownerBookingDetailModal"
                                     data-booking-detail='@json($booking->detail_payload)'
@@ -379,13 +379,13 @@
                         </td>
                         <td class="text-nowrap">
                             @if (! $row['is_active'])
-                                <span class="badge rounded-pill bg-secondary-subtle text-secondary-emphasis fs-xs">Nonaktif</span>
+                                <span class="badge owner-pill-badge bg-secondary-subtle text-secondary-emphasis">Nonaktif</span>
                             @elseif ($row['available_qty'] === 0)
-                                <span class="badge rounded-pill bg-danger-subtle text-danger-emphasis fs-xs">Habis</span>
+                                <span class="badge owner-pill-badge bg-danger-subtle text-danger-emphasis">Habis</span>
                             @elseif ($row['available_qty'] <= 1)
-                                <span class="badge rounded-pill bg-wb-orange-soft fs-xs fw-semibold">Menipis</span>
+                                <span class="badge owner-pill-badge bg-wb-orange-soft">Menipis</span>
                             @else
-                                <span class="badge rounded-pill bg-wb-green-soft fs-xs fw-semibold">Siap</span>
+                                <span class="badge owner-pill-badge bg-wb-green-soft">Siap</span>
                             @endif
                         </td>
                         <td class="text-center text-nowrap">
@@ -448,12 +448,12 @@
 
                 <div class="mb-3">
                     <div class="text-muted fs-xs mb-1">Item Alat</div>
-                    <div id="detailModalItems" class="border rounded-3 p-2 bg-light"></div>
+                    <div id="detailModalItems" class="owner-modal-box"></div>
                 </div>
 
                 <div id="detailModalPenaltiesWrap" class="mb-3 d-none">
                     <div class="text-wb-orange fs-xs fw-semibold mb-1">Denda</div>
-                    <div id="detailModalPenalties" class="border border-warning-subtle rounded-3 p-2 bg-warning-subtle"></div>
+                    <div id="detailModalPenalties" class="owner-modal-warn-box"></div>
                 </div>
 
                 <div class="border-top pt-2">

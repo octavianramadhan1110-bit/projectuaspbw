@@ -4,8 +4,8 @@
    ========================================================================== */
 
 body {
-    background-color: var(--wb-bg-soft);
-    color: #1F2937;
+    background-color: #F8FAFC;
+    color: #0F172A;
 }
 
 /* Sidebar & Navigasi */
@@ -74,31 +74,39 @@ body {
 }
 
 .admin-kpi-icon {
-    width: 36px;
-    height: 36px;
-    border-radius: 10px;
+    width: auto;
+    height: auto;
+    padding: 0;
+    background: transparent !important;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    font-size: 1rem;
+    font-size: 1.15rem;
     flex-shrink: 0;
+}
+
+.admin-stat-card h3,
+.table td,
+.table th,
+.admin-eq-foot {
+    font-variant-numeric: tabular-nums;
 }
 
 .admin-progress-thin {
     height: 5px;
     border-radius: 999px;
-    background-color: #E5E7EB;
+    background-color: #E2E8F0;
 }
 
 .admin-progress-bar-wb {
-    background-color: var(--wb-green);
+    background-color: #1B4332;
     border-radius: 999px;
 }
 
 .admin-low-stock-alert {
     background-color: #FFFBEB;
     border: 1px solid #FDE68A;
-    border-left: 4px solid var(--wb-orange);
+    border-left: 4px solid #D97706;
     border-radius: 12px;
 }
 
@@ -125,19 +133,22 @@ body {
     font-size: 0.78rem;
 }
 
-/* Pengaturan Multi-Rekening & QRIS */
+/* Pengaturan Multi-Rekening & QRIS (Halus tanpa kotak bertingkat) */
 .account-row-card {
-    background-color: #F9FAFB;
-    border: 1px solid var(--wb-border);
-    border-radius: 12px;
+    background-color: #F8FAFC;
+    border: 0;
+    border-bottom: 1px solid #E2E8F0;
+    border-radius: 8px;
+    box-shadow: none;
 }
 
 .qris-preview-box {
     width: 180px;
     height: 180px;
     border: 1px dashed #CBD5E1;
-    border-radius: 12px;
+    border-radius: 10px;
     background-color: #F8FAFC;
+    box-shadow: none;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -319,8 +330,130 @@ body {
 .admin-eq-foot {
     margin-top: auto;
     padding-top: 0.5rem;
-    border-top: 1px solid var(--wb-border);
+    border-top: 1px solid #E2E8F0;
     display: flex;
     justify-content: space-between;
     align-items: center;
+}
+
+/* Class Ekstraksi Utility Panjang (Layout & Views Admin) */
+.admin-sidebar-shell {
+    flex-direction: column;
+    padding: 1rem;
+    position: sticky;
+    top: 0;
+}
+
+.admin-brand-row {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem;
+    margin-bottom: 1rem;
+    border-bottom: 1px solid #E2E8F0;
+}
+
+.admin-topbar {
+    background-color: #FFFFFF;
+    border-bottom: 1px solid #E2E8F0;
+    padding: 0.9rem 1.5rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    position: sticky;
+    top: 0;
+    z-index: 1020;
+}
+
+.admin-user-pill {
+    border-radius: 999px;
+    padding: 0.45rem 0.9rem;
+    font-weight: 600;
+}
+
+.admin-alert-toast {
+    border-radius: 10px;
+    border: 0;
+    box-shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
+}
+
+.admin-low-stock-bar {
+    padding: 0.9rem 1rem;
+    margin-bottom: 1.5rem;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.admin-low-stock-badge {
+    background-color: #FFFFFF;
+    color: #0F172A;
+    border: 1px solid #E2E8F0;
+    font-weight: 600;
+    margin-left: 0.25rem;
+}
+
+.admin-eq-empty-thumb {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #64748B;
+}
+
+.admin-eq-badge-tl {
+    position: absolute;
+    top: 0;
+    left: 0;
+    margin: 0.5rem;
+}
+
+.admin-eq-badge-tr {
+    position: absolute;
+    top: 0;
+    right: 0;
+    margin: 0.5rem;
+}
+
+.admin-eq-type-badge {
+    background-color: #FFFBEB;
+    color: #B45309;
+    border: 1px solid #FDE68A;
+    font-size: 0.74rem;
+}
+
+.admin-role-pill {
+    font-size: 0.82rem;
+    padding: 0.3rem 0.7rem;
+    border-radius: 8px;
+    border: 1px solid #E2E8F0;
+    color: #475569;
+    background-color: #FFFFFF;
+    text-decoration: none;
+}
+
+.admin-role-pill.active {
+    background-color: #0F172A;
+    border-color: #0F172A;
+    color: #FFFFFF;
+}
+
+.admin-btn-outline-pill {
+    border-radius: 999px;
+    padding: 0.35rem 0.9rem;
+    font-weight: 600;
+}
+
+.admin-btn-remove-acc {
+    border-radius: 999px;
+    padding: 0.1rem 0.55rem;
+}
+
+.admin-btn-save-pill {
+    border-radius: 999px;
+    padding: 0.5rem 1.4rem;
+    font-weight: 600;
 }

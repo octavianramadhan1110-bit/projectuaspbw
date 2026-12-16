@@ -32,7 +32,7 @@
 
 @section('content')
 <div class="card-clean p-4">
-    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4 pb-3 border-bottom">
+    <div class="kasir-toolbar-head">
         <div>
             <h6 class="fw-bold text-dark mb-0">Kelola Transaksi Pelanggan &amp; Counter</h6>
             <small class="text-muted">Verifikasi bukti transfer, serah terima unit, atau cetak struk.</small>
@@ -47,7 +47,7 @@
             <div class="d-flex flex-wrap gap-2">
                 @foreach ($filterTabs as $key => $label)
                     <a href="{{ route('kasir.transactions.index', array_filter(['status' => $key, 'q' => $keyword])) }}"
-                       class="btn btn-sm rounded-pill px-3 {{ $statusFilter === $key ? 'btn-wb' : 'btn-outline-secondary' }}">
+                       class="btn btn-sm kasir-action-pill {{ $statusFilter === $key ? 'btn-wb' : 'btn-outline-secondary' }}">
                         {{ $label }}
                     </a>
                 @endforeach
@@ -142,7 +142,7 @@
                             @endphp
                             <div class="d-inline-flex gap-1">
                                 <a href="{{ route('kasir.transactions.show', $trx->id) }}"
-                                   class="btn btn-sm rounded-pill px-3 {{ $isFinal ? 'btn-outline-secondary' : 'btn-wb' }}">
+                                   class="btn btn-sm kasir-action-pill {{ $isFinal ? 'btn-outline-secondary' : 'btn-wb' }}">
                                     {{ $isFinal ? 'Detail' : 'Proses' }}
                                 </a>
                                 <a href="{{ route('kasir.transactions.receipt', $trx->id) }}" class="btn btn-sm btn-outline-secondary rounded-pill px-2" title="Cetak Struk">

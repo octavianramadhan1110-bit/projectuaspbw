@@ -76,7 +76,7 @@
     <div class="col-lg-7 d-flex flex-column gap-3">
         {{-- Kartu Ringkasan Transaksi --}}
         <div class="card-clean p-4">
-            <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 pb-3 mb-3 border-bottom">
+            <div class="kasir-show-head">
                 <div>
                     <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
                         <h5 class="fw-bold text-dark mb-0">{{ $booking->code }}</h5>
@@ -147,7 +147,7 @@
             </div>
 
             @if (!empty($noteLogs))
-                <div class="p-2 px-3 rounded-3 bg-light border fs-xs text-muted mt-2">
+                <div class="kasir-note-box">
                     @foreach ($noteLogs as $log)
                         <div class="{{ !$loop->last ? 'mb-1' : '' }}">&bull; {{ $log }}</div>
                     @endforeach
@@ -180,7 +180,7 @@
                                 <td class="fw-semibold text-dark">
                                     {{ $item->equipment_name }}
                                     @if ($isSaleItem)
-                                        <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle ms-1 fs-xs">Beli</span>
+                                        <span class="badge kasir-sale-badge">Beli</span>
                                     @endif
                                 </td>
                                 <td class="text-center text-nowrap">{{ $item->qty }}</td>
@@ -209,7 +209,7 @@
                     $isPendingPay = in_array($pay->status, ['pending', 'menunggu'], true);
                     $isValidPay   = in_array($pay->status, ['valid', 'verified'], true);
                 @endphp
-                <div class="border rounded-3 p-3 mb-3">
+                <div class="kasir-nested-box">
                     <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
                         <div>
                             <strong class="text-dark">Rp {{ number_format($pay->amount, 0, ',', '.') }}</strong>
@@ -385,7 +385,7 @@
 
                 <form id="kasirHandoverForm" action="{{ route('kasir.transactions.handover', $booking->id) }}" method="POST">
                     @csrf
-                    <div class="d-flex justify-content-between align-items-center small py-2 px-3 rounded-3 bg-light border mb-3">
+                    <div class="kasir-summary-row small">
                         <span class="text-muted">Jaminan</span>
                         <strong class="text-dark">{{ $jaminanPesanan }}</strong>
                     </div>
@@ -514,7 +514,7 @@
                             </select>
                         </div>
                     </div>
-                    <div class="d-flex justify-content-between fs-xs text-muted py-2 px-3 rounded-3 bg-light border mb-3">
+                    <div class="kasir-summary-row fs-xs text-muted">
                         <span>Total tagihan akhir</span>
                         <strong id="totalTagihanReturnShow" class="text-wb-green">Rp {{ number_format($remainingBalance + $autoLateFee, 0, ',', '.') }}</strong>
                     </div>
@@ -534,7 +534,7 @@
         {{-- Panel 3: Pembatalan Resmi --}}
         @if ($canCancel)
             <div class="card-clean p-3">
-                <button class="btn btn-link text-danger text-decoration-none p-0 w-100 d-flex justify-content-between align-items-center small fw-semibold"
+                <button class="btn btn-link text-danger kasir-cancel-toggle"
                         type="button"
                         data-bs-toggle="collapse"
                         data-bs-target="#collapseCancelBooking"

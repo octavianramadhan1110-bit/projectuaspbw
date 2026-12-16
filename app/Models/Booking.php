@@ -16,13 +16,6 @@ class Booking extends Model
     public const SELESAI             = 'selesai';
     public const DIBATALKAN          = 'dibatalkan';
 
-    /** Status yang menahan stok (sesuaikan dengan PRD). */
-    public const STATUS_MENAHAN_STOK = [
-        self::MENUNGGU_VERIFIKASI,
-        self::DIKONFIRMASI,
-        self::DIAMBIL,
-    ];
-
     protected $fillable = [
         'code', 'user_id', 'start_date', 'end_date',
         'total_days', 'total_price', 'status', 'notes',

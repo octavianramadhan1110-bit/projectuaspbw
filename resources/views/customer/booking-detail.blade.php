@@ -112,7 +112,7 @@
                     </button>
                 @elseif ($isConfirmed || ($isPending && $hasPaymentProof))
                     <button type="button"
-                            class="btn btn-outline-warning btn-sm rounded-pill px-3 fw-semibold text-dark"
+                            class="btn btn-outline-warning btn-sm customer-pill-outline-warn"
                             data-bs-toggle="modal"
                             data-bs-target="#requestCancelModal"
                             data-action="{{ route('customer.booking.request-cancel', $booking->id) }}"
@@ -125,19 +125,19 @@
         </div>
 
         @if (session('success'))
-            <div class="alert alert-success border-0 shadow-sm rounded-3 small mb-4">
+            <div class="alert alert-success customer-alert-toast">
                 <i class="bi bi-check-circle-fill me-2"></i>{{ session('success') }}
             </div>
         @endif
 
         @if (session('error'))
-            <div class="alert alert-danger border-0 shadow-sm rounded-3 small mb-4">
+            <div class="alert alert-danger customer-alert-toast">
                 <i class="bi bi-exclamation-triangle-fill me-2"></i>{{ session('error') }}
             </div>
         @endif
 
         @if ($errors->any())
-            <div class="alert alert-danger border-0 shadow-sm rounded-3 small mb-4">
+            <div class="alert alert-danger customer-alert-toast">
                 <ul class="mb-0 ps-3">
                     @foreach ($errors->all() as $error)
                         <li>{{ $error }}</li>
@@ -179,7 +179,7 @@
 
         {{-- Info Sisa Pelunasan di Basecamp (Bila DP Sudah Terverifikasi) --}}
         @if (!$isCancelled && $remainingAmount > 0 && ($totalPaid > 0 || $isConfirmed || $isOngoing || $isCompleted))
-            <div class="alert alert-warning border-0 shadow-sm rounded-4 p-3 mb-4 small d-flex align-items-center gap-3">
+            <div class="alert alert-warning customer-warn-banner justify-content-start gap-3">
                 <i class="bi bi-shop-window text-wb-orange fs-4"></i>
                 <div>
                     <strong class="text-dark">Sisa pelunasan di basecamp: Rp {{ number_format($remainingAmount, 0, ',', '.') }}</strong>
@@ -191,8 +191,8 @@
         <div class="row g-4 align-items-start">
             {{-- KOLOM KIRI: Info Booking, Rincian Item, Riwayat Pembayaran, & Denda --}}
             <div class="col-lg-7">
-                <div class="card border-0 shadow-sm rounded-4 mb-4 bg-white">
-                    <div class="card-header bg-white border-bottom p-4 d-flex flex-wrap justify-content-between align-items-center gap-2">
+                <div class="customer-panel-card mb-4">
+                    <div class="customer-panel-head">
                         <div>
                             <div class="text-muted fs-xs">Kode Booking</div>
                             <h5 class="fw-bold mb-0 text-wb-green">{{ $booking->code }}</h5>
@@ -327,7 +327,7 @@
                                         $payBadge = $paymentStatusMap[$pay->status] ?? ['label' => ucfirst((string) $pay->status), 'class' => 'bg-secondary text-white'];
                                         $isPendingPayRow = in_array($pay->status, ['pending', 'menunggu'], true);
                                     @endphp
-                                    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 border rounded-3 p-3 small">
+                                    <div class="customer-pay-row">
                                         <div class="d-flex align-items-center gap-3">
                                             @if ($pay->proof_path === 'kasir-manual')
                                                 <span class="badge bg-wb-green-soft p-2 rounded-3">
@@ -354,7 +354,7 @@
                                             <span class="badge {{ $payBadge['class'] }}">{{ $payBadge['label'] }}</span>
                                             @if ($isPendingPayRow)
                                                 <button type="button"
-                                                        class="btn btn-outline-wb btn-sm rounded-pill px-2 py-0"
+                                                        class="btn btn-outline-wb btn-sm customer-pay-action-btn"
                                                         data-bs-toggle="modal"
                                                         data-bs-target="#editPaymentModal"
                                                         data-action="{{ route('customer.booking.pay.update', [$booking->id, $pay->id]) }}"
@@ -365,7 +365,7 @@
                                                     <i class="bi bi-pencil-square"></i>
                                                 </button>
                                                 <button type="button"
-                                                        class="btn btn-outline-danger btn-sm rounded-pill px-2 py-0"
+                                                        class="btn btn-outline-danger btn-sm customer-pay-action-btn"
                                                         data-bs-toggle="modal"
                                                         data-bs-target="#deletePaymentModal"
                                                         data-action="{{ route('customer.booking.pay.destroy', [$booking->id, $pay->id]) }}"
@@ -383,14 +383,14 @@
                 </div>
 
                 @if ($penalties->isNotEmpty())
-                    <div class="card border-0 shadow-sm rounded-4 mt-4 bg-white">
-                        <div class="card-header bg-white border-bottom py-3 px-4">
+                    <div class="customer-panel-card mt-4">
+                        <div class="customer-panel-head">
                             <h6 class="fw-bold mb-0 text-danger">Catatan Denda</h6>
                         </div>
                         <div class="card-body p-4">
                             <div class="d-flex flex-column gap-2 small">
                                 @foreach ($penalties as $pen)
-                                    <div class="d-flex justify-content-between align-items-center border rounded-3 p-3">
+                                    <div class="customer-penalty-row">
                                         <div>
                                             <span class="badge bg-danger bg-opacity-10 text-danger text-uppercase me-1">{{ $pen->type }}</span>
                                             <span class="text-dark">{{ $pen->note ?: 'Denda pengembalian' }}</span>
@@ -455,7 +455,7 @@
                                 <div class="fw-bold text-dark mb-2">Rekening Tujuan Transfer</div>
                                 <div class="d-flex flex-column gap-2">
                                     @foreach ($accounts as $acc)
-                                        <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 bg-white rounded-3 p-2 border">
+                                        <div class="customer-rekening-item">
                                             <div>
                                                 <div class="fw-bold text-dark">{{ $acc['bank'] }}: {{ $acc['nomor'] }}</div>
                                                 <div class="text-muted fs-xs">a.n. {{ $acc['atas_nama'] }}</div>

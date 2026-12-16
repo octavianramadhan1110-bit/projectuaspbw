@@ -12,7 +12,7 @@
 
 @section('content')
 @if ($unpaidRentals->isNotEmpty())
-    <div class="alert alert-warning border-0 shadow-sm rounded-3 small d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <div class="alert alert-warning kasir-warn-banner">
         <div>
             <i class="bi bi-exclamation-triangle-fill text-wb-orange me-2"></i>
             <strong>Perhatian Belum Lunas:</strong> Terdapat <strong>{{ $unpaidRentals->count() }}</strong> sewa berjalan dengan sisa tagihan belum lunas (total <strong>Rp {{ number_format($unpaidRentals->sum('remaining_sewa'), 0, ',', '.') }}</strong>). Pastikan pelunasan Cash / Transfer dicatat saat pengembalian.
@@ -21,7 +21,7 @@
 @endif
 
 <div class="card-clean p-4">
-    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4 pb-3 border-bottom">
+    <div class="kasir-toolbar-head">
         <div>
             <h6 class="fw-bold text-dark mb-0">Daftar Sewa Sedang Berjalan</h6>
             <small class="text-muted">
@@ -132,12 +132,12 @@
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
             </div>
             <div class="modal-body">
-                <div id="returnModalUnpaidAlert" class="alert alert-warning py-2 px-3 small mb-3 d-none">
+                <div id="returnModalUnpaidAlert" class="alert alert-warning kasir-inline-warn d-none">
                     <i class="bi bi-exclamation-triangle-fill me-1"></i>
                     <span id="returnModalUnpaidText">Tagihan belum lunas.</span>
                 </div>
 
-                <div class="p-3 rounded-3 bg-light border mb-3">
+                <div class="kasir-nested-box">
                     <div class="fs-xs text-muted">Transaksi</div>
                     <div class="fw-bold small text-dark"><span id="returnModalCode">-</span> &mdash; <span id="returnModalCustomer">-</span></div>
                     <div id="returnModalLateInfo" class="small text-danger mt-1">-</div>

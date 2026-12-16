@@ -64,7 +64,8 @@ class EquipmentController extends Controller
 
         Equipment::create([
             'category_id'   => $validated['category_id'],
-            'type'          => (Category::find($validated['category_id'])?->slug === 'beli') ? 'jual' : 'sewa',
+            // Prioritaskan pilihan tipe dari Admin; fallback ke kategori 'beli' -> 'jual' atau default 'sewa'.
+            'type'          => $validated['type'] ?? ((Category::find($validated['category_id'])?->slug === 'beli') ? 'jual' : 'sewa'),
             'name'          => trim($validated['name']),
             'description'   => $validated['description'] ?? null,
             'price_per_day' => $validated['price_per_day'],
@@ -101,7 +102,8 @@ class EquipmentController extends Controller
 
         $equipment->update([
             'category_id'   => $validated['category_id'],
-            'type'          => (Category::find($validated['category_id'])?->slug === 'beli') ? 'jual' : 'sewa',
+            // Prioritaskan pilihan tipe dari Admin; fallback ke kategori 'beli' -> 'jual' atau default 'sewa'.
+            'type'          => $validated['type'] ?? ((Category::find($validated['category_id'])?->slug === 'beli') ? 'jual' : 'sewa'),
             'name'          => trim($validated['name']),
             'description'   => $validated['description'] ?? null,
             'price_per_day' => $validated['price_per_day'],

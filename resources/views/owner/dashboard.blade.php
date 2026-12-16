@@ -178,7 +178,7 @@
             <div class="d-flex align-items-baseline gap-2 mb-2">
                 <span class="owner-kpi-value text-dark">{{ number_format($activeRentersCount, 0, ',', '.') }}</span>
                 <span class="fs-xs text-muted">penyewa</span>
-                <span class="badge rounded-pill bg-wb-green-soft ms-auto fs-xs fw-semibold">
+                <span class="badge owner-pill-badge bg-wb-green-soft ms-auto">
                     Repeat {{ $repeatRatePct }}%
                 </span>
             </div>
@@ -208,7 +208,7 @@
                     <div class="fs-xs text-muted">Pemasukan terverifikasi ({{ $periodLabel }})</div>
                 </div>
 
-                <span class="badge rounded-pill bg-wb-green-soft px-3 py-1 fs-xs fw-semibold">
+                <span class="badge owner-pill-badge bg-wb-green-soft px-3 py-1">
                     {{ $trendMeta['unit'] }}
                 </span>
             </div>
@@ -329,7 +329,7 @@
                             <span class="text-muted fs-xs">({{ $item->units_rented }} unit)</span>
                         </td>
                         <td class="text-center text-nowrap">
-                            <span class="badge rounded-pill {{ $item->available_now <= 1 ? 'bg-wb-orange-soft fw-semibold' : 'bg-light text-dark border' }} fs-xs">
+                            <span class="badge owner-pill-badge {{ $item->available_now <= 1 ? 'bg-wb-orange-soft' : 'bg-light text-dark border' }}">
                                 {{ $item->available_now }}/{{ $item->stock_total }} unit
                             </span>
                         </td>

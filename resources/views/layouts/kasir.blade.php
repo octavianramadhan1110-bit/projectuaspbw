@@ -18,8 +18,8 @@
 
 <div class="d-flex">
     {{-- Sidebar Putih Desktop --}}
-    <aside class="kasir-sidebar d-none d-lg-flex flex-column p-3 position-sticky top-0 no-print">
-        <div class="d-flex align-items-center gap-2 px-2 py-2 mb-3 border-bottom">
+    <aside class="kasir-sidebar d-none d-lg-flex kasir-sidebar-shell no-print">
+        <div class="kasir-brand-row">
             <img src="{{ asset('images/logo-wb.png') }}" alt="WB Adventure" class="kasir-logo">
             <div>
                 <div class="font-display fw-bold text-dark lh-1">WB ADVENTURE</div>
@@ -64,7 +64,7 @@
     {{-- Konten Utama --}}
     <div class="flex-grow-1 min-w-0">
         {{-- Topbar --}}
-        <header class="kasir-topbar bg-white border-bottom px-4 py-3 d-flex justify-content-between align-items-center sticky-top no-print">
+        <header class="kasir-topbar kasir-topbar-bar no-print">
             <div class="d-flex align-items-center gap-2">
                 <button class="btn btn-outline-secondary btn-sm d-lg-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#mobileKasirSidebar">
                     <i class="bi bi-list fs-5"></i>
@@ -73,7 +73,7 @@
             </div>
 
             <div class="d-flex align-items-center">
-                <span class="badge rounded-pill px-3 py-2 bg-wb-green-soft fw-semibold">
+                <span class="badge kasir-user-pill bg-wb-green-soft">
                     <i class="bi bi-person-badge me-1"></i> {{ Auth::user()->name ?? 'Kasir' }}
                 </span>
             </div>
@@ -81,21 +81,21 @@
 
         <main class="p-4">
             @if (session('success'))
-                <div class="alert alert-success alert-dismissible fade show rounded-3 border-0 shadow-sm no-print" role="alert">
+                <div class="alert alert-success alert-dismissible fade show kasir-alert-toast no-print" role="alert">
                     <i class="bi bi-check-circle-fill me-2"></i>{{ session('success') }}
                     <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
                 </div>
             @endif
 
             @if (session('error'))
-                <div class="alert alert-danger alert-dismissible fade show rounded-3 border-0 shadow-sm no-print" role="alert">
+                <div class="alert alert-danger alert-dismissible fade show kasir-alert-toast no-print" role="alert">
                     <i class="bi bi-exclamation-triangle-fill me-2"></i>{{ session('error') }}
                     <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
                 </div>
             @endif
 
             @if ($errors->any())
-                <div class="alert alert-danger alert-dismissible fade show rounded-3 border-0 shadow-sm no-print" role="alert">
+                <div class="alert alert-danger alert-dismissible fade show kasir-alert-toast no-print" role="alert">
                     <div class="fw-semibold mb-1"><i class="bi bi-exclamation-circle-fill me-2"></i>Periksa kembali input Anda:</div>
                     <ul class="mb-0 small">
                         @foreach ($errors->all() as $err)

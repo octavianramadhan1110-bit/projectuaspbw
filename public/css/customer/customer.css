@@ -4,8 +4,8 @@
    ========================================================================== */
 
 body {
-    color: var(--wb-text);
-    background-color: var(--wb-bg-soft);
+    color: #0F172A;
+    background-color: #F8FAFC;
 }
 
 /* ================= NAVBAR & FOOTER ================= */
@@ -319,7 +319,8 @@ body {
 }
 
 .customer-stat-card {
-    border: 1px solid var(--wb-border);
+    border: 1px solid #E2E8F0;
+    font-variant-numeric: tabular-nums;
     transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
 
@@ -329,13 +330,14 @@ body {
 }
 
 .customer-stat-icon {
-    width: 40px;
-    height: 40px;
-    border-radius: 12px;
+    width: auto;
+    height: auto;
+    padding: 0;
+    background: transparent !important;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    font-size: 1.1rem;
+    font-size: 1.2rem;
     flex-shrink: 0;
 }
 
@@ -404,4 +406,145 @@ body {
     background-color: #fee2e2;
     border-color: #fca5a5;
     color: #b91c1c;
+}
+
+/* Penyelarasan Tabular Nums & Nested Box Halus (DESIGN.md) */
+.booking-order-card,
+.table td,
+.table th,
+.customer-pay-row,
+.customer-penalty-row,
+.customer-rekening-item {
+    font-variant-numeric: tabular-nums;
+}
+
+.customer-panel-card {
+    border: 1px solid #E2E8F0;
+    border-radius: 14px;
+    background-color: #FFFFFF;
+    box-shadow: none;
+}
+
+.customer-panel-head {
+    background-color: #FFFFFF;
+    border-bottom: 1px solid #E2E8F0;
+    padding: 1rem 1.5rem;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.customer-pay-row,
+.customer-penalty-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    border: 0;
+    border-bottom: 1px solid #E2E8F0;
+    border-radius: 8px;
+    background-color: #F8FAFC;
+    padding: 0.85rem 1rem;
+    font-size: 0.875rem;
+}
+
+.customer-rekening-item {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    background-color: #FFFFFF;
+    border: 0;
+    border-bottom: 1px solid #E2E8F0;
+    border-radius: 8px;
+    padding: 0.55rem 0.75rem;
+}
+
+/* Class Ekstraksi Utility Panjang (Views Pelanggan) */
+.customer-alert-toast {
+    border: 0;
+    border-radius: 10px;
+    box-shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
+    font-size: 0.875rem;
+    margin-bottom: 1.5rem;
+}
+
+.customer-warn-banner {
+    border: 0;
+    border-radius: 12px;
+    box-shadow: none;
+    padding: 0.85rem 1rem;
+    margin-bottom: 1.5rem;
+    font-size: 0.875rem;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.customer-nav-btn {
+    text-align: left;
+    font-size: 0.875rem;
+    font-weight: 600;
+    padding: 0.5rem 0.75rem;
+    border-radius: 8px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.customer-logout-btn {
+    width: 100%;
+    border-radius: 8px;
+    font-size: 0.875rem;
+    font-weight: 600;
+    padding: 0.5rem 0.75rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+}
+
+.customer-pill-btn {
+    border-radius: 999px;
+    padding: 0.4rem 1.1rem;
+    font-weight: 600;
+}
+
+.customer-pill-outline-warn {
+    border-radius: 999px;
+    padding: 0.3rem 0.85rem;
+    font-weight: 600;
+    color: #0F172A;
+}
+
+.customer-order-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.5rem;
+    padding-bottom: 0.85rem;
+    border-bottom: 1px solid #E2E8F0;
+}
+
+.customer-order-foot {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.5rem;
+    padding-top: 0.85rem;
+    border-top: 1px solid #E2E8F0;
+}
+
+.customer-pay-action-btn {
+    border-radius: 999px;
+    padding: 0.1rem 0.5rem;
 }

@@ -10,19 +10,19 @@
         {{-- Filter Role --}}
         <div class="d-flex flex-wrap gap-1">
             @php $activeRole = request('role', ''); @endphp
-            <a href="{{ route('admin.users.index') }}" class="btn btn-sm {{ $activeRole === '' ? 'btn-dark' : 'btn-outline-secondary' }}">
+            <a href="{{ route('admin.users.index') }}" class="admin-role-pill {{ $activeRole === '' ? 'active' : '' }}">
                 Semua ({{ $roleCounts['all'] }})
             </a>
-            <a href="{{ route('admin.users.index', ['role' => 'admin']) }}" class="btn btn-sm {{ $activeRole === 'admin' ? 'btn-dark' : 'btn-outline-secondary' }}">
+            <a href="{{ route('admin.users.index', ['role' => 'admin']) }}" class="admin-role-pill {{ $activeRole === 'admin' ? 'active' : '' }}">
                 Admin ({{ $roleCounts['admin'] }})
             </a>
-            <a href="{{ route('admin.users.index', ['role' => 'kasir']) }}" class="btn btn-sm {{ $activeRole === 'kasir' ? 'btn-dark' : 'btn-outline-secondary' }}">
+            <a href="{{ route('admin.users.index', ['role' => 'kasir']) }}" class="admin-role-pill {{ $activeRole === 'kasir' ? 'active' : '' }}">
                 Kasir ({{ $roleCounts['kasir'] }})
             </a>
-            <a href="{{ route('admin.users.index', ['role' => 'owner']) }}" class="btn btn-sm {{ $activeRole === 'owner' ? 'btn-dark' : 'btn-outline-secondary' }}">
+            <a href="{{ route('admin.users.index', ['role' => 'owner']) }}" class="admin-role-pill {{ $activeRole === 'owner' ? 'active' : '' }}">
                 Owner ({{ $roleCounts['owner'] }})
             </a>
-            <a href="{{ route('admin.users.index', ['role' => 'pelanggan']) }}" class="btn btn-sm {{ $activeRole === 'pelanggan' ? 'btn-dark' : 'btn-outline-secondary' }}">
+            <a href="{{ route('admin.users.index', ['role' => 'pelanggan']) }}" class="admin-role-pill {{ $activeRole === 'pelanggan' ? 'active' : '' }}">
                 Pelanggan ({{ $roleCounts['pelanggan'] }})
             </a>
         </div>

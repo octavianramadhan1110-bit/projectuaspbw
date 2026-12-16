@@ -22,7 +22,7 @@
         : 'Rp ' . number_format($storeInfo['denda_telat_per_hari'] ?? 15000, 0, ',', '.') . '/hari';
 @endphp
 
-<!-- HERO -->
+{{-- HERO --}}
 <section id="beranda" class="hero-wb-bold d-flex align-items-center">
     <div class="container hero-wb-inner">
         <div class="row align-items-center">
@@ -48,7 +48,7 @@
     </div>
 </section>
 
-<!-- KEUNGGULAN FLOATING STRIP -->
+{{-- KEUNGGULAN FLOATING STRIP --}}
 <section class="section-keunggulan-strip">
     <div class="container">
         <div class="keunggulan-strip-card">
@@ -94,7 +94,7 @@
     </div>
 </section>
 
-<!-- KATALOG -->
+{{-- KATALOG --}}
 <section id="katalog"
          class="section-katalog-clean"
          data-logged-in="{{ auth()->check() ? '1' : '0' }}"
@@ -250,7 +250,7 @@
     </div>
 @endif
 
-<!-- CARA SEWA -->
+{{-- CARA SEWA --}}
 <section id="cara-sewa" class="section-cara-sewa-full">
     <div class="container">
         <div class="row g-4 g-lg-5 align-items-start">
@@ -322,7 +322,7 @@
     </div>
 </section>
 
-<!-- LOKASI & KONTAK -->
+{{-- LOKASI & KONTAK --}}
 <section id="kontak" class="section-kontak-full">
     <div class="container">
         <div class="row g-4 g-lg-5 align-items-stretch">

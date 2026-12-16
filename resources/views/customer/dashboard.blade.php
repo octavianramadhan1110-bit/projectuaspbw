@@ -42,19 +42,19 @@
     <div class="container">
 
         @if (session('success'))
-            <div class="alert alert-success border-0 shadow-sm rounded-3 small mb-4">
+            <div class="alert alert-success customer-alert-toast">
                 <i class="bi bi-check-circle-fill me-2"></i>{{ session('success') }}
             </div>
         @endif
 
         @if (session('error'))
-            <div class="alert alert-danger border-0 shadow-sm rounded-3 small mb-4">
+            <div class="alert alert-danger customer-alert-toast">
                 <i class="bi bi-exclamation-triangle-fill me-2"></i>{{ session('error') }}
             </div>
         @endif
 
         @if ($errors->any())
-            <div class="alert alert-danger border-0 shadow-sm rounded-3 small mb-4">
+            <div class="alert alert-danger customer-alert-toast">
                 <ul class="mb-0 ps-3">
                     @foreach ($errors->all() as $error)
                         <li>{{ $error }}</li>
@@ -82,7 +82,7 @@
 
                     <div class="p-3">
                         <div class="nav flex-column nav-pills gap-1" id="account-tabs" role="tablist">
-                            <button class="nav-link active text-start small fw-semibold py-2 px-3 rounded-3 d-flex justify-content-between align-items-center"
+                            <button class="nav-link active customer-nav-btn"
                                     id="tab-ringkasan"
                                     data-bs-toggle="pill"
                                     data-bs-target="#pane-ringkasan"
@@ -99,7 +99,7 @@
                                 @endif
                             </button>
 
-                            <button class="nav-link text-start small fw-semibold py-2 px-3 rounded-3 d-flex align-items-center gap-2"
+                            <button class="nav-link customer-nav-btn justify-content-start"
                                     id="tab-profil"
                                     data-bs-toggle="pill"
                                     data-bs-target="#pane-profil"
@@ -109,7 +109,7 @@
                                 <span>Profil &amp; Akun</span>
                             </button>
 
-                            <a class="nav-link text-start small fw-semibold py-2 px-3 rounded-3 d-flex justify-content-between align-items-center text-dark"
+                            <a class="nav-link customer-nav-btn text-dark"
                                href="{{ route('customer.booking') }}">
                                 <span class="d-flex align-items-center gap-2">
                                     <i class="bi bi-cart3"></i>
@@ -127,7 +127,7 @@
 
                         <form action="{{ route('logout') }}" method="POST">
                             @csrf
-                            <button type="submit" class="btn btn-customer-logout w-100 rounded-3 small fw-semibold py-2 d-flex align-items-center justify-content-center gap-2">
+                            <button type="submit" class="btn btn-customer-logout customer-logout-btn">
                                 <i class="bi bi-box-arrow-left"></i>
                                 <span>Keluar Akun</span>
                             </button>
@@ -227,7 +227,7 @@
                         @endphp
 
                         @if ($unpaidBookings->isNotEmpty())
-                            <div class="alert alert-warning border-0 shadow-sm rounded-4 p-3 mb-4 small d-flex flex-wrap justify-content-between align-items-center gap-2">
+                            <div class="alert alert-warning customer-warn-banner">
                                 <div>
                                     <i class="bi bi-exclamation-triangle-fill text-wb-orange me-2"></i>
                                     <strong>Sisa Tagihan:</strong> {{ $unpaidBookings->count() }} pesanan · <strong>Rp {{ number_format($unpaidBookings->sum('remaining_amount'), 0, ',', '.') }}</strong> (dilunasi di basecamp).
@@ -241,8 +241,8 @@
                         @endif
 
                         {{-- DAFTAR PESANAN --}}
-                        <div class="card border-0 shadow-sm rounded-4 bg-white">
-                            <div class="card-header bg-white border-bottom py-3 px-4 d-flex flex-wrap justify-content-between align-items-center gap-3">
+                        <div class="customer-panel-card">
+                            <div class="customer-panel-head">
                                 <div>
                                     <h6 class="fw-bold mb-0 text-dark">Daftar Pesanan ({{ $riwayatSewa->count() }})</h6>
                                 </div>
@@ -268,7 +268,7 @@
                                             Pesanan tenda, carrier, atau perlengkapan camping yang kamu booking akan tercatat di sini.
                                         </p>
                                         <a href="{{ route('home') }}#katalog"
-                                           class="btn btn-wb btn-sm fw-semibold px-4 py-2 rounded-pill">
+                                           class="btn btn-wb btn-sm customer-pill-btn">
                                             Mulai Pilih Alat
                                         </a>
                                     </div>
@@ -317,7 +317,7 @@
                                                  data-status-group="{{ $statusGroup }}"
                                                  data-search="{{ $searchText }}">
                                                 {{-- Header Kartu Pesanan --}}
-                                                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 pb-3 border-bottom">
+                                                <div class="customer-order-head">
                                                     <div class="d-flex flex-wrap align-items-center gap-2">
                                                         <span class="fw-bold text-wb-green">
                                                             <i class="bi bi-receipt me-1"></i>{{ $item->code ?? '-' }}
@@ -368,7 +368,7 @@
                                                 </div>
 
                                                 {{-- Footer & Tombol Aksi --}}
-                                                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 pt-3 border-top">
+                                                <div class="customer-order-foot">
                                                     <div class="text-muted fs-xs">
                                                         Dibuat {{ $createdText }}
                                                     </div>
@@ -393,7 +393,7 @@
                                                             </button>
                                                         @elseif ($isConfirmed || ($isPending && $hasPaymentProof))
                                                             <button type="button"
-                                                                    class="btn btn-outline-warning btn-sm rounded-pill px-3 fw-semibold text-dark"
+                                                                    class="btn btn-outline-warning btn-sm customer-pill-outline-warn"
                                                                     data-bs-toggle="modal"
                                                                     data-bs-target="#requestCancelModal"
                                                                     data-action="{{ route('customer.booking.request-cancel', $item->id) }}"

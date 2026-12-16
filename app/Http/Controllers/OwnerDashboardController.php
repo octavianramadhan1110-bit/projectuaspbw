@@ -714,19 +714,16 @@ class OwnerDashboardController extends Controller
      */
     public function exportCsv(Request $request): StreamedResponse
     {
-        [$startDate, $endDate, $statusFilter, $periodMode, $bookings] = $this->queryFilteredReport($request);
+        // Samakan destrukturisasi 6 variabel dari queryFilteredReport() agar metadata periode ikut terbawa.
+        [$startDate, $endDate, $statusFilter, $periodMode, $bookings, $periodMeta] = $this->queryFilteredReport($request);
 
-        $fileName = $periodMode === 'all'
-            ? sprintf('laporan-wb-adventure-semua-periode-%s.csv', now()->format('Ymd'))
-            : sprintf('laporan-wb-adventure-%s-sd-%s.csv', $startDate, $endDate);
+        $fileName = sprintf('laporan-wb-adventure-%s-sd-%s.csv', $startDate, $endDate);
 
-        return response()->streamDownload(function () use ($bookings, $startDate, $endDate, $statusFilter, $periodMode) {
+        return response()->streamDownload(function () use ($bookings, $startDate, $endDate, $statusFilter, $periodMeta) {
             $handle = fopen('php://output', 'w');
             fwrite($handle, "\xEF\xBB\xBF");
 
-            $periodText = $periodMode === 'all'
-                ? 'Semua Periode Transaksi'
-                : ($startDate . ' s/d ' . $endDate);
+            $periodText = ($periodMeta['periodDisplay'] ?? ($startDate . ' s/d ' . $endDate)) . ' (berdasarkan tanggal mulai sewa)';
 
             fputcsv($handle, ['LAPORAN TRANSAKSI PENYEWAAN - WB ADVENTURE']);
             fputcsv($handle, ['Periode', $periodText]);

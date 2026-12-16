@@ -83,7 +83,7 @@
 
 {{-- Baris 2: Strip Prioritas Kasir (Muncul hanya jika ada tugas mendesak) --}}
 @if (($pendingVerifCount ?? 0) > 0 || ($overdueCount ?? 0) > 0)
-    <div class="kasir-priority-alert p-3 mb-4 d-flex flex-wrap justify-content-between align-items-center gap-3">
+    <div class="kasir-priority-alert kasir-priority-bar">
         <div class="d-flex align-items-start gap-2 small">
             <i class="bi bi-exclamation-triangle-fill text-wb-orange mt-1"></i>
             <div>
@@ -171,7 +171,7 @@
                                         $isFinal = in_array($trx->status, ['completed', 'selesai', 'cancelled', 'dibatalkan'], true);
                                     @endphp
                                     <a href="{{ route('kasir.transactions.show', $trx->id) }}"
-                                       class="btn btn-sm rounded-pill px-3 {{ $isFinal ? 'btn-outline-secondary' : 'btn-outline-wb' }}">
+                                       class="btn btn-sm kasir-action-pill {{ $isFinal ? 'btn-outline-secondary' : 'btn-outline-wb' }}">
                                         {{ $isFinal ? 'Detail' : 'Proses' }}
                                     </a>
                                 </td>
