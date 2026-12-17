@@ -976,7 +976,7 @@ class OwnerDashboardController extends Controller
             Booking::MENUNGGU_PEMBAYARAN => 'Menunggu Pembayaran',
             Booking::MENUNGGU_VERIFIKASI => 'Menunggu Verifikasi',
             Booking::DIKONFIRMASI        => 'Dikonfirmasi',
-            Booking::DIAMBIL             => 'Sedang Dipinjam',
+            Booking::DIAMBIL             => 'Sedang Disewa',
             Booking::SELESAI             => 'Selesai',
             Booking::DIBATALKAN          => 'Dibatalkan',
         ];
@@ -997,8 +997,8 @@ class OwnerDashboardController extends Controller
                 'label' => 'Dikonfirmasi',
                 'badge' => 'bg-info-subtle text-info-emphasis border border-info-subtle',
             ],
-            Booking::DIAMBIL, 'ongoing' => [
-                'label' => 'Sedang Dipinjam',
+            Booking::DIAMBIL, 'ongoing', 'disewa' => [
+                'label' => 'Sedang Disewa',
                 'badge' => 'bg-primary-subtle text-primary-emphasis border border-primary-subtle',
             ],
             Booking::SELESAI, 'completed' => [

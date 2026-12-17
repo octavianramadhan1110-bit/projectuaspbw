@@ -208,9 +208,15 @@
                                         @endif
                                     </div>
                                 @else
-                                    <a href="{{ $tujuanSewa }}" class="btn btn-utama btn-sm rounded-3 w-100">
-                                        {{ $isSaleOnly ? 'Beli' : 'Sewa' }}
-                                    </a>
+                                    @if ($equipment->available_stock > 0)
+                                        <a href="{{ $tujuanSewa }}" class="btn btn-utama btn-sm rounded-3 w-100">
+                                            {{ $isSaleOnly ? 'Beli' : 'Sewa' }}
+                                        </a>
+                                    @else
+                                        <button type="button" class="btn btn-secondary btn-sm rounded-3 w-100" disabled>
+                                            Stok Habis
+                                        </button>
+                                    @endif
                                 @endif
                             </div>
                         </div>

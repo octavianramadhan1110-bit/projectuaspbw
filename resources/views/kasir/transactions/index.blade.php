@@ -37,9 +37,6 @@
             <h6 class="fw-bold text-dark mb-0">Kelola Transaksi Pelanggan &amp; Counter</h6>
             <small class="text-muted">Verifikasi bukti transfer, serah terima unit, atau cetak struk.</small>
         </div>
-        <a href="{{ route('kasir.transactions.create') }}" class="btn btn-wb btn-sm rounded-pill px-3 fw-semibold">
-            <i class="bi bi-plus-circle me-1"></i> Input Booking Manual
-        </a>
     </div>
 
     <div class="row g-3 align-items-center mb-4">

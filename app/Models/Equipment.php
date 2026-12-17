@@ -23,7 +23,9 @@ class Equipment extends Model
         Booking::DIAMBIL,
         'pending',
         'confirmed',
+        'siap_diambil',
         'ongoing',
+        'disewa',
     ];
 
     /** Status booking dibatalkan (tidak mengurangi stok). */
@@ -69,16 +71,28 @@ class Equipment extends Model
      */
     public static function activeBookedQuantities(?string $startDate = null, ?string $endDate = null): Collection
     {
-        $start = $startDate ?? now()->toDateString();
-        $end   = $endDate ?? now()->addDay()->toDateString();
+        $hasDateRange = $startDate !== null || $endDate !== null;
+        $start        = $startDate ?? now()->toDateString();
+        $end          = $endDate ?? now()->addDay()->toDateString();
 
-        $rentedMap = DB::table('booking_items')
+        // Hitung unit sewa aktif: tanpa rentang tanggal = seluruh transaksi aktif yang belum selesai/batal;
+        // dengan rentang tanggal = irisan jadwal sewa + unit yang masih berstatus sedang disewa (belum kembali).
+        $rentedQuery = DB::table('booking_items')
             ->join('bookings', 'booking_items.booking_id', '=', 'bookings.id')
             ->join('equipment', 'booking_items.equipment_id', '=', 'equipment.id')
             ->where('equipment.type', self::TYPE_SEWA)
-            ->whereIn('bookings.status', self::ACTIVE_BOOKING_STATUSES)
-            ->whereDate('bookings.start_date', '<', $end)
-            ->whereDate('bookings.end_date', '>', $start)
+            ->whereIn('bookings.status', self::ACTIVE_BOOKING_STATUSES);
+
+        if ($hasDateRange) {
+            $rentedQuery->where(function ($q) use ($start, $end) {
+                $q->where(function ($overlap) use ($start, $end) {
+                    $overlap->whereDate('bookings.start_date', '<', $end)
+                            ->whereDate('bookings.end_date', '>', $start);
+                })->orWhereIn('bookings.status', [Booking::DIAMBIL, 'ongoing', 'disewa']);
+            });
+        }
+
+        $rentedMap = $rentedQuery
             ->groupBy('booking_items.equipment_id')
             ->selectRaw('booking_items.equipment_id, SUM(booking_items.qty) as booked_qty')
             ->pluck('booked_qty', 'equipment_id');
