@@ -746,3 +746,13 @@ body {
     border-radius: 999px;
     padding: 0.25rem 0.6rem;
 }
+
+/* Angka Sejajar (Tabular Nums) pada Ringkasan Modal Detail Booking */
+.owner-modal-summary-row,
+#detailModalRental,
+#detailModalPenaltyTotal,
+#detailModalPaid,
+#detailModalGrand,
+#detailModalUnpaid {
+    font-variant-numeric: tabular-nums;
+}

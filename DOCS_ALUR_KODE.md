@@ -118,7 +118,7 @@ Database memiliki **8 kategori** dan **37 item prototype** (terdiri dari item se
 2. **Verifikasi Pembayaran (`/kasir/transaksi/{id}`):**
    - Memeriksa thumbnail bukti bayar (klik gambar untuk lihat penuh), klik **Terima** (status booking naik ke `confirmed` / *Siap Diambil*) atau **Tolak** dengan alasan.
    - Dapat mencatat pembayaran manual di counter/WA (Tunai, Transfer, QRIS), termasuk pelunasan sisa DP.
-3. **Input Transaksi Manual (`/kasir/transaksi/buat`):** Mencatat transaksi walk-in/WA beserta `jam_sewa` dan membuat/memilih akun pelanggan.
+3. **Input Transaksi Manual (`/kasir/transaksi/buat`):** Diakses langsung melalui menu sidebar Kasir untuk mencatat transaksi walk-in/WA beserta `jam_sewa` dan membuat/memilih akun pelanggan.
 4. **Serah Terima Alat (`POST /kasir/transaksi/{id}/serah-terima`):**
    - Menulis stempel waktu aktual `[Serah Terima - dd/mm/YYYY HH:ii]` ke `bookings.notes`.
    - Item sewa → status berubah menjadi `ongoing` (*Sedang Disewa*).
@@ -141,7 +141,8 @@ Database memiliki **8 kategori** dan **37 item prototype** (terdiri dari item se
    - 4 KPI: **Omzet Masuk**, **Piutang / Belum Lunas**, **Total Transaksi & AOV**, **Penyewa Aktif & Retensi (Repeat Rate)**.
    - Grafik **Tren Omzet** (Chart.js), Donut **Kontribusi Omzet per Kategori**, dan Tabel **Performa Alat** (*Terlaris* & *Belum Disewa*, lengkap dengan pintasan **Audit Stok** menuju `/owner/laporan?tab=stock`).
 2. **Laporan Transaksi & Stok (`/owner/laporan`):**
-   - Filter periode (**Per Bulan**, **Per Tahun**, **Lintas Tahun**, **Pilih Tanggal** custom berbasis `bookings.start_date`), status transaksi, dan pencarian cepat.
+   - Filter periode (**Per Bulan**, **Per Tahun**, **Lintas Tahun**, **Pilih Tanggal** custom berbasis `bookings.start_date`), status transaksi (memakai istilah seragam **"Sedang Disewa"**), dan pencarian cepat.
+   - Tab **Stok Alat** (`?tab=stock`) menampilkan stok siap aktual dari `Equipment::activeBookedQuantities()` beserta pill filter **Disewa** untuk menyaring alat yang unitnya sedang aktif disewa.
    - **Export CSV** (`/owner/laporan/export-csv`) melakukan destrukturisasi 6 variabel dari `queryFilteredReport()` (`$startDate`, `$endDate`, `$statusFilter`, `$periodMode`, `$bookings`, `$periodMeta`) sehingga nama file dan label periode CSV sinkron dengan filter `start_date`.
    - **Cetak Laporan** resmi (`@media print` tanpa grid vertikal) dengan kop surat dan kolom tanda tangan Owner.
 
@@ -164,8 +165,10 @@ Database memiliki **8 kategori** dan **37 item prototype** (terdiri dari item se
 ### D. Pemisahan Item Sewa vs Beli Putus & Manajemen Stok Terpusat
 - **Harga:** Item `sewa` = `price_per_day × qty × total_days`; Item `jual` = `price_per_day × qty` (1× bayar).
 - **Stok Aktif (`Equipment::activeBookedQuantities`):**
-  - Konstanta duplikat `Booking::STATUS_MENAHAN_STOK` telah dihapus dari `Booking.php`, sehingga pengecekan status aktif terpusat sepenuhnya di `Equipment::ACTIVE_BOOKING_STATUSES`.
-  - Item `sewa`: hanya mengurangi stok selama status aktif pada rentang tanggal yang beririsan (`start_date < end AND end_date > start`), lalu otomatis kembali tersedia setelah `completed` / `cancelled`.
+  - Konstanta duplikat `Booking::STATUS_MENAHAN_STOK` telah dihapus dari `Booking.php`, sehingga pengecekan status aktif terpusat sepenuhnya di `Equipment::ACTIVE_BOOKING_STATUSES` (`pending`, `confirmed`/`siap_diambil`, `ongoing`/`diambil`/`disewa`, dan padanan status Bahasa Indonesia).
+  - Item `sewa`:
+    - Tanpa parameter tanggal (untuk stok aktual di Beranda Katalog `/`, Admin, dan Tab Stok Owner `?tab=stock`), menghitung seluruh unit aktif yang belum `completed`/`cancelled` (termasuk unit `ongoing` yang belum dikembalikan). Pada `public/home.blade.php`, tombol sewa otomatis nonaktif (`Stok Habis`) bagi tamu maupun pelanggan jika `available_stock <= 0`.
+    - Dengan rentang tanggal (validasi checkout/edit), mengecek irisan jadwal (`start_date < end AND end_date > start`) sekaligus unit berstatus `ongoing`/`diambil`/`disewa` yang belum kembali.
   - Item `jual` (seperti **Gas Portabel**, **hand warmer**, **Emergency Blanket**): mengurangi stok secara permanen untuk semua booking yang tidak dibatalkan.
 
 ### E. Hitungan Durasi & Denda Berbasis Blok 24 Jam Penuh

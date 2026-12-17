@@ -115,6 +115,26 @@ document.addEventListener('DOMContentLoaded', function () {
             setText('detailModalPaid', payload.valid_paid);
             setText('detailModalGrand', payload.grand_total);
 
+            // Tampilkan status Sisa Tagihan: sembunyikan jika dibatalkan, amber jika > 0, hijau jika lunas
+            const unpaidWrap = document.getElementById('detailModalUnpaidWrap');
+            const unpaidEl = document.getElementById('detailModalUnpaid');
+            if (unpaidWrap && unpaidEl) {
+                if (payload.is_cancelled) {
+                    unpaidWrap.classList.add('d-none');
+                } else {
+                    unpaidWrap.classList.remove('d-none');
+                    const unpaidAmount = Number(payload.unpaid_amount || 0);
+                    unpaidEl.classList.remove('text-wb-orange', 'text-success');
+                    if (unpaidAmount > 0) {
+                        unpaidEl.textContent = payload.unpaid_due || 'Rp 0';
+                        unpaidEl.classList.add('text-wb-orange');
+                    } else {
+                        unpaidEl.textContent = 'Rp 0 (Lunas)';
+                        unpaidEl.classList.add('text-success');
+                    }
+                }
+            }
+
             const itemsWrap = document.getElementById('detailModalItems');
             if (itemsWrap) {
                 itemsWrap.replaceChildren();

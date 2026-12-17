@@ -42,7 +42,7 @@ Jalankan checklist ini 10 menit sebelum presentasi dimulai agar tidak ada kendal
 ## 3. Skenario Data Dummy & Live Demo Berurutan (5–7 Menit)
 
 1. **Beranda Publik (`/`):**
-   - Tunjukkan **8 kategori** dan katalog **37 item prototype** dengan foto asli dari `public/images/alat/` (tampilan kartu bersih, angka harga rata dengan `tabular-nums`).
+   - Tunjukkan **8 kategori** dan katalog **37 item prototype** dengan foto asli dari `public/images/alat/` (tampilan kartu bersih, angka harga rata dengan `tabular-nums`, dan badge stok aktual `Stok: X` yang otomatis menonaktifkan tombol jika sisa stok `0`).
    - Pilih 1 alat sewa (mis. *Tenda Kapasitas 2 Orang*) dan 1 item beli putus (mis. *Gas Portabel*) → klik `+ Sewa` / `+ Beli` (AJAX tanpa reload).
 2. **Checkout Pelanggan (`/booking` → `/booking/{id}`):**
    - Login sebagai Pelanggan → atur Tanggal Ambil, Tanggal Kembali, dan **Janji Jam Pengambilan** (perhatikan durasi otomatis `X hari (Y jam)`).
@@ -55,16 +55,18 @@ Jalankan checklist ini 10 menit sebelum presentasi dimulai agar tidak ada kendal
    - Tunjukkan form tambah/edit alat yang menghormati pilihan **Tipe Transaksi** (`Sewa Harian` vs `Beli Putus`) dengan fallback otomatis kategori `Logistik & Beli`.
    - Tunjukkan tab **Pengaturan** (Identitas, Aturan Sewa & Denda, Rekening & QRIS).
 5. **Panel Owner (`/owner/dashboard` & `/owner/laporan`):**
-   - Tunjukkan filter periode (`Harian`, `Bulanan`, `Tahunan`), 4 KPI, grafik tren omzet, donut kategori, serta tombol **Audit Stok** yang langsung membuka tab **Stok Alat** di `/owner/laporan?tab=stock`.
+   - Tunjukkan filter periode (`Harian`, `Bulanan`, `Tahunan`), 4 KPI, grafik tren omzet, donut kategori, serta tombol **Audit Stok** yang langsung membuka tab **Stok Alat** di `/owner/laporan?tab=stock` (lengkap dengan pill filter **Disewa** dan label status seragam **"Sedang Disewa"**).
    - Tunjukkan **Export CSV** (`/owner/laporan/export-csv`) dengan nama file & label periode sesuai `start_date`, serta tampilan **Cetak Laporan** resmi tanpa grid vertikal.
 
 ---
 
 ## 4. Daftar Pertanyaan Dosen & Jawaban Teknis
 
-### Q1: Bagaimana sistem mencegah bentrok stok (*double booking*) jika 2 pelanggan memesan alat yang sama?
+### Q1: Bagaimana sistem mencegah bentrok stok (*double booking*) dan menyinkronkan stok aktual di Katalog & Owner?
 **Jawaban:**
-Di `App\Models\Equipment::activeBookedQuantities()`, sistem menghitung jumlah unit yang sedang tertahan pada rentang tanggal yang beririsan (`start_date < end AND end_date > start`) menggunakan satu sumber konstanta terpusat `Equipment::ACTIVE_BOOKING_STATUSES` (`pending`, `confirmed`, `ongoing`, beserta padanan status Bahasa Indonesia), sedangkan status `completed` dan `cancelled` otomatis membebaskan stok. Validasi stok ini dijalankan ulang di dalam `DB::transaction` saat pelanggan konfirmasi pesanan (`CustomerDashboardController::storeBooking`) dan saat kasir membuat transaksi manual (`KasirDashboardController::storeBooking`).
+Di `App\Models\Equipment::activeBookedQuantities()`, sistem memakai satu sumber konstanta terpusat `Equipment::ACTIVE_BOOKING_STATUSES` (`pending`, `confirmed`/`siap_diambil`, `ongoing`/`diambil`/`disewa`, dan padanan Bahasa Indonesia), sedangkan status `completed` dan `cancelled` otomatis membebaskan stok:
+- **Stok Aktual (Beranda `/` & Owner `?tab=stock`):** Saat dipanggil tanpa rentang tanggal, sistem menghitung seluruh unit `sewa` pada transaksi aktif yang belum selesai/batal (termasuk unit `ongoing` yang belum dikembalikan), lalu menampilkannya di katalog publik (`Stok: X`) dan menonaktifkan tombol sewa (`Stok Habis`) jika sisa `0`.
+- **Validasi Checkout (`storeBooking`):** Saat rentang tanggal dipilih, sistem mengecek irisan jadwal (`start_date < end AND end_date > start`) sekaligus unit `ongoing`/`diambil`/`disewa` yang belum dikembalikan di dalam `DB::transaction`.
 
 ### Q2: Bagaimana sistem membedakan barang yang disewa dan barang habis pakai (jual putus) seperti Gas Portabel?
 **Jawaban:**

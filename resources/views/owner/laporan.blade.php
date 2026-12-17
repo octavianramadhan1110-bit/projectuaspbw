@@ -469,9 +469,14 @@
                         <span class="text-muted">Terverifikasi</span>
                         <span class="fw-semibold text-wb-green" id="detailModalPaid">Rp 0</span>
                     </div>
-                    <div class="d-flex justify-content-between pt-2 mt-1 border-top">
+                    <div class="d-flex justify-content-between pt-2 mt-1 border-top owner-modal-summary-row">
                         <span class="fw-bold text-dark">Total</span>
                         <span class="fw-bold text-dark" id="detailModalGrand">Rp 0</span>
+                    </div>
+                    {{-- Baris Sisa Tagihan (disembunyikan oleh JS jika status dibatalkan) --}}
+                    <div id="detailModalUnpaidWrap" class="d-flex justify-content-between mt-1 owner-modal-summary-row">
+                        <span class="fw-semibold text-muted">Sisa Tagihan</span>
+                        <span class="fw-bold text-wb-orange" id="detailModalUnpaid">Rp 0</span>
                     </div>
                 </div>
             </div>

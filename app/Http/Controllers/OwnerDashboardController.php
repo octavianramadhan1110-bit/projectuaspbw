@@ -939,6 +939,9 @@ class OwnerDashboardController extends Controller
                 'penalty_total' => 'Rp ' . number_format($booking->penalty_sum, 0, ',', '.'),
                 'grand_total'   => 'Rp ' . number_format($booking->grand_total, 0, ',', '.'),
                 'unpaid_due'    => 'Rp ' . number_format($booking->unpaid_due, 0, ',', '.'),
+                // Nilai numerik & status batal untuk menentukan tampilan baris Sisa Tagihan di modal
+                'unpaid_amount' => (int) $booking->unpaid_due,
+                'is_cancelled'  => $isCancelled,
                 'items'         => $booking->items->map(fn ($i) => [
                     'name'     => $i->equipment->name ?? 'Alat #' . $i->equipment_id,
                     'qty'      => $i->qty,
