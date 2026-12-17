@@ -112,6 +112,14 @@
             <span>Dibayar</span>
             <span>Rp {{ number_format($totalPaid, 0, ',', '.') }}</span>
         </div>
+        @if ($payments->isNotEmpty())
+            @php
+                $paymentNotes = $payments->pluck('note')->filter()->unique()->implode(', ');
+            @endphp
+            @if ($paymentNotes !== '')
+                <div class="receipt-item-sub">Metode: {{ $paymentNotes }}</div>
+            @endif
+        @endif
         <div class="receipt-row receipt-status-pay">
             <span>{{ $remaining > 0 ? 'SISA BAYAR' : 'STATUS BAYAR' }}</span>
             <strong>{{ $remaining > 0 ? 'Rp ' . number_format($remaining, 0, ',', '.') : 'LUNAS' }}</strong>

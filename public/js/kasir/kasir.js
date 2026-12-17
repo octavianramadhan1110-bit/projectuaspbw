@@ -103,6 +103,22 @@ document.addEventListener('DOMContentLoaded', () => {
 
         modeRadios.forEach((radio) => radio.addEventListener('change', syncCustomerMode));
         syncCustomerMode();
+
+        // Tampilkan & aktifkan pilihan metode pembayaran hanya jika nominal counter > 0
+        const paidAmountInput = document.getElementById('paidAmountInput');
+        const paymentMethodGroup = document.getElementById('paymentMethodGroup');
+        const paymentMethodSelect = document.getElementById('paymentMethodSelect');
+        if (paidAmountInput && paymentMethodGroup && paymentMethodSelect) {
+            const syncPaymentMethod = () => {
+                const hasPayment = Number(paidAmountInput.value || 0) > 0;
+                paymentMethodGroup.classList.toggle('d-none', !hasPayment);
+                paymentMethodSelect.disabled = !hasPayment;
+            };
+            paidAmountInput.addEventListener('input', syncPaymentMethod);
+            paidAmountInput.addEventListener('change', syncPaymentMethod);
+            syncPaymentMethod();
+        }
+
         initKasirSummaryCalculator(createForm);
     }
 

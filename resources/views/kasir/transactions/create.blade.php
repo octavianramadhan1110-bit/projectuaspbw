@@ -106,6 +106,15 @@
                     <small class="text-muted fs-xs">Isi &gt; 0 jika pelanggan membayar langsung (otomatis berstatus terkonfirmasi).</small>
                 </div>
 
+                {{-- Pilihan metode pembayaran counter (aktif otomatis saat nominal > 0) --}}
+                <div id="paymentMethodGroup" class="mb-3 {{ (int) old('paid_amount', 0) > 0 ? '' : 'd-none' }}">
+                    <label for="paymentMethodSelect" class="form-label small fw-semibold">Metode Pembayaran</label>
+                    <select name="payment_method" id="paymentMethodSelect" class="form-select form-select-sm">
+                        <option value="cash" {{ old('payment_method', 'cash') === 'cash' ? 'selected' : '' }}>Cash / Tunai</option>
+                        <option value="transfer" {{ old('payment_method') === 'transfer' ? 'selected' : '' }}>Transfer</option>
+                    </select>
+                </div>
+
                 <div class="mb-3">
                     <label for="catatanInput" class="form-label small fw-semibold">Catatan Tambahan (Opsional)</label>
                     <textarea name="catatan" id="catatanInput" rows="2" class="form-control form-control-sm"

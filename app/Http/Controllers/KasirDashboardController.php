@@ -635,9 +635,10 @@ class KasirDashboardController extends Controller
             'end_date'      => ['required', 'date', 'after_or_equal:start_date'],
             'jam_sewa'      => ['nullable', 'date_format:H:i'],
             'jaminan'       => ['nullable', 'string', 'max:100'],
-            'catatan'       => ['nullable', 'string', 'max:300'],
-            'paid_amount'   => ['nullable', 'integer', 'min:0'],
-            'items'         => ['required', 'array'],
+            'catatan'        => ['nullable', 'string', 'max:300'],
+            'paid_amount'    => ['nullable', 'integer', 'min:0'],
+            'payment_method' => ['nullable', 'in:cash,transfer'],
+            'items'          => ['required', 'array'],
             'items.*'       => ['nullable', 'integer', 'min:0'],
         ], [
             'end_date.after_or_equal'  => 'Tanggal kembali tidak boleh sebelum tanggal ambil.',
@@ -714,7 +715,10 @@ class KasirDashboardController extends Controller
                 ];
             }
 
-            $paidAmount = (int) ($validated['paid_amount'] ?? 0);
+            $paidAmount  = (int) ($validated['paid_amount'] ?? 0);
+            $methodLabel = ($validated['payment_method'] ?? 'cash') === 'transfer'
+                ? 'Transfer (Counter)'
+                : 'Cash (Counter)';
             if (!$hasRentalItems && $paidAmount >= $totalPrice && $totalPrice > 0) {
                 $status = 'completed';
             } else {
@@ -727,6 +731,9 @@ class KasirDashboardController extends Controller
                 : 'Tanpa Jaminan (Sale Only)';
 
             $notes = 'Input Manual Kasir (' . Auth::user()->name . ') | Jam Ambil: ' . $jamSewa . ' | Jaminan: ' . $jaminan;
+            if ($paidAmount > 0) {
+                $notes .= ' | Metode Bayar: ' . $methodLabel;
+            }
             if (!empty($validated['catatan'])) {
                 $notes .= ' | Catatan: ' . trim($validated['catatan']);
             }
@@ -765,7 +772,8 @@ class KasirDashboardController extends Controller
                     'status'      => 'valid',
                     'verified_by' => Auth::id(),
                     'verified_at' => now(),
-                    'note'        => 'Pembayaran langsung di kasir',
+                    // Simpan metode pembayaran pada kolom note karena tabel payments belum memiliki kolom payment_method
+                    'note'        => $methodLabel . ' - Pembayaran langsung di kasir',
                     'created_at'  => now(),
                     'updated_at'  => now(),
                 ]);
