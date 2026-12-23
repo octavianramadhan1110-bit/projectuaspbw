@@ -14,6 +14,11 @@ use App\Http\Controllers\Admin\SettingController;
 
 Route::get('/', [HomeController::class, 'index'])->name('home');
 
+// Keranjang Pengunjung (Guest Session) & Pelanggan
+Route::get('/keranjang', [CustomerDashboardController::class, 'guestCart'])->name('cart.index');
+Route::post('/keranjang/sync', [CustomerDashboardController::class, 'syncKeranjang'])->name('cart.sync');
+Route::delete('/keranjang/hapus/{key}', [CustomerDashboardController::class, 'hapusKeranjang'])->name('cart.remove');
+
 // Auth (Guest)
 Route::middleware('guest')->group(function () {
     Route::get('/login', [AuthController::class, 'showLogin'])->name('login');

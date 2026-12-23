@@ -19,7 +19,12 @@
     $dendaTipe   = $storeInfo['denda_tipe'] ?? 'persentase';
     $dendaLabel  = $dendaTipe === 'persentase'
         ? ($storeInfo['denda_persen'] ?? 50) . '% tarif/hari'
-        : 'Rp ' . number_format($storeInfo['denda_telat_per_hari'] ?? 15000, 0, ',', '.') . '/hari';
+        : 'Rp' . number_format($storeInfo['denda_telat_per_hari'] ?? 15000, 0, ',', '.') . '/hari';
+
+    $isStaffRole = auth()->check() && in_array(auth()->user()->role, ['owner', 'admin', 'kasir'], true);
+    $cartPageUrl = (auth()->check() && auth()->user()->role === 'pelanggan')
+        ? route('customer.booking')
+        : route('cart.index');
 @endphp
 
 {{-- HERO --}}
@@ -98,7 +103,7 @@
 <section id="katalog"
          class="section-katalog-clean"
          data-logged-in="{{ auth()->check() ? '1' : '0' }}"
-         data-sync-url="{{ auth()->check() && auth()->user()->role === 'pelanggan' ? route('customer.cart.sync') : '' }}"
+         data-sync-url="{{ $isStaffRole ? '' : route('cart.sync') }}"
          data-csrf-token="{{ csrf_token() }}">
     <div class="container">
         <div class="d-flex flex-wrap justify-content-between align-items-end mb-3 gap-2">
@@ -106,15 +111,19 @@
                 <h2 class="section-title-clean mb-1">Katalog Alat Populer</h2>
                 <p class="section-subtitle-clean mb-0">Perlengkapan terbaik yang paling sering disewa pendaki</p>
             </div>
-            @if (auth()->check() && auth()->user()->role === 'pelanggan')
-                <a href="{{ route('customer.booking') }}" class="btn btn-wb btn-sm rounded-pill fw-semibold px-3 py-2">
+            @if (!$isStaffRole)
+                <a href="{{ $cartPageUrl }}" class="btn btn-wb btn-sm rounded-pill fw-semibold px-3 py-2">
                     <i class="bi bi-cart3 me-1"></i> Keranjang (<span id="header-cart-count">{{ $totalItemKeranjang }}</span>)
                 </a>
             @else
                 <a href="{{ $tujuanSewa }}" class="link-lihat-semua">
-                    Lihat Semua <i class="bi bi-arrow-right ms-1"></i>
+                    Buka Panel <i class="bi bi-arrow-right ms-1"></i>
                 </a>
             @endif
+        </div>
+
+        <div id="catalog-stock-alert" class="alert alert-warning border-0 shadow-sm rounded-3 small mb-3 d-none" role="alert">
+            <i class="bi bi-exclamation-triangle-fill me-2"></i><span class="stock-alert-text"></span>
         </div>
 
         <div class="d-flex flex-wrap gap-2 mb-4" id="filter-katalog">
@@ -170,13 +179,13 @@
                                 <div class="d-flex align-items-baseline justify-content-between gap-1 mb-2">
                                     <div>
                                         <span class="produk-price-clean">
-                                            Rp {{ number_format($equipment->price_per_day, 0, ',', '.') }}
+                                            Rp{{ number_format($equipment->price_per_day, 0, ',', '.') }}
                                         </span>
                                         <small class="text-muted fs-xs">{{ $isSaleOnly ? '/ unit' : '/ 24 Jam' }}</small>
                                     </div>
                                 </div>
 
-                                @if (auth()->check() && auth()->user()->role === 'pelanggan')
+                                @if (!$isStaffRole)
                                     <div class="cart-control"
                                          data-key="{{ $key }}"
                                          data-alat="{{ $equipment->name }}"
@@ -193,11 +202,11 @@
                                             </button>
 
                                             <div class="d-flex align-items-center justify-content-between gap-1 qty-stepper {{ $qtyDiKeranjang > 0 ? '' : 'd-none' }}">
-                                                <button type="button" class="btn btn-outline-wb btn-sm px-2 btn-minus">
+                                                <button type="button" class="btn btn-outline-wb btn-sm px-2 btn-minus" aria-label="Kurangi jumlah">
                                                     <i class="bi bi-dash"></i>
                                                 </button>
                                                 <span class="fw-bold small qty-display">{{ $qtyDiKeranjang }}</span>
-                                                <button type="button" class="btn btn-wb btn-sm px-2 btn-plus">
+                                                <button type="button" class="btn btn-wb btn-sm px-2 btn-plus" aria-label="Tambah jumlah">
                                                     <i class="bi bi-plus"></i>
                                                 </button>
                                             </div>
@@ -208,15 +217,9 @@
                                         @endif
                                     </div>
                                 @else
-                                    @if ($equipment->available_stock > 0)
-                                        <a href="{{ $tujuanSewa }}" class="btn btn-utama btn-sm rounded-3 w-100">
-                                            {{ $isSaleOnly ? 'Beli' : 'Sewa' }}
-                                        </a>
-                                    @else
-                                        <button type="button" class="btn btn-secondary btn-sm rounded-3 w-100" disabled>
-                                            Stok Habis
-                                        </button>
-                                    @endif
+                                    <a href="{{ $tujuanSewa }}" class="btn btn-outline-wb btn-sm rounded-3 w-100">
+                                        Kelola di Panel
+                                    </a>
                                 @endif
                             </div>
                         </div>
@@ -241,17 +244,17 @@
 </section>
 
 {{-- Bar Keranjang Melayang Real-Time --}}
-@if (auth()->check() && auth()->user()->role === 'pelanggan')
+@if (!$isStaffRole)
     <div id="floating-cart-bar"
          class="shadow-lg rounded-pill px-4 py-2 text-white d-flex align-items-center gap-3 floating-cart-bar {{ $totalItemKeranjang > 0 ? '' : 'd-none' }}">
         <div>
             <div class="small fw-bold"><span id="float-cart-count">{{ $totalItemKeranjang }}</span> item dipilih</div>
             <div class="text-white-50 floating-cart-sub">
-                Estimasi <span id="float-cart-total" class="text-white fw-semibold">Rp {{ number_format($totalHargaKeranjang, 0, ',', '.') }}</span>
+                Estimasi <span id="float-cart-total" class="text-white fw-semibold">Rp{{ number_format($totalHargaKeranjang, 0, ',', '.') }}</span>
             </div>
         </div>
-        <a href="{{ route('customer.booking') }}" class="btn btn-light btn-sm rounded-pill fw-semibold px-3 text-wb-green">
-            Checkout <i class="bi bi-arrow-right ms-1"></i>
+        <a href="{{ $cartPageUrl }}" class="btn btn-light btn-sm rounded-pill fw-semibold px-3 text-wb-green">
+            {{ auth()->check() ? 'Checkout' : 'Keranjang' }} <i class="bi bi-arrow-right ms-1"></i>
         </a>
     </div>
 @endif

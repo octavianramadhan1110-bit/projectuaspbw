@@ -7,6 +7,7 @@ document.addEventListener('DOMContentLoaded', function () {
     initPublicNavbarScroll();
     initAuthPasswordToggle();
     initHomeCatalog();
+    initGuestCartPage();
 });
 
 /**
@@ -208,15 +209,44 @@ function initHomeCatalog() {
     const floatCount = document.getElementById('float-cart-count');
     const floatTotal = document.getElementById('float-cart-total');
     const headerCount = document.getElementById('header-cart-count');
+    const stockAlert = document.getElementById('catalog-stock-alert');
+    let stockAlertTimer = null;
 
-    async function updateCart(control, newQty) {
-        const stok = parseInt(control.dataset.stok, 10) || 20;
-        const qty = Math.max(0, Math.min(stok, newQty));
+    function showCatalogStockAlert(message) {
+        if (!stockAlert) return;
+        const textEl = stockAlert.querySelector('.stock-alert-text');
+        if (textEl) textEl.textContent = message;
+        stockAlert.classList.remove('d-none');
+        if (stockAlertTimer) clearTimeout(stockAlertTimer);
+        stockAlertTimer = setTimeout(() => {
+            stockAlert.classList.add('d-none');
+        }, 4000);
+    }
 
+    function applyControlQty(control, qty) {
         control.dataset.qty = qty;
         control.querySelector('.qty-display').textContent = qty;
         control.querySelector('.btn-add-first').classList.toggle('d-none', qty > 0);
         control.querySelector('.qty-stepper').classList.toggle('d-none', qty === 0);
+    }
+
+    async function updateCart(control, newQty) {
+        const parsedStok = parseInt(control.dataset.stok, 10);
+        const stok = Number.isNaN(parsedStok) ? 0 : parsedStok;
+        const currentQty = parseInt(control.dataset.qty, 10) || 0;
+        const alat = control.dataset.alat || 'Produk';
+
+        if (newQty > stok) {
+            showCatalogStockAlert(
+                stok > 0
+                    ? `Stok ${alat} hanya tersedia ${stok} unit.`
+                    : `Stok ${alat} saat ini sedang habis.`
+            );
+            return;
+        }
+
+        const qty = Math.max(0, Math.min(stok, newQty));
+        applyControlQty(control, qty);
 
         const res = await fetch(syncUrl, {
             method: 'POST',
@@ -227,7 +257,7 @@ function initHomeCatalog() {
             },
             body: JSON.stringify({
                 key: control.dataset.key,
-                alat: control.dataset.alat,
+                alat: alat,
                 harga: parseInt(control.dataset.harga, 10),
                 tipe: control.dataset.tipe,
                 foto: control.dataset.foto,
@@ -235,12 +265,21 @@ function initHomeCatalog() {
             }),
         });
 
+        const data = await res.json().catch(() => ({}));
+
         if (res.ok) {
-            const data = await res.json();
             if (headerCount) headerCount.textContent = data.total_item;
             if (floatCount) floatCount.textContent = data.total_item;
-            if (floatTotal) floatTotal.textContent = 'Rp ' + data.total_harga.toLocaleString('id-ID');
+            if (floatTotal) floatTotal.textContent = 'Rp' + Number(data.total_harga || 0).toLocaleString('id-ID');
             if (floatBar) floatBar.classList.toggle('d-none', data.total_item === 0);
+        } else {
+            const revertQty = typeof data.available_stock === 'number'
+                ? Math.min(currentQty, data.available_stock)
+                : currentQty;
+            applyControlQty(control, revertQty);
+            if (data.message) {
+                showCatalogStockAlert(data.message);
+            }
         }
     }
 
@@ -253,6 +292,118 @@ function initHomeCatalog() {
         });
         control.querySelector('.btn-minus').addEventListener('click', () => {
             updateCart(control, (parseInt(control.dataset.qty, 10) || 0) - 1);
+        });
+    });
+}
+
+/**
+ * Mengatur halaman keranjang pengunjung (guest) beserta validasi stok real-time.
+ */
+function initGuestCartPage() {
+    const container = document.getElementById('guest-cart-container');
+    if (!container) return;
+
+    const syncUrl = container.dataset.syncUrl || '';
+    const csrfToken = container.dataset.csrfToken || '';
+    const rows = document.querySelectorAll('.baris-guest-keranjang');
+    const stockAlert = document.getElementById('guest-cart-stock-alert');
+    const totalItemsEl = document.getElementById('guest-total-items');
+    const totalHargaEl = document.getElementById('guest-total-harga');
+    let alertTimer = null;
+
+    function showGuestStockAlert(message) {
+        if (!stockAlert) return;
+        const textEl = stockAlert.querySelector('.stock-alert-text');
+        if (textEl) textEl.textContent = message;
+        stockAlert.classList.remove('d-none');
+        if (alertTimer) clearTimeout(alertTimer);
+        alertTimer = setTimeout(() => stockAlert.classList.add('d-none'), 4000);
+    }
+
+    function recalcGuestTotals() {
+        let totalQty = 0;
+        let grandTotal = 0;
+
+        rows.forEach((row) => {
+            if (row.classList.contains('d-none')) return;
+            const qty = Math.max(0, parseInt(row.dataset.qty, 10) || 0);
+            const harga = parseInt(row.dataset.harga, 10) || 0;
+            const subtotal = qty * harga;
+
+            row.querySelector('.guest-subtotal-baris').textContent = 'Rp' + subtotal.toLocaleString('id-ID');
+            totalQty += qty;
+            grandTotal += subtotal;
+        });
+
+        if (totalItemsEl) totalItemsEl.textContent = `${totalQty} unit`;
+        if (totalHargaEl) totalHargaEl.textContent = 'Rp' + grandTotal.toLocaleString('id-ID');
+    }
+
+    async function syncGuestRow(row, newQty) {
+        const parsedStok = parseInt(row.dataset.stok, 10);
+        const stok = Number.isNaN(parsedStok) ? 0 : parsedStok;
+        const currentQty = parseInt(row.dataset.qty, 10) || 1;
+        const alat = row.dataset.alat || 'Produk';
+
+        if (newQty > stok) {
+            showGuestStockAlert(
+                stok > 0
+                    ? `Stok ${alat} hanya tersedia ${stok} unit.`
+                    : `Stok ${alat} saat ini sedang habis.`
+            );
+            return;
+        }
+
+        const qty = Math.max(0, Math.min(stok, newQty));
+        row.dataset.qty = qty;
+        row.querySelector('.guest-qty-value').textContent = qty;
+
+        if (qty === 0) {
+            row.classList.add('d-none');
+        }
+
+        recalcGuestTotals();
+
+        if (!syncUrl) return;
+
+        const res = await fetch(syncUrl, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRF-TOKEN': csrfToken,
+                Accept: 'application/json',
+            },
+            body: JSON.stringify({
+                key: row.dataset.key,
+                alat: alat,
+                harga: parseInt(row.dataset.harga, 10),
+                tipe: row.dataset.tipe,
+                foto: row.dataset.foto,
+                qty: qty,
+            }),
+        });
+
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+            const revertQty = typeof data.available_stock === 'number'
+                ? Math.min(currentQty, data.available_stock)
+                : currentQty;
+            row.dataset.qty = revertQty;
+            row.querySelector('.guest-qty-value').textContent = revertQty;
+            row.classList.toggle('d-none', revertQty === 0);
+            recalcGuestTotals();
+            if (data.message) {
+                showGuestStockAlert(data.message);
+            }
+        }
+    }
+
+    rows.forEach((row) => {
+        row.querySelector('.btn-guest-qty-plus').addEventListener('click', () => {
+            syncGuestRow(row, (parseInt(row.dataset.qty, 10) || 1) + 1);
+        });
+        row.querySelector('.btn-guest-qty-minus').addEventListener('click', () => {
+            syncGuestRow(row, (parseInt(row.dataset.qty, 10) || 1) - 1);
         });
     });
 }

@@ -56,8 +56,20 @@ class AuthController extends Controller
         }
 
         // Tahap 3: Login resmi & regenerasi session ID untuk mencegah session fixation
+        $guestCart = $request->session()->get('keranjang', []);
+
         Auth::login($user, $request->boolean('remember'));
         $request->session()->regenerate();
+
+        // Pertahankan keranjang dari sesi pengunjung saat login sebagai pelanggan
+        if (!empty($guestCart)) {
+            $request->session()->put('keranjang', $guestCart);
+        }
+
+        if ($user->role === 'pelanggan' && !empty($guestCart)) {
+            return redirect()->intended(route('customer.booking'))
+                ->with('success', 'Selamat datang kembali, ' . $user->name . '! Keranjang Anda tetap tersimpan.');
+        }
 
         return match ($user->role) {
             'owner'     => redirect()->route('owner.dashboard'),
@@ -88,6 +100,8 @@ class AuthController extends Controller
             'password' => ['required', 'min:6', 'confirmed'],
         ]);
 
+        $guestCart = $request->session()->get('keranjang', []);
+
         $user = User::create([
             'name'     => $validated['name'],
             'email'    => $validated['email'],
@@ -97,6 +111,27 @@ class AuthController extends Controller
         ]);
 
         Auth::login($user);
+        $request->session()->regenerate();
+
+        // Migrasikan keranjang sesi guest ke sesi pelanggan tanpa duplikasi atau kehilangan item
+        if (!empty($guestCart)) {
+            $migratedCart = [];
+            foreach ($guestCart as $key => $item) {
+                $cleanKey = \Illuminate\Support\Str::slug($item['nama'] ?? (string) $key);
+                if ($cleanKey === '') {
+                    continue;
+                }
+                if (isset($migratedCart[$cleanKey])) {
+                    $migratedCart[$cleanKey]['qty'] += max(1, (int) ($item['qty'] ?? 1));
+                } else {
+                    $migratedCart[$cleanKey] = $item;
+                }
+            }
+            $request->session()->put('keranjang', $migratedCart);
+
+            return redirect()->route('customer.booking')
+                ->with('success', 'Akun berhasil dibuat. Keranjang belanja Anda tetap tersimpan dan siap untuk checkout!');
+        }
 
         return redirect()->route('home')->with('success', 'Akun berhasil dibuat. Selamat datang, ' . $user->name . '!');
     }

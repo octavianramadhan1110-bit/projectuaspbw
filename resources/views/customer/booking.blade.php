@@ -42,6 +42,10 @@
             </div>
         @endif
 
+        <div id="cart-stock-alert" class="alert alert-warning border-0 shadow-sm rounded-3 small mb-4 d-none" role="alert">
+            <i class="bi bi-exclamation-triangle-fill me-2"></i><span class="stock-alert-text"></span>
+        </div>
+
         <div class="row g-4 align-items-stretch">
             {{-- KIRI: Daftar Isi Keranjang + Catatan Sewa --}}
             <div class="col-lg-7 d-flex flex-column gap-4">
@@ -85,6 +89,7 @@
                                         @foreach ($keranjang as $key => $item)
                                             @php
                                                 $isBeli = in_array($item['tipe'] ?? 'sewa', ['jual', 'beli'], true);
+                                                $stokAktual = (int) ($stockMap[$key] ?? 0);
                                             @endphp
                                             <tr class="baris-keranjang"
                                                 data-key="{{ $key }}"
@@ -92,6 +97,7 @@
                                                 data-harga="{{ $item['harga'] }}"
                                                 data-tipe="{{ $isBeli ? 'jual' : 'sewa' }}"
                                                 data-foto="{{ $item['foto'] ?? 'images/category/tenda.jpg' }}"
+                                                data-stok="{{ $stokAktual }}"
                                                 data-qty="{{ $item['qty'] }}">
                                                 <td class="ps-4 py-3">
                                                     <div class="d-flex align-items-center gap-3">
@@ -100,14 +106,17 @@
                                                              class="rounded-3 border cart-item-thumb">
                                                         <div>
                                                             <div class="fw-semibold text-dark">{{ $item['nama'] }}</div>
-                                                            <span class="badge {{ $isBeli ? 'bg-warning-subtle text-warning-emphasis border border-warning-subtle' : 'bg-success bg-opacity-10 text-success' }}">
-                                                                {{ $isBeli ? 'BELI PUTUS' : 'SEWA' }}
-                                                            </span>
+                                                            <div class="d-flex align-items-center gap-2 mt-1">
+                                                                <span class="badge {{ $isBeli ? 'bg-warning-subtle text-warning-emphasis border border-warning-subtle' : 'bg-success bg-opacity-10 text-success' }}">
+                                                                    {{ $isBeli ? 'BELI PUTUS' : 'SEWA' }}
+                                                                </span>
+                                                                <span class="text-muted fs-xs">Stok tersedia: {{ $stokAktual }}</span>
+                                                            </div>
                                                         </div>
                                                     </div>
                                                 </td>
                                                 <td class="text-nowrap">
-                                                    Rp {{ number_format($item['harga'], 0, ',', '.') }}
+                                                    Rp{{ number_format($item['harga'], 0, ',', '.') }}
                                                     <span class="text-muted">/{{ $isBeli ? 'unit' : '24j' }}</span>
                                                 </td>
                                                 <td class="text-center">
@@ -122,7 +131,7 @@
                                                     </div>
                                                 </td>
                                                 <td class="fw-semibold text-dark text-nowrap subtotal-baris">
-                                                    Rp {{ number_format($item['harga'] * $item['qty'], 0, ',', '.') }}
+                                                    Rp{{ number_format($item['harga'] * $item['qty'], 0, ',', '.') }}
                                                 </td>
                                                 <td class="text-end pe-4">
                                                     <form action="{{ route('customer.cart.remove', $key) }}" method="POST">
@@ -159,7 +168,7 @@
                                 @if (($operational['denda_tipe'] ?? 'persentase') === 'persentase')
                                     {{ $operational['denda_persen'] ?? 50 }}% tarif/hari per blok 24 jam lewat batas.
                                 @else
-                                    Rp {{ number_format($operational['denda_telat_per_hari'] ?? 15000, 0, ',', '.') }}/hari per blok 24 jam lewat batas.
+                                    Rp{{ number_format($operational['denda_telat_per_hari'] ?? 15000, 0, ',', '.') }}/hari per blok 24 jam lewat batas.
                                 @endif
                             </div>
                         </div>
@@ -178,6 +187,8 @@
                         <form action="{{ route('customer.booking.store') }}" method="POST">
                             @csrf
 
+                            <div class="crud-section-divider"><span>Data Pemesan (Read)</span></div>
+
                             <div class="mb-3">
                                 <label class="form-label small fw-semibold text-dark">Nama Pemesan</label>
                                 <input type="text" class="form-control bg-light" value="{{ $user->name }}" readonly>
@@ -187,6 +198,8 @@
                                 <label class="form-label small fw-semibold text-dark">No. WhatsApp</label>
                                 <input type="text" class="form-control bg-light" value="{{ $user->no_hp }}" readonly>
                             </div>
+
+                            <div class="crud-section-divider"><span>Jadwal &amp; Checkout (Create)</span></div>
 
                             @if ($adaItemSewa)
                                 {{-- Jadwal Sewa Berbasis Blok 24 Jam Penuh --}}
@@ -247,7 +260,7 @@
                                 <div class="d-flex justify-content-between align-items-center {{ $adaItemSewa ? 'pt-2 border-top' : '' }}">
                                     <span class="fw-semibold text-wb-green">Total Estimasi</span>
                                     <h4 class="fw-bold mb-0 text-wb-green" id="total-harga">
-                                        Rp {{ number_format($totalAwal, 0, ',', '.') }}
+                                        Rp{{ number_format($totalAwal, 0, ',', '.') }}
                                     </h4>
                                 </div>
                             </div>

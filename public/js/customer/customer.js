@@ -162,6 +162,17 @@ function initCustomerCartPage() {
     const totalEl = document.getElementById('total-harga');
     const labelDurasi = document.getElementById('label-durasi');
     const barisItems = document.querySelectorAll('.baris-keranjang');
+    const stockAlert = document.getElementById('cart-stock-alert');
+    let stockAlertTimer = null;
+
+    function showCartStockAlert(message) {
+        if (!stockAlert) return;
+        const textEl = stockAlert.querySelector('.stock-alert-text');
+        if (textEl) textEl.textContent = message;
+        stockAlert.classList.remove('d-none');
+        if (stockAlertTimer) clearTimeout(stockAlertTimer);
+        stockAlertTimer = setTimeout(() => stockAlert.classList.add('d-none'), 4000);
+    }
 
     function hitungKeranjang() {
         syncMinReturnDate(tglSewaEl, tglKembaliEl);
@@ -189,17 +200,31 @@ function initCustomerCartPage() {
             const qty = Math.max(1, parseInt(baris.dataset.qty, 10) || 1);
 
             const subtotal = tipe === 'sewa' ? harga * qty * durasi : harga * qty;
-            baris.querySelector('.subtotal-baris').textContent = 'Rp ' + subtotal.toLocaleString('id-ID');
+            baris.querySelector('.subtotal-baris').textContent = 'Rp' + subtotal.toLocaleString('id-ID');
             grandTotal += subtotal;
         });
 
         if (totalEl) {
-            totalEl.textContent = 'Rp ' + grandTotal.toLocaleString('id-ID');
+            totalEl.textContent = 'Rp' + grandTotal.toLocaleString('id-ID');
         }
     }
 
     async function syncQty(baris, newQty) {
-        const qty = Math.max(0, Math.min(20, newQty));
+        const parsedStok = parseInt(baris.dataset.stok, 10);
+        const stok = Number.isNaN(parsedStok) ? 0 : parsedStok;
+        const currentQty = parseInt(baris.dataset.qty, 10) || 1;
+        const alat = baris.dataset.alat || 'Produk';
+
+        if (newQty > stok) {
+            showCartStockAlert(
+                stok > 0
+                    ? `Stok ${alat} hanya tersedia ${stok} unit.`
+                    : `Stok ${alat} saat ini sedang habis.`
+            );
+            return;
+        }
+
+        const qty = Math.max(0, Math.min(stok, newQty));
         baris.dataset.qty = qty;
         baris.querySelector('.qty-value').textContent = qty;
 
@@ -211,7 +236,7 @@ function initCustomerCartPage() {
 
         if (!syncUrl) return;
 
-        await fetch(syncUrl, {
+        const res = await fetch(syncUrl, {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
@@ -220,13 +245,27 @@ function initCustomerCartPage() {
             },
             body: JSON.stringify({
                 key: baris.dataset.key,
-                alat: baris.dataset.alat,
+                alat: alat,
                 harga: parseInt(baris.dataset.harga, 10),
                 tipe: baris.dataset.tipe,
                 foto: baris.dataset.foto,
                 qty: qty,
             }),
         });
+
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+            const revertQty = typeof data.available_stock === 'number'
+                ? Math.min(currentQty, data.available_stock)
+                : currentQty;
+            baris.dataset.qty = revertQty;
+            baris.querySelector('.qty-value').textContent = revertQty;
+            baris.classList.toggle('d-none', revertQty === 0);
+            hitungKeranjang();
+            if (data.message) {
+                showCartStockAlert(data.message);
+            }
+        }
     }
 
     barisItems.forEach((baris) => {
@@ -419,7 +458,7 @@ function initCustomerEditBookingPage() {
     const dpPercent = Number(editForm.dataset.dpPercent || 50);
 
     function formatRupiah(angka) {
-        return 'Rp ' + Number(angka || 0).toLocaleString('id-ID');
+        return 'Rp' + Number(angka || 0).toLocaleString('id-ID');
     }
 
     function recalcEditSummary() {

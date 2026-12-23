@@ -117,21 +117,119 @@ class CustomerDashboardController extends Controller
         return back()->with('success', 'Profil berhasil diperbarui.');
     }
 
+    /**
+     * Menghitung sisa stok aktual alat berdasarkan stok total dikurangi pesanan aktif.
+     */
+    private function resolveEquipmentByItem(string $nama, ?string $key = null): ?Equipment
+    {
+        $equipment = Equipment::where('is_active', true)->where('name', $nama)->first();
+        if ($equipment) {
+            return $equipment;
+        }
+
+        if ($key) {
+            $allActive = Equipment::where('is_active', true)->get();
+            $matched = $allActive->first(fn (Equipment $eq) => Str::slug($eq->name) === $key);
+            if ($matched) {
+                return $matched;
+            }
+        }
+
+        return Equipment::where('is_active', true)
+            ->where('name', 'like', '%' . $nama . '%')
+            ->first();
+    }
+
+    /**
+     * Menghitung sisa stok aktual alat yang tersedia untuk dimasukkan ke keranjang.
+     */
+    private function getAvailableStock(Equipment $equipment): int
+    {
+        $bookedQuantities = Equipment::activeBookedQuantities();
+        $booked           = (int) ($bookedQuantities[$equipment->id] ?? 0);
+
+        return max(0, (int) $equipment->stock_total - $booked);
+    }
+
+    /**
+     * Membangun peta sisa stok aktual untuk setiap item di keranjang.
+     */
+    private function buildCartStockMap(array $keranjang): array
+    {
+        $bookedQuantities = Equipment::activeBookedQuantities();
+        $allActive        = Equipment::where('is_active', true)->get()->keyBy(fn (Equipment $eq) => Str::slug($eq->name));
+        $stockMap         = [];
+
+        foreach ($keranjang as $key => $item) {
+            $slugKey   = Str::slug($item['nama'] ?? (string) $key);
+            $equipment = $allActive->get($slugKey) ?? $this->resolveEquipmentByItem((string) ($item['nama'] ?? ''), (string) $key);
+
+            if ($equipment) {
+                $booked         = (int) ($bookedQuantities[$equipment->id] ?? 0);
+                $stockMap[$key] = max(0, (int) $equipment->stock_total - $booked);
+            } else {
+                $stockMap[$key] = 0;
+            }
+        }
+
+        return $stockMap;
+    }
+
+    /**
+     * Menampilkan halaman keranjang untuk pengunjung (guest) maupun pelanggan sebelum checkout.
+     */
+    public function guestCart()
+    {
+        if (Auth::check() && Auth::user()->role === 'pelanggan') {
+            return redirect()->route('customer.booking');
+        }
+
+        $keranjang   = session()->get('keranjang', []);
+        $stockMap    = $this->buildCartStockMap($keranjang);
+        $operational = Setting::operationalInfo();
+
+        return view('public.cart', compact('keranjang', 'stockMap', 'operational'));
+    }
+
     public function booking(Request $request)
     {
         if ($request->filled('alat')) {
             $keranjang = session()->get('keranjang', []);
             $nama      = $request->query('alat');
-            $harga     = (int) $request->query('harga', 0);
-            $tipe      = $this->normalizeItemType((string) $request->query('tipe', 'sewa'));
-            $foto      = $request->query('foto', 'images/category/tenda.jpg');
-            $key       = Str::slug($nama);
+            $equipment = $this->resolveEquipmentByItem((string) $nama);
+
+            if (!$equipment) {
+                return redirect()->route('customer.booking')
+                    ->with('error', "Produk '{$nama}' tidak ditemukan atau sedang tidak tersedia.");
+            }
+
+            $availableStock = $this->getAvailableStock($equipment);
+            $key            = Str::slug($equipment->name);
+            $currentQty     = (int) ($keranjang[$key]['qty'] ?? 0);
+            $nextQty        = $currentQty + 1;
+
+            if ($availableStock <= 0) {
+                return redirect()->route('customer.booking')
+                    ->with('error', "Stok {$equipment->name} saat ini sedang habis.");
+            }
+
+            if ($nextQty > $availableStock) {
+                return redirect()->route('customer.booking')
+                    ->with('error', "Stok {$equipment->name} hanya tersedia {$availableStock} unit.");
+            }
+
+            $harga = (int) $equipment->price_per_day;
+            $tipe  = $equipment->isSaleOnly()
+                ? Equipment::TYPE_JUAL
+                : $this->normalizeItemType((string) $request->query('tipe', 'sewa'));
+            $foto  = $request->query('foto', $equipment->photo ?: 'images/category/tenda.jpg');
 
             if (isset($keranjang[$key])) {
-                $keranjang[$key]['qty'] += 1;
+                $keranjang[$key]['qty']   = $nextQty;
+                $keranjang[$key]['harga'] = $harga;
             } else {
                 $keranjang[$key] = [
-                    'nama'  => $nama,
+                    'nama'  => $equipment->name,
                     'harga' => $harga,
                     'tipe'  => $tipe,
                     'qty'   => 1,
@@ -141,14 +239,15 @@ class CustomerDashboardController extends Controller
 
             session()->put('keranjang', $keranjang);
 
-            return redirect()->route('customer.booking')->with('success', $nama . ' ditambahkan ke keranjang.');
+            return redirect()->route('customer.booking')->with('success', $equipment->name . ' ditambahkan ke keranjang.');
         }
 
         $user        = Auth::user();
         $keranjang   = session()->get('keranjang', []);
+        $stockMap    = $this->buildCartStockMap($keranjang);
         $operational = Setting::operationalInfo();
 
-        return view('customer.booking', compact('user', 'keranjang', 'operational'));
+        return view('customer.booking', compact('user', 'keranjang', 'stockMap', 'operational'));
     }
 
     public function syncKeranjang(Request $request)
@@ -158,23 +257,56 @@ class CustomerDashboardController extends Controller
             'alat'  => ['required', 'string'],
             'harga' => ['required', 'integer', 'min:0'],
             'tipe'  => ['required', 'in:sewa,jual,beli'],
-            'qty'   => ['required', 'integer', 'min:0', 'max:20'],
+            'qty'   => ['required', 'integer', 'min:0'],
             'foto'  => ['nullable', 'string'],
         ]);
 
         $keranjang = session()->get('keranjang', []);
-        $key       = $request->key;
         $qty       = (int) $request->qty;
 
+        $equipment = $this->resolveEquipmentByItem((string) $request->alat, (string) $request->key);
+        $key       = $equipment ? Str::slug($equipment->name) : $request->key;
+
         if ($qty <= 0) {
-            unset($keranjang[$key]);
+            unset($keranjang[$key], $keranjang[$request->key]);
         } else {
+            if (!$equipment) {
+                return response()->json([
+                    'status'  => 'error',
+                    'message' => "Produk '{$request->alat}' tidak ditemukan atau sedang tidak aktif.",
+                ], 422);
+            }
+
+            $availableStock = $this->getAvailableStock($equipment);
+
+            if ($availableStock <= 0) {
+                return response()->json([
+                    'status'          => 'error',
+                    'message'         => "Stok {$equipment->name} saat ini sedang habis.",
+                    'available_stock' => 0,
+                    'max_qty'         => 0,
+                ], 422);
+            }
+
+            if ($qty > $availableStock) {
+                return response()->json([
+                    'status'          => 'error',
+                    'message'         => "Stok {$equipment->name} hanya tersedia {$availableStock} unit.",
+                    'available_stock' => $availableStock,
+                    'max_qty'         => $availableStock,
+                ], 422);
+            }
+
+            $tipe = $equipment->isSaleOnly()
+                ? Equipment::TYPE_JUAL
+                : $this->normalizeItemType((string) $request->tipe);
+
             $keranjang[$key] = [
-                'nama'  => $request->alat,
-                'harga' => (int) $request->harga,
-                'tipe'  => $this->normalizeItemType((string) $request->tipe),
+                'nama'  => $equipment->name,
+                'harga' => (int) $equipment->price_per_day,
+                'tipe'  => $tipe,
                 'qty'   => $qty,
-                'foto'  => $request->foto ?? 'images/category/tenda.jpg',
+                'foto'  => $request->foto ?? ($equipment->photo ?: 'images/category/tenda.jpg'),
             ];
         }
 
@@ -196,23 +328,43 @@ class CustomerDashboardController extends Controller
             'alat'  => ['required', 'string'],
             'harga' => ['required', 'integer', 'min:0'],
             'tipe'  => ['required', 'in:sewa,jual,beli'],
-            'qty'   => ['required', 'integer', 'min:1', 'max:20'],
+            'qty'   => ['required', 'integer', 'min:1'],
             'foto'  => ['nullable', 'string'],
         ]);
 
-        $keranjang = session()->get('keranjang', []);
-        $key       = Str::slug($request->alat);
-        $tipe      = $this->normalizeItemType((string) $request->tipe);
+        $equipment = $this->resolveEquipmentByItem((string) $request->alat);
+        if (!$equipment) {
+            return back()->with('error', "Produk '{$request->alat}' tidak ditemukan atau sedang tidak tersedia.");
+        }
+
+        $availableStock = $this->getAvailableStock($equipment);
+        $keranjang      = session()->get('keranjang', []);
+        $key            = Str::slug($equipment->name);
+        $currentQty     = (int) ($keranjang[$key]['qty'] ?? 0);
+        $requestedQty   = $currentQty + (int) $request->qty;
+
+        if ($availableStock <= 0 || $requestedQty > $availableStock) {
+            $msg = $availableStock > 0
+                ? "Stok {$equipment->name} hanya tersedia {$availableStock} unit."
+                : "Stok {$equipment->name} saat ini sedang habis.";
+
+            return back()->with('error', $msg);
+        }
+
+        $tipe = $equipment->isSaleOnly()
+            ? Equipment::TYPE_JUAL
+            : $this->normalizeItemType((string) $request->tipe);
 
         if (isset($keranjang[$key])) {
-            $keranjang[$key]['qty'] += (int) $request->qty;
+            $keranjang[$key]['qty']   = $requestedQty;
+            $keranjang[$key]['harga'] = (int) $equipment->price_per_day;
         } else {
             $keranjang[$key] = [
-                'nama'  => $request->alat,
-                'harga' => (int) $request->harga,
+                'nama'  => $equipment->name,
+                'harga' => (int) $equipment->price_per_day,
                 'tipe'  => $tipe,
                 'qty'   => (int) $request->qty,
-                'foto'  => $request->foto ?? 'images/category/tenda.jpg',
+                'foto'  => $request->foto ?? ($equipment->photo ?: 'images/category/tenda.jpg'),
             ];
         }
 
@@ -221,11 +373,11 @@ class CustomerDashboardController extends Controller
         $previous = url()->previous();
         if (str_contains($previous, '/booking')) {
             return redirect()->route('customer.booking')
-                ->with('success', $request->qty . '× ' . $request->alat . ' berhasil ditambahkan.');
+                ->with('success', $request->qty . 'x ' . $equipment->name . ' berhasil ditambahkan.');
         }
 
         return redirect()->to(route('home') . '#katalog')
-            ->with('success', $request->qty . '× ' . $request->alat . ' masuk keranjang.');
+            ->with('success', $request->qty . 'x ' . $equipment->name . ' masuk keranjang.');
     }
 
     public function hapusKeranjang(string $key)
@@ -235,6 +387,10 @@ class CustomerDashboardController extends Controller
         if (isset($keranjang[$key])) {
             unset($keranjang[$key]);
             session()->put('keranjang', $keranjang);
+        }
+
+        if (!Auth::check() || Auth::user()->role !== 'pelanggan') {
+            return redirect()->route('cart.index')->with('success', 'Item dihapus dari keranjang.');
         }
 
         return redirect()->route('customer.booking')->with('success', 'Item dihapus dari keranjang.');
@@ -333,8 +489,8 @@ class CustomerDashboardController extends Controller
             $totalPrice    = 0;
 
             foreach ($keranjang as $item) {
-                $equipment = Equipment::where('name', $item['nama'])->first()
-                    ?? Equipment::where('name', 'like', '%' . $item['nama'] . '%')->first();
+                $equipment = Equipment::where('name', $item['nama'])->lockForUpdate()->first()
+                    ?? Equipment::where('name', 'like', '%' . $item['nama'] . '%')->lockForUpdate()->first();
 
                 if (!$equipment) {
                     throw ValidationException::withMessages([
