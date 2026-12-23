@@ -54,12 +54,12 @@
             <a href="{{ url('/') }}" class="sidebar-link mb-1">
                 <i class="bi bi-box-arrow-up-right"></i> Lihat Beranda
             </a>
-            <form action="{{ route('logout') }}" method="POST">
-                @csrf
-                <button type="submit" class="sidebar-link sidebar-logout-btn w-100 border-0 bg-transparent">
-                    <i class="bi bi-box-arrow-left"></i> Keluar
-                </button>
-            </form>
+            <button type="button"
+                    class="sidebar-link sidebar-logout-btn w-100 border-0 bg-transparent"
+                    data-bs-toggle="modal"
+                    data-bs-target="#logoutConfirmModal">
+                <i class="bi bi-box-arrow-left"></i> Keluar
+            </button>
         </div>
     </aside>
 
@@ -74,7 +74,10 @@
                 <h5 class="fw-bold mb-0 text-dark">@yield('page-title', 'Dashboard Admin')</h5>
             </div>
 
-            <div class="d-flex align-items-center">
+            <div class="d-flex align-items-center gap-2 flex-wrap">
+                <div class="d-none d-md-inline-flex">
+                    @include('partials.realtime-clock')
+                </div>
                 <span class="badge admin-user-pill bg-wb-green-soft">
                     <i class="bi bi-shield-check me-1"></i> {{ Auth::user()->name }}
                 </span>
@@ -130,13 +133,17 @@
         </div>
         <div class="border-top pt-2">
             <a href="{{ url('/') }}" class="sidebar-link mb-1"><i class="bi bi-box-arrow-up-right"></i> Lihat Beranda</a>
-            <form action="{{ route('logout') }}" method="POST">
-                @csrf
-                <button type="submit" class="sidebar-link sidebar-logout-btn w-100 border-0 bg-transparent"><i class="bi bi-box-arrow-left"></i> Keluar</button>
-            </form>
+            <button type="button"
+                    class="sidebar-link sidebar-logout-btn w-100 border-0 bg-transparent"
+                    data-bs-toggle="modal"
+                    data-bs-target="#logoutConfirmModal">
+                <i class="bi bi-box-arrow-left"></i> Keluar
+            </button>
         </div>
     </div>
 </div>
+
+@include('partials.logout-modal')
 
 {{-- Modal Konfirmasi Hapus Bersama Modul Admin --}}
 <div class="modal fade" id="adminConfirmDeleteModal" tabindex="-1" aria-labelledby="adminConfirmDeleteModalLabel" aria-hidden="true">

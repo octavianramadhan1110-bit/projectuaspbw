@@ -43,7 +43,10 @@
                     </li>
                 </ul>
 
-                <div class="d-flex align-items-center gap-2">
+                <div class="d-flex align-items-center gap-2 flex-wrap">
+                    <div class="d-none d-xl-inline-flex">
+                        @include('partials.realtime-clock')
+                    </div>
                     @guest
                         <a href="{{ route('login') }}" class="btn btn-wb btn-nav-login rounded-pill fw-semibold">
                             Masuk / Daftar
@@ -91,12 +94,12 @@
                                 @endif
                                 <li><hr class="dropdown-divider my-1"></li>
                                 <li>
-                                    <form action="{{ route('logout') }}" method="POST">
-                                        @csrf
-                                        <button type="submit" class="dropdown-item rounded-2 small text-danger py-2 fw-medium">
-                                            Keluar
-                                        </button>
-                                    </form>
+                                    <button type="button"
+                                            class="dropdown-item rounded-2 small text-danger py-2 fw-medium"
+                                            data-bs-toggle="modal"
+                                            data-bs-target="#logoutConfirmModal">
+                                        Keluar
+                                    </button>
                                 </li>
                             </ul>
                         </div>
@@ -141,6 +144,8 @@
             <p class="small text-white-50 mb-0">© 2026 WB Adventure. All rights reserved.</p>
         </div>
     </footer>
+
+    @include('partials.logout-modal')
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
     <script src="{{ asset('js/public/public.js') }}?v={{ filemtime(public_path('js/public/public.js')) }}"></script>

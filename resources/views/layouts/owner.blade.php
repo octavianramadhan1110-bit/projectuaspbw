@@ -42,12 +42,12 @@
             <a href="{{ url('/') }}" class="sidebar-link mb-1">
                 <i class="bi bi-box-arrow-up-right"></i> Beranda
             </a>
-            <form action="{{ route('logout') }}" method="POST">
-                @csrf
-                <button type="submit" class="sidebar-link sidebar-logout-btn w-100 border-0 bg-transparent">
-                    <i class="bi bi-box-arrow-left"></i> Keluar
-                </button>
-            </form>
+            <button type="button"
+                    class="sidebar-link sidebar-logout-btn w-100 border-0 bg-transparent"
+                    data-bs-toggle="modal"
+                    data-bs-target="#logoutConfirmModal">
+                <i class="bi bi-box-arrow-left"></i> Keluar
+            </button>
         </div>
     </aside>
 
@@ -60,7 +60,10 @@
                 <h5 class="fw-bold mb-0 text-dark">@yield('page-title', 'Dashboard Bisnis')</h5>
             </div>
 
-            <div class="d-flex align-items-center">
+            <div class="d-flex align-items-center gap-2 flex-wrap">
+                <div class="d-none d-md-inline-flex">
+                    @include('partials.realtime-clock')
+                </div>
                 <span class="badge owner-user-pill bg-wb-green-soft">
                     <i class="bi bi-person-badge me-1"></i> {{ Auth::user()->name }}
                 </span>
@@ -104,14 +107,18 @@
                 <i class="bi bi-box-arrow-up-right"></i> Beranda
             </a>
         </div>
-        <form action="{{ route('logout') }}" method="POST" class="border-top pt-2">
-            @csrf
-            <button type="submit" class="sidebar-link sidebar-logout-btn w-100 border-0 bg-transparent">
+        <div class="border-top pt-2">
+            <button type="button"
+                    class="sidebar-link sidebar-logout-btn w-100 border-0 bg-transparent"
+                    data-bs-toggle="modal"
+                    data-bs-target="#logoutConfirmModal">
                 <i class="bi bi-box-arrow-left"></i> Keluar
             </button>
-        </form>
+        </div>
     </div>
 </div>
+
+@include('partials.logout-modal')
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
