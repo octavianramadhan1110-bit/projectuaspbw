@@ -230,7 +230,7 @@
                             <div class="alert alert-warning customer-warn-banner">
                                 <div>
                                     <i class="bi bi-exclamation-triangle-fill text-wb-orange me-2"></i>
-                                    <strong>Sisa Tagihan:</strong> {{ $unpaidBookings->count() }} pesanan · <strong>Rp {{ number_format($unpaidBookings->sum('remaining_amount'), 0, ',', '.') }}</strong> (dilunasi di basecamp).
+                                    <strong>Sisa Tagihan:</strong> {{ $unpaidBookings->count() }} pesanan · <strong>Rp{{ number_format($unpaidBookings->sum('remaining_amount'), 0, ',', '.') }}</strong> (dilunasi di basecamp).
                                 </div>
                                 @if ($unpaidBookings->count() === 1)
                                     <a href="{{ route('customer.booking.show', $unpaidBookings->first()->id) }}" class="btn btn-sm btn-wb rounded-pill px-3 fw-semibold">
@@ -362,7 +362,7 @@
                                                     <div class="col-md-4 text-md-end">
                                                         <div class="text-muted fs-xs">Total Biaya Sewa</div>
                                                         <div class="fs-5 fw-bold text-wb-green">
-                                                            Rp {{ number_format($item->total_price ?? 0, 0, ',', '.') }}
+                                                            Rp{{ number_format($item->total_price ?? 0, 0, ',', '.') }}
                                                         </div>
                                                     </div>
                                                 </div>

@@ -9,7 +9,7 @@
  * ========================================================================== */
 document.addEventListener('DOMContentLoaded', () => {
     const formatRupiah = (angka) => {
-        return 'Rp ' + Number(angka || 0).toLocaleString('id-ID');
+        return 'Rp' + Number(angka || 0).toLocaleString('id-ID');
     };
 
     const initKasirSummaryCalculator = (form) => {

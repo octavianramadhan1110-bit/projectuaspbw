@@ -126,10 +126,10 @@ document.addEventListener('DOMContentLoaded', function () {
                     const unpaidAmount = Number(payload.unpaid_amount || 0);
                     unpaidEl.classList.remove('text-wb-orange', 'text-success');
                     if (unpaidAmount > 0) {
-                        unpaidEl.textContent = payload.unpaid_due || 'Rp 0';
+                        unpaidEl.textContent = payload.unpaid_due || 'Rp0';
                         unpaidEl.classList.add('text-wb-orange');
                     } else {
-                        unpaidEl.textContent = 'Rp 0 (Lunas)';
+                        unpaidEl.textContent = 'Rp0 (Lunas)';
                         unpaidEl.classList.add('text-success');
                     }
                 }
@@ -299,7 +299,7 @@ document.addEventListener('DOMContentLoaded', function () {
                                     const val = Number(context.parsed.y || 0);
                                     const ord = Number(ordersData[context.dataIndex] || 0);
                                     return [
-                                        'Omzet: Rp ' + val.toLocaleString('id-ID'),
+                                        'Omzet: Rp' + val.toLocaleString('id-ID'),
                                         'Transaksi: ' + ord + ' booking'
                                     ];
                                 }
@@ -325,9 +325,9 @@ document.addEventListener('DOMContentLoaded', function () {
                                 color: '#64748b',
                                 font: { size: 11 },
                                 callback: function (value) {
-                                    if (value >= 1000000) return 'Rp ' + (value / 1000000).toFixed(1) + 'jt';
-                                    if (value >= 1000) return 'Rp ' + Math.round(value / 1000) + 'rb';
-                                    return 'Rp ' + value;
+                                    if (value >= 1000000) return 'Rp' + (value / 1000000).toFixed(1) + 'jt';
+                                    if (value >= 1000) return 'Rp' + Math.round(value / 1000) + 'rb';
+                                    return 'Rp' + value;
                                 }
                             }
                         }
@@ -375,7 +375,7 @@ document.addEventListener('DOMContentLoaded', function () {
                             callbacks: {
                                 label: function (context) {
                                     const item = catRev.items[context.dataIndex];
-                                    return ' ' + item.name + ': Rp ' + Number(item.revenue || 0).toLocaleString('id-ID') + ' (' + item.percent + '%)';
+                                    return ' ' + item.name + ': Rp' + Number(item.revenue || 0).toLocaleString('id-ID') + ' (' + item.percent + '%)';
                                 }
                             }
                         }

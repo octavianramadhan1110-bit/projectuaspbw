@@ -76,7 +76,7 @@
                                                         {{ $isSaleEq ? 'BELI PUTUS' : 'SEWA' }}
                                                     </span>
                                                     <span class="text-muted fs-xs">
-                                                        Rp {{ number_format($eq->price_per_day, 0, ',', '.') }}/{{ $isSaleEq ? 'unit' : '24j' }}
+                                                        Rp{{ number_format($eq->price_per_day, 0, ',', '.') }}/{{ $isSaleEq ? 'unit' : '24j' }}
                                                     </span>
                                                     <span class="text-muted fs-xs">&bull; Stok {{ $eq->available_stock }}</span>
                                                 </div>
@@ -182,11 +182,11 @@
                                 </div>
                                 <div class="d-flex justify-content-between small text-muted mb-2">
                                     <span>Minimal DP ({{ $dpPersen }}%)</span>
-                                    <strong id="editSummaryMinDp" class="text-wb-orange">Rp {{ number_format((int) ceil($booking->total_price * ($dpPersen / 100)), 0, ',', '.') }}</strong>
+                                    <strong id="editSummaryMinDp" class="text-wb-orange">Rp{{ number_format((int) ceil($booking->total_price * ($dpPersen / 100)), 0, ',', '.') }}</strong>
                                 </div>
                                 <div class="d-flex justify-content-between align-items-center pt-2 border-top">
                                     <span class="fw-semibold text-wb-green">Estimasi Total</span>
-                                    <h4 id="editSummaryTotal" class="fw-bold mb-0 text-wb-green">Rp {{ number_format($booking->total_price, 0, ',', '.') }}</h4>
+                                    <h4 id="editSummaryTotal" class="fw-bold mb-0 text-wb-green">Rp{{ number_format($booking->total_price, 0, ',', '.') }}</h4>
                                 </div>
                             </div>
 

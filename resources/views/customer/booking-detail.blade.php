@@ -504,7 +504,7 @@
                                         <input type="number" name="amount" class="form-control" min="1000" max="{{ $remainingAmount }}"
                                                value="{{ old('amount', $booking->total_price) }}" required>
                                         <div class="form-text fs-xs">
-                                            DP {{ $dpPersen }}%: <strong>{{ number_format($dpMinimal, 0, ',', '.') }}</strong> · Lunas: <strong>{{ number_format($booking->total_price, 0, ',', '.') }}</strong>
+                                            DP {{ $dpPersen }}%: <strong>Rp{{ number_format($dpMinimal, 0, ',', '.') }}</strong> &middot; Lunas: <strong>Rp{{ number_format($booking->total_price, 0, ',', '.') }}</strong>
                                         </div>
                                     </div>
 
