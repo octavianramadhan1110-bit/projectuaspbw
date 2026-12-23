@@ -31,7 +31,7 @@
             </form>
         </div>
 
-        <div class="col-lg-4 text-lg-end">
+        <div class="col-lg-4 text-lg-end border-start-lg">
             <button type="button" class="btn btn-sm btn-wb admin-btn-add"
                     data-bs-toggle="modal" data-bs-target="#addEquipmentModal">
                 <i class="bi bi-plus-lg me-1"></i> Tambah Alat Baru
@@ -39,6 +39,8 @@
         </div>
     </div>
 </div>
+
+<div class="crud-section-divider"><span>Katalog Inventaris (Read)</span></div>
 
 {{-- Grid Katalog 4 Kolom --}}
 <div class="row g-3">
@@ -91,24 +93,27 @@
                         {{ \Illuminate\Support\Str::limit($item->description ?? 'Tidak ada deskripsi.', 75) }}
                     </p>
 
-                    <div class="admin-eq-foot">
+                    <div class="admin-eq-foot border-top pt-2 mt-2">
                         <div>
-                            <span class="fw-bold text-dark">Rp {{ number_format($item->price_per_day, 0, ',', '.') }}</span>
+                            <span class="fw-bold text-dark">Rp{{ number_format($item->price_per_day, 0, ',', '.') }}</span>
                             <small class="text-muted">{{ $isSaleOnly ? '/unit' : '/24j' }}</small>
                         </div>
 
-                        <div class="d-flex gap-1">
-                            <button type="button" class="btn btn-sm btn-outline-wb" data-bs-toggle="modal" data-bs-target="#editEquipmentModal{{ $item->id }}">
+                        <div class="d-flex align-items-center gap-1">
+                            <button type="button" class="btn btn-sm btn-outline-wb" data-bs-toggle="modal" data-bs-target="#editEquipmentModal{{ $item->id }}" title="Edit Alat">
                                 <i class="bi bi-pencil"></i>
                             </button>
-                            <button type="button"
-                                    class="btn btn-sm btn-outline-danger"
-                                    data-bs-toggle="modal"
-                                    data-bs-target="#adminConfirmDeleteModal"
-                                    data-action="{{ route('admin.equipment.destroy', $item->id) }}"
-                                    data-label="alat {{ $item->name }}">
-                                <i class="bi bi-trash"></i>
-                            </button>
+                            <span class="crud-action-sep">
+                                <button type="button"
+                                        class="btn btn-sm btn-outline-danger"
+                                        data-bs-toggle="modal"
+                                        data-bs-target="#adminConfirmDeleteModal"
+                                        data-action="{{ route('admin.equipment.destroy', $item->id) }}"
+                                        data-label="alat {{ $item->name }}"
+                                        title="Hapus Alat">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+                            </span>
                         </div>
                     </div>
                 </div>

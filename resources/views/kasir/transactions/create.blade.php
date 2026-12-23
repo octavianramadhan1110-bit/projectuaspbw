@@ -71,6 +71,8 @@
                     </div>
                 </div>
 
+                <div class="crud-section-divider"><span>Jadwal Pengambilan (Create)</span></div>
+
                 <div class="row g-3 mb-3">
                     <div class="col-md-6">
                         <label for="startDate" class="form-label small fw-semibold">Tanggal Ambil</label>

@@ -58,6 +58,8 @@
         </li>
     </ul>
 
+    <div class="crud-section-divider"><span>Form Pengaturan (Update)</span></div>
+
     <div class="tab-content" id="settingsTabsContent">
         {{-- TAB 1: IDENTITAS & KONTAK --}}
         <div class="tab-pane fade {{ $activeTab === 'identitas' ? 'show active' : '' }}" id="pane-identitas" role="tabpanel">

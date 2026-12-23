@@ -17,6 +17,8 @@
         </button>
     </div>
 
+    <div class="crud-section-divider"><span>Data Kategori (Read)</span></div>
+
     <div class="table-responsive">
         <table class="table table-hover align-middle small mb-0">
             <thead class="table-light">
@@ -38,17 +40,20 @@
                         <td class="text-center">{{ $cat->equipment_count }}</td>
                         <td class="text-center fw-bold">{{ $cat->equipment_sum_stock_total ?? 0 }}</td>
                         <td class="text-end">
-                            <button type="button" class="btn btn-sm btn-outline-primary" data-bs-toggle="modal" data-bs-target="#editCategoryModal{{ $cat->id }}">
+                            <button type="button" class="btn btn-sm btn-outline-primary" data-bs-toggle="modal" data-bs-target="#editCategoryModal{{ $cat->id }}" title="Edit Kategori">
                                 <i class="bi bi-pencil"></i>
                             </button>
-                            <button type="button"
-                                    class="btn btn-sm btn-outline-danger"
-                                    data-bs-toggle="modal"
-                                    data-bs-target="#adminConfirmDeleteModal"
-                                    data-action="{{ route('admin.categories.destroy', $cat->id) }}"
-                                    data-label="kategori {{ $cat->name }}">
-                                <i class="bi bi-trash"></i>
-                            </button>
+                            <span class="crud-action-sep">
+                                <button type="button"
+                                        class="btn btn-sm btn-outline-danger"
+                                        data-bs-toggle="modal"
+                                        data-bs-target="#adminConfirmDeleteModal"
+                                        data-action="{{ route('admin.categories.destroy', $cat->id) }}"
+                                        data-label="kategori {{ $cat->name }}"
+                                        title="Hapus Kategori">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+                            </span>
                         </td>
                     </tr>
                 @empty

@@ -46,6 +46,8 @@
         </div>
     </form>
 
+    <div class="crud-section-divider"><span>Daftar Pengguna (Read)</span></div>
+
     <div class="table-responsive">
         <table class="table table-hover align-middle small mb-0">
             <thead class="table-light">
@@ -88,18 +90,21 @@
                         </td>
                         <td class="text-muted">{{ $u->created_at?->format('d M Y') }}</td>
                         <td class="text-end">
-                            <button type="button" class="btn btn-sm btn-outline-primary" data-bs-toggle="modal" data-bs-target="#editUserModal{{ $u->id }}">
+                            <button type="button" class="btn btn-sm btn-outline-primary" data-bs-toggle="modal" data-bs-target="#editUserModal{{ $u->id }}" title="Edit Pengguna">
                                 <i class="bi bi-pencil"></i>
                             </button>
                             @if ($u->id !== auth()->id())
-                                <button type="button"
-                                        class="btn btn-sm btn-outline-danger"
-                                        data-bs-toggle="modal"
-                                        data-bs-target="#adminConfirmDeleteModal"
-                                        data-action="{{ route('admin.users.destroy', $u->id) }}"
-                                        data-label="akun {{ $u->name }}">
-                                    <i class="bi bi-trash"></i>
-                                </button>
+                                <span class="crud-action-sep">
+                                    <button type="button"
+                                            class="btn btn-sm btn-outline-danger"
+                                            data-bs-toggle="modal"
+                                            data-bs-target="#adminConfirmDeleteModal"
+                                            data-action="{{ route('admin.users.destroy', $u->id) }}"
+                                            data-label="akun {{ $u->name }}"
+                                            title="Hapus Pengguna">
+                                        <i class="bi bi-trash"></i>
+                                    </button>
+                                </span>
                             @endif
                         </td>
                     </tr>

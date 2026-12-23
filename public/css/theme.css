@@ -148,3 +148,40 @@ body {
     background-color: #F8FAFC;
     box-shadow: none;
 }
+
+/* Separator Visual Konsisten untuk Bagian CRUD (Create, Read, Update, Delete) */
+.crud-divider {
+    border: 0;
+    border-top: 1px dashed #cbd5e1;
+    margin: 1.25rem 0;
+    opacity: 1;
+}
+
+.crud-section-divider {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin: 1.25rem 0 1rem;
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: #64748b;
+}
+
+.crud-section-divider::before,
+.crud-section-divider::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background-color: #e2e8f0;
+}
+
+.crud-action-sep {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding-left: 0.5rem;
+    margin-left: 0.25rem;
+    border-left: 1px solid #cbd5e1;
+}
